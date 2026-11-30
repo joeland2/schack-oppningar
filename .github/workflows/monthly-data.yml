@@ -1,0 +1,74 @@
+# On the 5th of every month: last month's Lichess games (database.lichess.org, CC0, published in the first
+# days of the month) become the opening data. That is data/explorer-blitz.json, which the trainer reads,
+# and data/opening-scores.json. Then the guide pages, their share pictures and the "most popular openings"
+# page are rebuilt, committed and pushed, and IndexNow is pinged. A sanity check stops the job before
+# anything is committed if the new data looks wrong, so a bad month never reaches the site.
+name: Monthly opening data
+on:
+  schedule: [{ cron: '0 4 5 * *' }]
+  workflow_dispatch:
+    inputs:
+      month: { description: 'YYYY-MM (default: last month)', required: false }
+permissions:
+  contents: write
+  actions: write
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Pick the month
+        run: |
+          m="${{ inputs.month }}"; [ -n "$m" ] || m=$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m)
+          echo "MONTH=$m" >> "$GITHUB_ENV"
+          if grep -q "rated_$m.pgn" <(head -c 400 data/explorer-blitz.json); then echo "Already on $m"; echo "SKIP=1" >> "$GITHUB_ENV"; fi
+          curl -sfI "https://database.lichess.org/standard/lichess_db_standard_rated_$m.pgn.zst" >/dev/null || { echo "The $m dump is not out yet"; echo "SKIP=1" >> "$GITHUB_ENV"; }
+      - if: env.SKIP != '1'
+        run: sudo apt-get install -y zstd
+      - name: Count the openings in 8 million blitz games
+        if: env.SKIP != '1'
+        run: python tools/make_explorer.py blitz 8000000
+      - name: Sanity check
+        if: env.SKIP != '1'
+        run: |
+          python - <<'PY'
+          import json
+          d = json.load(open('data/explorer-blitz.json'))
+          root, kids = d['tree'][0], d['tree'][3]
+          assert d['games'] >= 7_500_000, f"only {d['games']} games"
+          for i in range(2, 7):  # 1200-2199: 1.e4 and 1.d4 together are most games
+              share = (kids['e4'][0][i] + kids['d4'][0][i]) / root[i]
+              assert 0.6 < share < 0.95, f'1.e4 + 1.d4 at group {i}: {share:.2f}'
+          assert 'c5' in kids['e4'][3] and 'Nf3' in kids['e4'][3]['e5'][3], 'main lines missing'
+          print('ok', d['games'], 'games from', d['source'])
+          PY
+      - name: Opening scores and the trainer's data version
+        if: env.SKIP != '1'
+        run: |
+          python tools/make_opening_scores.py
+          sed -i "s/^const DATA = '[^']*';/const DATA = '$(date -u +%Y-%m-%d)-k20';/" app.js
+          grep -q "const DATA = '$(date -u +%Y-%m-%d)-k20'" app.js
+      - name: Rebuild the pages and their share pictures
+        if: env.SKIP != '1'
+        run: |
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sh tools/stamp.sh
+          test "$(ls opening/*.html | wc -l)" -ge 60
+          CHROME=google-chrome node tools/make_og_images.mjs
+      - name: Commit and push
+        if: env.SKIP != '1'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A data opening traps players img/og sitemap.xml app.js ./*.html ./*.js
+          git commit -m "Opening data from Lichess games of $MONTH: the trainer, the guide pages and the most popular openings"
+          git pull --rebase && git push
+      - name: Ping IndexNow after the deploy
+        if: env.SKIP != '1'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run indexnow.yml

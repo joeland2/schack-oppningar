@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { root, ogName } from './page-shell.mjs';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', only = process.argv[2] || '';
+const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', only = process.argv[2] || '';
 const KICKER = { opening: 'Opening guide', traps: 'Opening trap', players: 'How the pros play' };
 const unesc = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'");
 mkdirSync(root + 'img/og', { recursive: true });

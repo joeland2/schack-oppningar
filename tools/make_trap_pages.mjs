@@ -37,7 +37,7 @@ function trapPage(t) {
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.name, description: desc, url: `${SITE}/traps/${t.slug}`, publisher: { '@type': 'Organization', name: 'Chess Labs', url: SITE } };
   const qa = [[`How does the ${t.name} work?`, t.note], [`What does the ${t.name} win?`, `${me} gets ${t.win}.`], ...(t.avoid ? [[`How does ${them} avoid the ${t.name}?`, `${t.avoid.note} The safe move is ${t.avoid.safe}.`]] : [])];
   const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-  const guide = existsSync(`${root}opening/${slug(t.family)}.html`) ? `<p><a href="opening/${slug(t.family)}.html">The ${esc(t.family)}: what players at your rating play, and how it scores</a></p>` : '';
+  const guide = existsSync(`${root}opening/${slug(t.family)}.html`) ? `<p class="trap-guide">More on the opening: <a href="opening/${slug(t.family)}.html">the ${esc(t.family)} at every rating</a></p>` : '';
   return head(title, desc, `traps/${t.slug}.html`) + `  <main class="wrap trap-page">
     <p class="trap-crumbs"><a href="traps/">Opening traps</a> › <a href="traps/${famSlug(t.family)}.html">${esc(t.family)}</a></p>
     <h1>${esc(t.name)}</h1>

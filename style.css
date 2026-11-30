@@ -3464,3 +3464,4 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .op-levels { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: .9rem; }
 .op-table td small { color: var(--muted); font-family: var(--font-mono, monospace); }
 .trap-share { margin-top: 4px; }
+.trap-guide { color: var(--muted); } .trap-guide a { color: var(--ink); font-weight: 400; text-decoration: underline; }

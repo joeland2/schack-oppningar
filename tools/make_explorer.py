@@ -10,10 +10,11 @@ Run:   python tools/make_explorer.py <blitz|classical> [games]   (default 2,000,
 Output node format: [games, White wins, draws (each per rating group), {san: child node}];
 the dict is left out on leaves. Black wins are games minus White wins minus draws.
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from bisect import bisect_right
 
-URL = 'https://database.lichess.org/standard/lichess_db_standard_rated_2026-09.pgn.zst'
+# The month to read: MONTH=YYYY-MM (the monthly GitHub job sets it to last month), else the one the site was built from.
+URL = f"https://database.lichess.org/standard/lichess_db_standard_rated_{os.environ.get('MONTH', '2026-09')}.pgn.zst"
 BUCKETS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500]  # same groups as the Lichess explorer
 MAX_PLY = 20
 KEEP = 20            # drop sequences seen in fewer games than this: the app's MIN_GAMES, so nothing it uses is lost
