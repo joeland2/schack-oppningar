@@ -15,6 +15,9 @@ Good to know:
 - [Chess basics](https://chesslabs.gg/basics): how the pieces move, check, mate, castling and en passant.
 - [Think like the pros](https://chesslabs.gg/pros): find the move top players found in real games.
 
+## Opening guides
+- [Chess openings by rating](https://chesslabs.gg/opening/): 65 openings (Sicilian, Caro-Kann, London System, Italian Game, Stafford Gambit and more) with how often Lichess blitz players at each rating play them, how they score, the replies you will meet, and their traps. From 8 million rated games.
+
 ## Opening traps
 - [All opening traps](https://chesslabs.gg/traps/): named traps (Fried Liver, Legal's Mate, Elephant Trap, Stafford Gambit and more) with the moves, how they work and how to avoid them.
 

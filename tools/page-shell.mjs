@@ -37,12 +37,12 @@ export const head = (title, desc, path, index = true, url = `${SITE}/${path.repl
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="./">Chess<span>Labs</span></a>
-      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="opening/">Guides</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
       <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
     </div>
   </header>
 `;
-export const foot = `  <footer class="wrap foot-mini"><div class="foot-row"><a href="traps/">All opening traps</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
+export const foot = `  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
 </body>
 </html>
 `;

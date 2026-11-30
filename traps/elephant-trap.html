@@ -19,15 +19,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261130215807">
-  <script src="header.js?v=20261130215807" defer></script>
-  <script src="theme.js?v=20261130215807"></script>
+  <link rel="stylesheet" href="style.css?v=20261130221002">
+  <script src="header.js?v=20261130221002" defer></script>
+  <script src="theme.js?v=20261130221002"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="./">Chess<span>Labs</span></a>
-      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="opening/">Guides</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
       <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
     </div>
   </header>
@@ -42,18 +42,20 @@
       <div class="trap-text">
         <h2>The moves</h2>
         <p class="trap-moves"><button type="button" data-ply="1" class="">1.d4</button> <button type="button" data-ply="2" class="">d5</button> <button type="button" data-ply="3" class="">2.c4</button> <button type="button" data-ply="4" class="">e6</button> <button type="button" data-ply="5" class="">3.Nc3</button> <button type="button" data-ply="6" class="">Nf6</button> <button type="button" data-ply="7" class="">4.Bg5</button> <button type="button" data-ply="8" class="">Nbd7</button> <button type="button" data-ply="9" class="">5.cxd5</button> <button type="button" data-ply="10" class="">exd5</button> <button type="button" data-ply="11" class="slip">6.Nxd5??</button> <button type="button" data-ply="12" class="punish">Nxd5</button> <button type="button" data-ply="13" class="punish">7.Bxd8</button> <button type="button" data-ply="14" class="punish">Bb4+</button> <button type="button" data-ply="15" class="punish">8.Qd2</button> <button type="button" data-ply="16" class="punish">Bxd2+</button> <button type="button" data-ply="17" class="punish">9.Kxd2</button> <button type="button" data-ply="18" class="punish">Kxd8</button></p>
-        <h2>How it works</h2>
+        <h2>How does the Elephant Trap work?</h2>
         <p>The knight on f6 only looks pinned. Nxd5? is met by ...Nxd5!, and Bxd8 Bb4+ gets the queen back with a piece to spare.</p>
-        <h2>What it wins</h2>
+        <h2>What does the Elephant Trap win?</h2>
         <p>Black gets a piece.</p>
         
         <p class="trap-cta"><a class="cta" href="./?practise=b~Queen's%20Gambit%20Declined">Practise the Queen's Gambit Declined as Black</a><small>The trainer plays the moves real players at your rating choose, and springs this trap when they do.</small></p>
+        <p><a href="opening/queens-gambit-declined.html">The Queen's Gambit Declined: what players at your rating play, and how it scores</a></p>
         <h2>More Queen's Gambit Declined traps</h2><ul class="trap-more"><li><a href="traps/lasker-trap.html">Lasker Trap</a></li></ul>
       </div>
     </div>
   </main>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Elephant Trap","description":"The Elephant Trap in the Queen's Gambit Declined: Modern Variation, Knight Defense: The knight on f6 only looks pinned. Nxd5? is met by ...Nxd5!, and Bxd8 Bb4+ gets the queen back with a piece to spare. It gives Black a piece.","url":"https://chesslabs.gg/traps/elephant-trap","publisher":{"@type":"Organization","name":"Chess Labs","url":"https://chesslabs.gg"}}</script>
-  <script type="module" src="traps/trap-page.js?v=20261130215807"></script>
-  <footer class="wrap foot-mini"><div class="foot-row"><a href="traps/">All opening traps</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the Elephant Trap work?","acceptedAnswer":{"@type":"Answer","text":"The knight on f6 only looks pinned. Nxd5? is met by ...Nxd5!, and Bxd8 Bb4+ gets the queen back with a piece to spare."}},{"@type":"Question","name":"What does the Elephant Trap win?","acceptedAnswer":{"@type":"Answer","text":"Black gets a piece."}}]}</script>
+  <script type="module" src="traps/trap-page.js?v=20261130221002"></script>
+  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
 </body>
 </html>

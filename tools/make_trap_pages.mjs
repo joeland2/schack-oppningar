@@ -1,7 +1,7 @@
 // Static pages for search engines: one per named trap (traps/<slug>.html), one per opening that has
 // traps (traps/<opening>-traps.html) and an index (traps/index.html), all from traps.js, plus their
 // sitemap entries. Run by stamp.sh, so the pages carry the same ?v= stamp as the rest of the site.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { NAMED_TRAPS } from '../traps.js';
 
 import { root, v, SITE, esc, slug, head, foot } from './page-shell.mjs';
@@ -35,6 +35,9 @@ function trapPage(t) {
   const others = traps.filter((x) => x.family === t.family && x !== t);
   const practise = `./?practise=${t.side}~${encodeURIComponent(t.family)}`;
   const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.name, description: desc, url: `${SITE}/traps/${t.slug}`, publisher: { '@type': 'Organization', name: 'Chess Labs', url: SITE } };
+  const qa = [[`How does the ${t.name} work?`, t.note], [`What does the ${t.name} win?`, `${me} gets ${t.win}.`], ...(t.avoid ? [[`How does ${them} avoid the ${t.name}?`, `${t.avoid.note} The safe move is ${t.avoid.safe}.`]] : [])];
+  const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  const guide = existsSync(`${root}opening/${slug(t.family)}.html`) ? `<p><a href="opening/${slug(t.family)}.html">The ${esc(t.family)}: what players at your rating play, and how it scores</a></p>` : '';
   return head(title, desc, `traps/${t.slug}.html`) + `  <main class="wrap trap-page">
     <p class="trap-crumbs"><a href="traps/">Opening traps</a> › <a href="traps/${famSlug(t.family)}.html">${esc(t.family)}</a></p>
     <h1>${esc(t.name)}</h1>
@@ -46,18 +49,20 @@ function trapPage(t) {
       <div class="trap-text">
         <h2>The moves</h2>
         <p class="trap-moves">${numbered(t.moves).split(' ').map((m, i) => `<button type="button" data-ply="${i + 1}" class="${i === t.slip ? 'slip' : i > t.slip ? 'punish' : ''}">${esc(m)}${i === t.slip ? '??' : ''}</button>`).join(' ')}</p>
-        <h2>How it works</h2>
+        <h2>How does the ${esc(t.name)} work?</h2>
         <p>${esc(t.note)}</p>
-        <h2>What it wins</h2>
+        <h2>What does the ${esc(t.name)} win?</h2>
         <p>${me} gets ${esc(t.win)}.</p>
-        ${t.avoid ? `<h2>How ${them} avoids it</h2>
+        ${t.avoid ? `<h2>How does ${them} avoid the ${esc(t.name)}?</h2>
         <p>${esc(t.avoid.note)} The safe move is <b>${esc(t.avoid.safe)}</b>.</p>` : ''}
         <p class="trap-cta"><a class="cta" href="${practise}">Practise the ${esc(t.family)} as ${me}</a><small>The trainer plays the moves real players at your rating choose, and springs this trap when they do.</small></p>
+        ${guide}
         ${others.length ? `<h2>More ${esc(t.family)} traps</h2><ul class="trap-more">${others.map((x) => `<li><a href="traps/${x.slug}.html">${esc(x.name)}</a></li>`).join('')}</ul>` : ''}
       </div>
     </div>
   </main>
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
+  <script type="application/ld+json">${JSON.stringify(faq)}</script>
   <script type="module" src="traps/trap-page.js?v=${v}"></script>
 ` + foot;
 }

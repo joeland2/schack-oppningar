@@ -3449,3 +3449,15 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .top-me-stars a { font-size: 15px; padding: 8px 12px; }
 .top-me-stars i { font-style: normal; font-size: 11px; color: var(--muted); font-weight: 500; }
 .top-me-stars p { margin: 4px 12px 8px; font-size: 13px; color: var(--muted); }
+/* Opening guide pages (opening/<slug>.html) */
+.op-table { overflow-x: auto; }
+.op-table table { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 320px; }
+.op-table th, .op-table td { text-align: left; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); }
+.op-table th { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.op-table small, .op-note { color: var(--muted); font-size: .8rem; }
+.trap-page h3 { margin: 14px 0 4px; font-size: .9rem; color: var(--muted); font-weight: 500; }
+.op-replies { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.op-replies b { font-family: var(--font-mono, monospace); display: inline-block; min-width: 72px; }
+.op-replies span { color: var(--muted); font-size: .9rem; }
+.op-faq dt { font-weight: 700; margin-top: 14px; }
+.op-faq dd { margin: 4px 0 0; max-width: 65ch; line-height: 1.55; }

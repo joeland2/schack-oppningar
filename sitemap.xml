@@ -9,6 +9,72 @@
   <url><loc>https://chesslabs.gg/basics</loc></url>
   <url><loc>https://chesslabs.gg/pros</loc></url>
   <url><loc>https://chesslabs.gg/test</loc></url>
+  <url><loc>https://chesslabs.gg/opening/</loc></url>
+  <url><loc>https://chesslabs.gg/opening/sicilian-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/scandinavian-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/french-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/caro-kann-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/queens-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/italian-game</loc></url>
+  <url><loc>https://chesslabs.gg/opening/english-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/bishops-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/horwitz-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/pirc-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/london-system</loc></url>
+  <url><loc>https://chesslabs.gg/opening/philidor-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/ruy-lopez</loc></url>
+  <url><loc>https://chesslabs.gg/opening/scotch-game</loc></url>
+  <url><loc>https://chesslabs.gg/opening/modern-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/vienna-game</loc></url>
+  <url><loc>https://chesslabs.gg/opening/englund-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/center-game</loc></url>
+  <url><loc>https://chesslabs.gg/opening/kings-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/petrovs-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/hungarian-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/two-knights-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/owen-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/bird-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/nimzo-larsen-attack</loc></url>
+  <url><loc>https://chesslabs.gg/opening/queens-gambit-declined</loc></url>
+  <url><loc>https://chesslabs.gg/opening/alekhine-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/three-knights-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/benoni-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/nimzowitsch-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/queens-gambit-accepted</loc></url>
+  <url><loc>https://chesslabs.gg/opening/smith-morra-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/slav-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/alapin-sicilian</loc></url>
+  <url><loc>https://chesslabs.gg/opening/kings-gambit-accepted</loc></url>
+  <url><loc>https://chesslabs.gg/opening/mieses-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/dutch-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/polish-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/english-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/kings-indian-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/van-geet-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/four-knights-game</loc></url>
+  <url><loc>https://chesslabs.gg/opening/kings-gambit-declined</loc></url>
+  <url><loc>https://chesslabs.gg/opening/danish-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/elephant-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/blackmar-diemer-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/ponziani-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/grob-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/east-indian-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/old-indian-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/sicilian-najdorf</loc></url>
+  <url><loc>https://chesslabs.gg/opening/danish-gambit-accepted</loc></url>
+  <url><loc>https://chesslabs.gg/opening/kings-indian-attack</loc></url>
+  <url><loc>https://chesslabs.gg/opening/nimzo-indian-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/mikenas-defense</loc></url>
+  <url><loc>https://chesslabs.gg/opening/rapport-jobava-system</loc></url>
+  <url><loc>https://chesslabs.gg/opening/saragossa-opening</loc></url>
+  <url><loc>https://chesslabs.gg/opening/trompowsky-attack</loc></url>
+  <url><loc>https://chesslabs.gg/opening/vienna-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/budapest-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/stafford-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/sicilian-dragon</loc></url>
+  <url><loc>https://chesslabs.gg/opening/evans-gambit</loc></url>
+  <url><loc>https://chesslabs.gg/opening/fried-liver-attack</loc></url>
+  <url><loc>https://chesslabs.gg/opening/traxler-counterattack</loc></url>
   <url><loc>https://chesslabs.gg/traps/</loc></url>
   <url><loc>https://chesslabs.gg/traps/italian-game-traps</loc></url>
   <url><loc>https://chesslabs.gg/traps/philidor-defense-traps</loc></url>
