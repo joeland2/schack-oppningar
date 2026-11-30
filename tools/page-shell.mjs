@@ -7,7 +7,8 @@ export const v = readFileSync(root + 'index.html', 'utf8').match(/style\.css\?v=
 export const SITE = 'https://chesslabs.gg';
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-export const head = (title, desc, path, index = true) => `<!doctype html>
+// Canonical without .html: Cloudflare Pages 308-redirects x.html to x, and Google wants the final URL.
+export const head = (title, desc, path, index = true, url = `${SITE}/${path.replace(/\.html$/, '')}`) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -15,13 +16,13 @@ export const head = (title, desc, path, index = true) => `<!doctype html>
   <base href="/">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${SITE}/${path}">${index ? '' : '\n  <meta name="robots" content="noindex">'}
+  <link rel="canonical" href="${url}">${index ? '' : '\n  <meta name="robots" content="noindex">'}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:site_name" content="Chess Labs">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
-  <meta property="og:url" content="${SITE}/${path}">
+  <meta property="og:url" content="${url}">
   <meta property="og:image" content="${SITE}/og.png">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">

@@ -1,0 +1,25 @@
+# Chess Labs
+
+> Chess Labs (chesslabs.gg) is a free chess training site built on Lichess games. Its opening trainer plays the replies that real Lichess players at your rating actually play, so you practise the lines you will meet, not only theory. Logging in with Lichess adds a player card built from your own games: your play style, strengths, weaknesses, your mistakes as puzzles, and your rivals.
+
+Good to know:
+- Free to use, no account needed for openings, traps and endgames. Lichess login is optional.
+- Openings are picked and weighted by how often players at your rating (from beginners to 2500+) play them, for White and Black.
+- Training modes: Learn (with arrows), Practice (from memory), Time (against the clock), and Shuffle across your favourite openings.
+- Made by an independent developer and kept free by supporters.
+
+## Train
+- [Opening trainer](https://chesslabs.gg/): practise openings move by move against the moves players at your level play.
+- [Test my opening](https://chesslabs.gg/test): play your opening against Maia at your rating, then see what it is called and where you went wrong.
+- [Endgames](https://chesslabs.gg/endgames): win the basic endgames to mate: queen, rook, two bishops, king and pawn.
+- [Chess basics](https://chesslabs.gg/basics): how the pieces move, check, mate, castling and en passant.
+- [Think like the pros](https://chesslabs.gg/pros): find the move top players found in real games.
+
+## Opening traps
+- [All opening traps](https://chesslabs.gg/traps/): named traps (Fried Liver, Legal's Mate, Elephant Trap, Stafford Gambit and more) with the moves, how they work and how to avoid them.
+
+## Your games (Lichess login)
+- [Player card](https://chesslabs.gg/profile): play style, strengths and what to work on, from your own Lichess games.
+- [Play styles](https://chesslabs.gg/playstyles): every play style a card can show and what it means.
+- [Leaderboard](https://chesslabs.gg/leaderboard): the best players on Chess Labs by rating band and skill.
+- [Pro & VIP](https://chesslabs.gg/stars): how top players and chess streamers played lately.

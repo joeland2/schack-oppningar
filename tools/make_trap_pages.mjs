@@ -34,7 +34,7 @@ function trapPage(t) {
   const desc = `The ${t.name} in the ${t.full || t.family}: ${t.note} It gives ${me} ${t.win}.`;
   const others = traps.filter((x) => x.family === t.family && x !== t);
   const practise = `./?practise=${t.side}~${encodeURIComponent(t.family)}`;
-  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.name, description: desc, url: `${SITE}/traps/${t.slug}.html`, publisher: { '@type': 'Organization', name: 'Chess Labs', url: SITE } };
+  const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: t.name, description: desc, url: `${SITE}/traps/${t.slug}`, publisher: { '@type': 'Organization', name: 'Chess Labs', url: SITE } };
   return head(title, desc, `traps/${t.slug}.html`) + `  <main class="wrap trap-page">
     <p class="trap-crumbs"><a href="traps/">Opening traps</a> › <a href="traps/${famSlug(t.family)}.html">${esc(t.family)}</a></p>
     <h1>${esc(t.name)}</h1>
@@ -98,5 +98,5 @@ writeFileSync(root + 'traps/index.html', indexPage());
 // The sitemap: the site's own pages stay, the trap pages are written fresh after them.
 const sm = root + 'sitemap.xml', urls = readFileSync(sm, 'utf8').match(/<loc>[^<]+<\/loc>/g).map((x) => x.slice(5, -6)).filter((u) => !u.includes('/traps/'));
 const all = [...urls, `${SITE}/traps/`, ...families.map((f) => `${SITE}/traps/${famSlug(f)}.html`), ...traps.map((t) => `${SITE}/traps/${t.slug}.html`)];
-writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(all.map((u) => u.replace(/\.html$/, '')))].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`trap pages: ${traps.length} traps, ${families.length} openings`);
