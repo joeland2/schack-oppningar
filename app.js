@@ -1,17 +1,17 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-import { drawBoard, enableDrag, clearShapes, shake, moveWords, instruction, GLYPH, flyStar } from './board.js?v=20261130214455';
-import { findMistakes, byTheme, pickPuzzles, THEMES } from './mistakes.js?v=20261130214455';
-import { ideaAt, CENTRE, hanging, dangerAfter, asMover } from './ideas.js?v=20261130214455';
-import { NAMED_TRAPS } from './traps.js?v=20261130214455';
-import { GUIDE } from './guide.js?v=20261130214455';
-import { STYLES, STYLE_OF, ABOUT, PLAN, VS_PLAN } from './styles.js?v=20261130214455';
-import { banner, confetti } from './celebrate.js?v=20261130214455';
-import { maia3Move } from './maia3.js?v=20261130214455';
-import { maiaMove, maiaLevel, MAIA_MAX } from './maia.js?v=20261130214455';
-import { nick, isCC, asLichess } from './chesscom.js?v=20261130214455';
-import { login, finishLogin, account, liveGames, lichessToken } from './lichess.js?v=20261130214455';
-import { openLogin } from './login.js?v=20261130214455';
-import { storedGames, gamesReady, profileFromRaw, skillsOf, playerCard, flagHtml, loadFlags, bandColor, proClass, tierOf, keptTypes } from './profile.js?v=20261130214455';
+import { drawBoard, enableDrag, clearShapes, shake, moveWords, instruction, GLYPH, flyStar } from './board.js?v=20261130224800';
+import { findMistakes, byTheme, pickPuzzles, THEMES } from './mistakes.js?v=20261130224800';
+import { ideaAt, CENTRE, hanging, dangerAfter, asMover } from './ideas.js?v=20261130224800';
+import { NAMED_TRAPS } from './traps.js?v=20261130224800';
+import { GUIDE } from './guide.js?v=20261130224800';
+import { STYLES, STYLE_OF, ABOUT, PLAN, VS_PLAN } from './styles.js?v=20261130224800';
+import { banner, confetti } from './celebrate.js?v=20261130224800';
+import { maia3Move } from './maia3.js?v=20261130224800';
+import { maiaMove, maiaLevel, MAIA_MAX } from './maia.js?v=20261130224800';
+import { nick, isCC, asLichess } from './chesscom.js?v=20261130224800';
+import { login, finishLogin, account, liveGames, lichessToken } from './lichess.js?v=20261130224800';
+import { openLogin } from './login.js?v=20261130224800';
+import { storedGames, gamesReady, profileFromRaw, skillsOf, playerCard, flagHtml, loadFlags, bandColor, proClass, tierOf, keptTypes } from './profile.js?v=20261130224800';
 
 const STORE = 'opening-book-v2';
 const MIN_SHARE = 0.05;   // an opponent reply must be played in at least 5% of games from that position
@@ -28,7 +28,7 @@ const THEORY_GROUPS = [6, 7, 8]; // 2000+
 const TRAP_SHARE = 0.05, TRAP_SCORE = 0.38, TRAP_GAMES = 30;
 const MIN_GAMES = 20;     // below this, real-game data is too thin to trust
 const MAX_PLY = 20;       // data/explorer-*.json goes this deep
-const DATA = '2026-11-30-k20'; // version of data/explorer-*.json
+const DATA = '2026-10-31-k20'; // version of data/explorer-*.json
 const BUCKETS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500]; // Lichess explorer rating groups
 // The strong players your own Lichess games are judged against: 2200+ in blitz; 2000+ in classical, where 2200+ games are scarce.
 const STRONG = { blitz: [7, 8], classical: [6, 7, 8] };

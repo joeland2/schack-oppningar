@@ -3465,3 +3465,7 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .op-table td small { color: var(--muted); font-family: var(--font-mono, monospace); }
 .trap-share { margin-top: 4px; }
 .trap-guide { color: var(--muted); } .trap-guide a { color: var(--ink); font-weight: 400; text-decoration: underline; }
+.op-langs { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: .85rem; color: var(--muted); }
+.op-langs a { color: inherit; }
+.op-en { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.op-table tr.op-best td { color: var(--data); font-weight: 700; }

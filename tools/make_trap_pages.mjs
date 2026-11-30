@@ -87,6 +87,7 @@ function indexPage() {
   const group = (side) => traps.filter((t) => t.side === side).map((t) => `<li><a href="traps/${t.slug}.html"><b>${esc(t.name)}</b><span>${esc(t.family)} · wins ${esc(t.win)}</span></a></li>`).join('');
   return head(title, desc, 'traps/') + `  <main class="wrap trap-page">
     <h1>Chess opening traps</h1>
+    <p class="trap-guide"><a href="traps/daily.html">Trap of the day: spot the winning move</a></p>
     <p class="trap-lead">The famous traps, each checked with Stockfish: the moves, why the slip loses, and how the other side stays out of it.</p>
     <h2>Traps for White</h2><ul class="trap-list">${group('w')}</ul>
     <h2>Traps for Black</h2><ul class="trap-list">${group('b')}</ul>
@@ -95,13 +96,41 @@ function indexPage() {
 ` + foot;
 }
 
+// Trap of the day: every trap in turn, picked in the browser by the UTC date, so the page needs no daily build.
+function dailyPage() {
+  const title = 'Chess trap of the day: spot the winning move · Chess Labs';
+  const desc = 'A new chess opening trap every day: your opponent has just slipped. Find the move that punishes it, then see the whole line.';
+  const data = traps.map((t) => ({ slug: t.slug, name: t.name, moves: t.moves.join(' '), slip: t.slip, side: t.side, win: t.win, note: t.note }));
+  return head(title, desc, 'traps/daily.html') + `  <main class="wrap trap-page">
+    <p class="trap-crumbs"><a href="traps/">Opening traps</a></p>
+    <h1>Trap of the day</h1>
+    <p class="trap-lead" id="daily-lead">Your opponent has just slipped. Find the move that punishes it.</p>
+    <div class="trap-grid">
+      <div class="board-frame"><div id="board" class="board mini" role="img" aria-label="Chessboard: today's trap position"></div></div>
+      <div class="trap-text">
+        <p class="trap-cta"><button type="button" class="cta" id="daily-show">Show the answer</button><small>A new trap every day at midnight UTC.</small></p>
+        <div id="daily-answer" hidden>
+          <h2 id="daily-name"></h2>
+          <p class="trap-moves" id="daily-moves"></p>
+          <p id="daily-note"></p>
+          <p><a id="daily-link" href="traps/">The whole trap, move by move</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script type="application/json" id="daily-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+  <script type="module" src="traps/daily.js?v=${v}"></script>
+` + foot;
+}
+
 mkdirSync(root + 'traps', { recursive: true });
+writeFileSync(root + 'traps/daily.html', dailyPage());
 for (const t of traps) writeFileSync(`${root}traps/${t.slug}.html`, trapPage(t));
 for (const f of families) writeFileSync(`${root}traps/${famSlug(f)}.html`, familyPage(f));
 writeFileSync(root + 'traps/index.html', indexPage());
 
 // The sitemap: the site's own pages stay, the trap pages are written fresh after them.
 const sm = root + 'sitemap.xml', urls = readFileSync(sm, 'utf8').match(/<loc>[^<]+<\/loc>/g).map((x) => x.slice(5, -6)).filter((u) => !u.includes('/traps/'));
-const all = [...urls, `${SITE}/traps/`, ...families.map((f) => `${SITE}/traps/${famSlug(f)}.html`), ...traps.map((t) => `${SITE}/traps/${t.slug}.html`)];
+const all = [...urls, `${SITE}/traps/`, `${SITE}/traps/daily`, ...families.map((f) => `${SITE}/traps/${famSlug(f)}.html`), ...traps.map((t) => `${SITE}/traps/${t.slug}.html`)];
 writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(all.map((u) => u.replace(/\.html$/, '')))].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`trap pages: ${traps.length} traps, ${families.length} openings`);

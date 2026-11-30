@@ -3,11 +3,11 @@
 // analysis is used where a game has it (accuracy, blunders, who was winning when). The result is kept
 // in this browser, and so are the games themselves: later visits fetch only the games played since.
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-import { account, login, finishLogin, lichessAuth } from './lichess.js?v=20261130214455';
-import { openLogin } from './login.js?v=20261130214455';
-import { STYLE_OF } from './styles.js?v=20261130214455';
-import { isCC, nick, siteOf, ccUrl, fetchCC, ccUser, asLichess, fromCC } from './chesscom.js?v=20261130214455';
-import { PEOPLE } from './pros.js?v=20261130214455';
+import { account, login, finishLogin, lichessAuth } from './lichess.js?v=20261130224800';
+import { openLogin } from './login.js?v=20261130224800';
+import { STYLE_OF } from './styles.js?v=20261130224800';
+import { isCC, nick, siteOf, ccUrl, fetchCC, ccUser, asLichess, fromCC } from './chesscom.js?v=20261130224800';
+import { PEOPLE } from './pros.js?v=20261130224800';
 
 const MAX = 500;
 const EARLY = 60, REDRAW = 150; // a first look-up draws the profile after EARLY games, then again every REDRAW, while the rest still come in
@@ -1374,6 +1374,7 @@ function shareHtml(name, t) {
       <a data-share="reddit" href="https://www.reddit.com/submit?url=${url}&title=${text}" target="_blank" rel="noopener">Share on Reddit</a>
       <button type="button" data-share="discord" title="Copies the link; pasted in Discord it shows your card">Copy link for Discord</button>
       ${navigator.share ? '<button type="button" data-share="more">More…</button>' : ''}
+      ${window.earlyAccess?.() ? '<button type="button" data-share="embed" title="For a blog, forum or GitHub profile: your card, linking here">Copy embed code</button>' : ''}
       <button type="button" data-share="wanted">Wanted poster: your nemesis</button>
       <p class="pf-share-note" aria-live="polite"></p>
     </div></details>`;
@@ -1387,6 +1388,7 @@ function bindShare(name, t) {
     const k = b.dataset.share; window.track?.('card', `${nick(name)} · share ${k}`);
     if (['x', 'reddit', 'more'].includes(k)) box.open = false;
     if (k === 'wanted') { const r = RIVALS.get(name)?.find((x) => x.n >= NEMESIS_MIN && x.score < 0.5); return r ? wantedPng(name, r, b) : (note.textContent = 'No nemesis yet: nobody you met 5 times or more does better than you.'); }
+    if (k === 'embed') copy(`<a href="${cardUrl(name)}"><img src="https://chesslabs.gg/card/${nick(name)}.png" alt="${nick(name)}'s chess card on Chess Labs" width="600"></a>`, 'Embed code copied. Paste it in your blog, forum post or profile.');
     if (k === 'discord') copy(cardUrl(name), 'Link copied. Paste it in Discord and it shows your card.');
     if (k === 'more') navigator.share({ title: 'Chess Labs', text: shareText(t), url: cardUrl(name) }).catch(() => {});
     if (k === 'friend') {

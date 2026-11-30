@@ -15,12 +15,15 @@ let n = 0;
 for (const dir of Object.keys(KICKER)) for (const f of readdirSync(root + dir).filter((x) => x.endsWith('.html'))) {
   const path = `${dir}/${f === 'index.html' ? '' : f}`;
   if (only && !path.includes(only)) continue;
-  const html = readFileSync(`${root}${dir}/${f}`, 'utf8'), get = (re) => unesc((html.match(re) || [])[1] || '');
+  const html = readFileSync(`${root}${dir}/${f}`, 'utf8');
+  if (html.includes('data-variation')) continue; // 242 variation pages share og.png
+  const get = (re) => unesc((html.match(re) || [])[1] || '');
   const moves = get(/data-moves="([^"]*)"/), slip = get(/data-slip="(-?\d+)"/), side = get(/data-side="([wb])"/) || 'w';
   const shown = dir === 'traps' && slip ? moves.split(' ').slice(0, Number(slip) + 1).join(' ') : moves; // a trap at its slip
-  // A trap: what it wins; any other page: its lead paragraph.
+  // A trap: what it wins; an opening guide: its moves (the lead's numbers change monthly); a player: the lead.
   const win = html.match(/<p>(White|Black) gets ([^<]*)\.<\/p>/), lead = get(/class="trap-lead">([\s\S]*?)<\/p>/).replace(/<[^>]+>/g, '');
-  const text = win ? `${win[1]} wins ${unesc(win[2])}.` : lead, sub = text.length > 120 ? text.slice(0, text.lastIndexOf(' ', 115)).replace(/[.,:;]$/, '') + '…' : text;
+  const numbered = moves.split(' ').map((m, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + m).join(' ');
+  const text = win ? `${win[1]} wins ${unesc(win[2])}.` : dir === 'opening' && moves ? numbered : lead, sub = text.length > 120 ? text.slice(0, text.lastIndexOf(' ', 115)).replace(/[.,:;]$/, '') + '…' : text;
   const q = new URLSearchParams({ k: KICKER[dir], t: get(/<h1>([^<]*)<\/h1>/), s: sub, m: shown, side });
   execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1200,630', '--virtual-time-budget=6000', `--screenshot=${root}${ogName(path)}`, `http://localhost:8765/tools/og-card.html?${q}`], { stdio: 'ignore' });
   n++;

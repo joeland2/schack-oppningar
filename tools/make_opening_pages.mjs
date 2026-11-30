@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { NAMED_TRAPS } from '../traps.js';
 import { root, v, SITE, esc, slug, head, foot } from './page-shell.mjs';
+import { T, LANGS, nameIn } from './i18n.mjs';
 
 const src = JSON.parse(readFileSync(root + 'data/explorer-blitz.json', 'utf8'));
 const B = src.buckets, nb = B.length;
@@ -84,56 +85,97 @@ const openings = picks.map(({ name, key, family, moves }) => {
   const traps = NAMED_TRAPS.filter((t) => t.slip >= moves.length && moves.every((m, i) => clean(t.moves[i]) === m));
   return { name, key, moves, side, reply: (moves.length % 2 ? 'b' : 'w') !== side, total, bands, replies, traps, family, slug: slug(name) };
 }).filter(Boolean).sort((a, b) => b.total - a.total);
-console.assert(new Set(openings.map((o) => o.slug)).size === openings.length, 'opening pages: unique slugs');
+// Named variations with enough games get their own page (English only), linked from their family's.
+const MIN_NAMED = 5000;
+const taken = new Set(openings.map((o) => o.key));
+const variations = [...LINES].filter(([name]) => name.includes(':') && !taken.has(name)).map(([name, moves]) => {
+  const node = nodeAt(moves);
+  if (!node || pad(node[0]).reduce((a, b) => a + b, 0) < MIN_NAMED) return null;
+  const side = moves.length % 2 ? 'w' : 'b', games = pad(node[0]);
+  const replies = GROUPS.map(([label, idx]) => {
+    const all = sum(node, idx, side).g, kids = Object.entries(node[3] || {}).map(([m, n]) => ({ m, ...sum(n, idx, side) })).filter((k) => k.g).sort((a, b) => b.g - a.g).slice(0, 3);
+    return { label, all, kids: kids.map((k) => ({ ...k, share: k.g / all })) };
+  });
+  const traps = NAMED_TRAPS.filter((t) => t.slip >= moves.length && moves.every((m, i) => clean(t.moves[i]) === m));
+  return { name, key: name, moves, side, reply: true, total: games.reduce((a, b) => a + b, 0), bands: games.map((g, i) => ({ i, g, share: ROOT[i] ? g / ROOT[i] : 0, ...sum(node, [i], side) })), replies, traps, family: false, variation: true, slug: slug(name),
+    parent: openings.find((o) => o.family && o.name === name.split(':')[0]) };
+}).filter((x) => x && !openings.some((o) => o.slug === x.slug)).sort((a, b) => b.total - a.total);
+for (const o of openings) o.variations = variations.filter((x) => x.parent === o);
+console.assert(new Set([...openings, ...variations].map((o) => o.slug)).size === openings.length + variations.length, 'opening pages: unique slugs');
 
 const sideName = (c) => (c === 'w' ? 'White' : 'Black');
+const other = (c) => (c === 'w' ? 'b' : 'w');
+const SPACE_PCT = new Set(['de', 'fr', 'sv']);
+// Numbers in a language: 12.5% / 12,5 %, 8,000,000 / 8.000.000.
+const fmtL = (L) => ({
+  pct: (x, dp = 0) => `${(100 * x).toLocaleString(L.locale, { minimumFractionDigits: dp, maximumFractionDigits: dp })}${SPACE_PCT.has(L.code) ? ' ' : ''}%`,
+  num: (n) => n.toLocaleString(L.locale),
+});
+for (const [code, L] of Object.entries(T)) L.code = code;
+const pre = (lang) => (lang === 'en' ? '' : `${lang}/`);
+const bandL = (L, i) => (i === 0 ? L.band(null, B[1]) : i === nb - 1 ? L.band(B[i], null) : L.band(B[i], B[i + 1] - 1));
+const ldFaq = (qa) => ({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) });
+const faqHtml = (qa) => `<dl class="op-faq">${qa.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>`;
+const boardHtml = (o, label) => `<div class="board-frame"><div id="board" class="board mini" data-moves="${esc(o.moves.join(' '))}" data-slip="${o.moves.length - 1}" data-side="${o.side}" role="img" aria-label="${esc(label)}"></div>
+        <div class="trap-ctl"><button type="button" class="ghost" data-go="start" aria-label="To the start">«</button><button type="button" class="ghost" data-go="-1" aria-label="Back one move">‹</button><button type="button" class="cta" data-go="play">Play</button><button type="button" class="ghost" data-go="1" aria-label="Forward one move">›</button><button type="button" class="ghost" data-go="end" aria-label="To the end">»</button></div>
+      </div>`;
+const movesHtml = (o) => `<p class="trap-moves">${numbered(o.moves).split(' ').map((m, i) => `<button type="button" data-ply="${i + 1}">${esc(m)}</button>`).join(' ')}</p>`;
+const langNav = (lang, pathOf) => `<p class="op-langs">${LANGS.map((l) => (l === lang ? `<b>${T[l].label}</b>` : `<a href="${pathOf(l)}" hreflang="${l}">${T[l].label}</a>`)).join(' · ')}</p>`;
 
-function faq(o) {
-  const me = sideName(o.side), low = sum(nodeAt(o.moves), [0, 1], o.side), high = sum(nodeAt(o.moves), [5, 6, 7, 8], o.side);
-  const club = o.replies[1], top = o.bands.reduce((a, b) => (b.share > a.share ? b : a));
-  const verdict = (s) => (s >= 0.52 ? 'better than even' : s <= 0.48 ? 'below even' : 'about even');
-  return [
-    [`Is the ${o.name} good for beginners?`, `Under 1200 on Lichess blitz, ${me} scores ${pct(low.s)} with the ${o.name} over ${fmt(low.g)} games, ${verdict(low.s)} (50% is an even score). ${low.s >= 0.5 ? 'It does well at that level, ' : 'It is playable at that level, '}and it is easier when you know the replies you will meet.`],
-    club.kids.length && [o.reply ? `What is the most common reply to the ${o.name}?` : `What does ${me} usually play next in the ${o.name}?`, `Between 1200 and 1799 the most common ${o.reply ? 'reply' : 'next move'} is ${sanAt(club.kids[0].m, o.moves.length)} (${pct(club.kids[0].share)} of games)${club.kids[1] ? `, then ${sanAt(club.kids[1].m, o.moves.length)} (${pct(club.kids[1].share)})` : ''}.`],
-    [`At what rating is the ${o.name} most popular?`, `At ${band(top.i)}, where ${pct(top.share, 1)} of Lichess blitz games reach it.`],
-    [`Does the ${o.name} score better at low or high ratings?`, `${me} scores ${pct(low.s)} with it under 1200 and ${pct(high.s)} at 1800 and up${Math.abs(low.s - high.s) < 0.02 ? ', about the same' : low.s > high.s ? ', so it scores better at lower ratings' : ', so it holds up better as the level rises'}.`],
-    [`How can I practise the ${o.name}?`, `On Chess Labs the trainer plays the ${o.name} against the moves real Lichess players at your rating choose, so you learn the lines you will actually meet. It is free.`],
-  ].filter(Boolean);
+// What the opening's page says: numbers first, then the sentences in each language.
+function facts(o, F) {
+  const node = nodeAt(o.moves), low = sum(node, [0, 1], o.side), high = sum(node, [5, 6, 7, 8], o.side), club = o.replies[1];
+  const top = o.bands.reduce((a, b) => (b.share > a.share ? b : a));
+  return {
+    low: F.pct(low.s), lowGames: F.num(low.g), high: F.pct(high.s), lowOk: low.s >= 0.5, reply: o.reply,
+    verdict: low.s >= 0.52 ? 'hi' : low.s <= 0.48 ? 'lo' : 'even',
+    trend: Math.abs(low.s - high.s) < 0.02 ? 'same' : low.s > high.s ? 'low' : 'high',
+    top1: club.kids[0] && sanAt(club.kids[0].m, o.moves.length), top1share: club.kids[0] && F.pct(club.kids[0].share),
+    top2: club.kids[1] && sanAt(club.kids[1].m, o.moves.length), top2share: club.kids[1] && F.pct(club.kids[1].share),
+    peak: null, peakI: top.i, peakShare: F.pct(top.share, 1),
+  };
 }
 
-function page(o) {
-  const me = sideName(o.side), them = sideName(o.side === 'w' ? 'b' : 'w'), club = o.bands.slice(2, 5);
-  const clubScore = sum(nodeAt(o.moves), [2, 3, 4], o.side), qa = faq(o);
-  const title = `${o.name} (${numbered(o.moves)}): what players at your rating play · Chess Labs`;
-  const desc = `The ${o.name} on Lichess: how often players at each rating play it, how it scores for ${me} (${pct(clubScore.s)} at 1200–1799), the replies you will meet, and its traps.`;
+function page(o, lang = 'en') {
+  const L = T[lang], F = fmtL(L), n = nameIn(lang, o.name), P = pre(lang);
+  const me = L.side(o.side), them = L.side(other(o.side)), club = o.bands.slice(2, 5);
+  const clubScore = sum(nodeAt(o.moves), [2, 3, 4], o.side), f = facts(o, F);
+  f.peak = bandL(L, f.peakI);
+  const qa = L.faq(n, me, f).filter(Boolean);
+  const title = L.title(n, numbered(o.moves)), desc = L.desc(n, me, F.pct(clubScore.s));
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'Article', headline: `${o.name}: what players at your rating play`, description: desc, url: `${SITE}/opening/${o.slug}`, publisher: { '@type': 'Organization', name: 'Chess Labs', url: SITE } },
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@context': 'https://schema.org', '@type': 'Article', inLanguage: lang, headline: n.bare, description: desc, url: `${SITE}/${P}opening/${o.slug}`, publisher: { '@type': 'Organization', name: 'Chess Labs', url: SITE } },
+    ldFaq(qa),
   ];
   const practise = `./?practise=${o.side}~${encodeURIComponent(o.key.split(':')[0])}`;
-  return head(title, desc, `opening/${o.slug}.html`) + `  <main class="wrap trap-page">
-    <p class="trap-crumbs"><a href="opening/">Chess openings</a> › ${me}</p>
-    <h1>${esc(o.name)}</h1>
-    <p class="trap-lead">${esc(numbered(o.moves))}. A choice for <b>${me}</b>. Between 1200 and 1799 on Lichess blitz, ${pct(club.reduce((a, b) => a + b.g, 0) / club.reduce((a, b) => a + ROOT[b.i], 0), 1)} of games reach it and ${me} scores ${pct(clubScore.s)} with it.</p>
+  const translated = !o.variation, alts = translated ? LANGS.map((l) => [l, `${pre(l)}opening/${o.slug}.html`]) : null;
+  const parent = o.parent && `<p class="trap-guide">${esc(L.parent(nameIn(lang, o.parent.name)))}: <a href="${P}opening/${o.parent.slug}.html">${esc(nameIn(lang, o.parent.name).bare)}</a></p>`;
+  const vars = o.variations?.length && lang === 'en' ? `<h2>${esc(L.variations(n))}</h2><ul class="trap-more">${o.variations.map((v) => `<li><a href="opening/${v.slug}.html">${esc(v.name.split(': ').slice(1).join(': ') || v.name)}</a></li>`).join('')}</ul>` : '';
+  return head(title, desc, `${P}opening/${o.slug}.html`, true, undefined, { lang, alts }) + `  <main class="wrap trap-page"${o.variation ? ' data-variation' : ''}>
+    <p class="trap-crumbs"><a href="${P}opening/">${esc(L.root)}</a> › ${esc(L.side(o.side))}</p>
+    <h1>${esc(n.bare)}</h1>${lang !== 'en' && n.bare !== o.name ? `<p class="op-en">${esc(o.name)}</p>` : ''}
+    <p class="trap-lead">${L.lead(esc(numbered(o.moves)), me, F.pct(club.reduce((a, b) => a + b.g, 0) / club.reduce((a, b) => a + ROOT[b.i], 0), 1), F.pct(clubScore.s))}</p>
+    ${alts ? langNav(lang, (l) => `${pre(l)}opening/${o.slug}.html`) : ''}
     <div class="trap-grid">
-      <div class="board-frame"><div id="board" class="board mini" data-moves="${esc(o.moves.join(' '))}" data-slip="${o.moves.length - 1}" data-side="${o.side}" role="img" aria-label="Chessboard showing the ${esc(o.name)}"></div>
-        <div class="trap-ctl"><button type="button" class="ghost" data-go="start" aria-label="To the start">«</button><button type="button" class="ghost" data-go="-1" aria-label="Back one move">‹</button><button type="button" class="cta" data-go="play">Play</button><button type="button" class="ghost" data-go="1" aria-label="Forward one move">›</button><button type="button" class="ghost" data-go="end" aria-label="To the end">»</button></div>
-      </div>
+      ${boardHtml(o, n.bare)}
       <div class="trap-text">
-        <h2>The moves</h2>
-        <p class="trap-moves">${numbered(o.moves).split(' ').map((m, i) => `<button type="button" data-ply="${i + 1}">${esc(m)}</button>`).join(' ')}</p>
-        <h2>How popular is the ${esc(o.name)} at each rating?</h2>
+        <h2>${esc(L.moves)}</h2>
+        ${movesHtml(o)}
+        ${parent || ''}
+        <h2>${esc(L.popular(n))}</h2>
         <div class="op-table"><table>
-          <thead><tr><th scope="col">Lichess blitz rating</th><th scope="col">Games that reach it</th><th scope="col">${me} scores</th></tr></thead>
-          <tbody>${o.bands.filter((b) => b.g >= 100).map((b) => `<tr><td>${band(b.i)}</td><td>${pct(b.share, 1)} <small>(${fmt(b.g)})</small></td><td>${pct(b.s)}</td></tr>`).join('')}</tbody>
+          <thead><tr><th scope="col">${esc(L.thRating)}</th><th scope="col">${esc(L.thGames)}</th><th scope="col">${esc(L.thScores(me))}</th></tr></thead>
+          <tbody>${o.bands.filter((b) => b.g >= 100).map((b) => `<tr><td>${bandL(L, b.i)}</td><td>${F.pct(b.share, 1)} <small>(${F.num(b.g)})</small></td><td>${F.pct(b.s)}</td></tr>`).join('')}</tbody>
         </table></div>
-        <p class="op-note">A score is wins plus half the draws. From ${fmt(src.games)} rated Lichess blitz games.</p>
-        <h2>${o.reply ? `What does ${them} play against it?` : `How does ${me} go on?`}</h2>
-        ${o.replies.filter((r) => r.kids.length).map((r) => `<h3>${r.label}</h3><ul class="op-replies">${r.kids.map((k) => `<li><b>${esc(sanAt(k.m, o.moves.length))}</b> <span>${pct(k.share)} of games · ${me} scores ${pct(k.s)}</span></li>`).join('')}</ul>`).join('\n        ')}
-        ${o.traps.length ? `<h2>Traps in the ${esc(o.name)}</h2><ul class="trap-more">${o.traps.map((t) => `<li><a href="traps/${trapSlug(t)}.html">${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
-        <p class="trap-cta"><a class="cta" href="${practise}">Practise the ${esc(o.name)}</a><small>Free. The trainer plays the replies players at your rating choose.</small></p>
-        <h2>Questions about the ${esc(o.name)}</h2>
-        <dl class="op-faq">${qa.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
+        <p class="op-note">${esc(L.note(F.num(src.games)))}</p>
+        <h2>${esc(L.replies(o.reply, me, them))}</h2>
+        ${o.replies.filter((r) => r.kids.length).map((r, gi) => `<h3>${L.groups[gi]}</h3><ul class="op-replies">${r.kids.map((k) => `<li><b>${esc(sanAt(k.m, o.moves.length))}</b> <span>${esc(L.replyLine(F.pct(k.share), me, F.pct(k.s)))}</span></li>`).join('')}</ul>`).join('\n        ')}
+        ${o.how ? `<p class="trap-guide"><a href="${P}opening/how-to-beat-${o.slug}.html">${esc(L.howLink(n))}</a></p>` : ''}
+        ${o.traps.length ? `<h2>${esc(L.traps(n))}</h2><ul class="trap-more">${o.traps.map((t) => `<li><a href="traps/${trapSlug(t)}.html">${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
+        ${vars}
+        <p class="trap-cta"><a class="cta" href="${practise}">${esc(L.practise(n))}</a><small>${esc(L.practiseNote)}</small></p>
+        <h2>${esc(L.questions(n))}</h2>
+        ${faqHtml(qa)}
       </div>
     </div>
   </main>
@@ -142,6 +184,59 @@ ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</scri
 ` + foot;
 }
 
+// How to beat an opening: the replies the other side plays at each level, and which score best for them.
+// When the opening's own side moves next (King's Indian after 3.Nc3), it is read after their most played move.
+function howData(o) {
+  const all = [0, 1, 2, 3, 4, 5, 6, 7, 8], node = nodeAt(o.moves);
+  let base = o.moves;
+  if (!o.reply) {
+    const top = Object.entries(node[3] || {}).map(([m, n]) => [m, sum(n, all, o.side).g]).sort((a, b) => b[1] - a[1])[0];
+    if (!top) return null;
+    base = [...o.moves, top[0]];
+  }
+  const at = nodeAt(base), them = other(o.side);
+  if (!at || !at[3]) return null;
+  const groups = GROUPS.map(([, idx]) => {
+    const total = sum(at, idx, them).g;
+    const rows = Object.entries(at[3]).map(([m, n]) => ({ m, san: sanAt(m, base.length), ...sum(n, idx, them) })).filter((r) => r.g >= 200).map((r) => ({ ...r, share: r.g / total }))
+      .filter((r) => r.share >= 0.05).sort((a, b) => b.g - a.g).slice(0, 5);
+    return { idx, total, rows, best: rows.reduce((a, r) => (!a || r.s > a.s ? r : a), null), most: rows[0] };
+  });
+  return groups[1].rows.length >= 2 ? { base, groups, vs: sum(at, [2, 3, 4], them) } : null;
+}
+
+function howPage(o, lang = 'en') {
+  const L = T[lang], F = fmtL(L), n = nameIn(lang, o.name), P = pre(lang), h = o.how;
+  const them = L.side(other(o.side)), [low, club] = h.groups;
+  const f = { best: club.best.san, bestS: F.pct(club.best.s), most: club.most.san, mostS: F.pct(club.most.s), bestLow: (low.best || club.best).san, bestLowS: F.pct((low.best || club.best).s), vsS: F.pct(h.vs.s), vsSnum: h.vs.s };
+  const qa = L.hFaq(n, them, f);
+  const title = L.hTitle(n), desc = L.hDesc(n, them, f.best, f.bestS);
+  const path = (l) => `${pre(l)}opening/how-to-beat-${o.slug}.html`, alts = LANGS.map((l) => [l, path(l)]);
+  const board = { ...o, moves: h.base, side: other(o.side) };
+  return head(title, desc, path(lang), true, undefined, { lang, alts }) + `  <main class="wrap trap-page">
+    <p class="trap-crumbs"><a href="${P}opening/">${esc(L.root)}</a> › <a href="${P}opening/${o.slug}.html">${esc(n.bare)}</a></p>
+    <h1>${esc(L.hH1(n))}</h1>
+    <p class="trap-lead">${esc(L.hLead(n, them, F.num(src.games)))}</p>
+    ${langNav(lang, path)}
+    <div class="trap-grid">
+      ${boardHtml(board, n.bare)}
+      <div class="trap-text">
+        <h2>${esc(L.moves)}</h2>
+        ${movesHtml(board)}
+        ${h.groups.filter((g) => g.rows.length).map((g, gi) => `<h2>${L.groups[gi]}</h2>
+        <p>${L.hBest(them, esc(g.best.san), F.pct(g.best.s), F.pct(g.best.share))} ${g.most !== g.best ? esc(L.hMost(g.most.san, F.pct(g.most.share))) : ''}</p>
+        <div class="op-table"><table><thead><tr>${L.hTh.map((x) => `<th scope="col">${esc(x)}</th>`).join('')}</tr></thead>
+          <tbody>${g.rows.map((r) => `<tr${r === g.best ? ' class="op-best"' : ''}><td><b>${esc(r.san)}</b></td><td>${F.pct(r.share)}</td><td>${F.pct(r.s)}</td></tr>`).join('')}</tbody></table></div>`).join('\n        ')}
+        <p class="op-note">${esc(L.hNote)}</p>
+        <p class="trap-cta"><a class="cta" href="./?practise=${other(o.side)}~${encodeURIComponent(o.key.split(':')[0])}">${esc(L.hCta(n))}</a><small>${esc(L.practiseNote)}</small></p>
+        ${faqHtml(qa)}
+      </div>
+    </div>
+  </main>
+  <script type="application/ld+json">${JSON.stringify(ldFaq(qa))}</script>
+  <script type="module" src="traps/trap-page.js?v=${v}"></script>
+` + foot;
+}
 
 // Ranked lists: the openings that score best at a level (one page per level), and the most played ones.
 const LEVELS = [
@@ -218,32 +313,43 @@ ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</scri
 ` + foot;
 }
 
-function indexPage() {
-  const title = 'Chess openings by rating: what Lichess players really play · Chess Labs';
-  const desc = `${openings.length} chess openings with how often players at each rating play them, how they score, and the replies you will meet, from ${fmt(src.games)} Lichess blitz games.`;
-  const group = (side) => openings.filter((o) => o.side === side).map((o) => {
-    const s = sum(nodeAt(o.moves), [2, 3, 4], side);
-    return `<li><a href="opening/${o.slug}.html"><b>${esc(o.name)}</b><span>${esc(numbered(o.moves))} · scores ${pct(s.s)} at 1200–1799</span></a></li>`;
-  }).join('');
-  return head(title, desc, 'opening/') + `  <main class="wrap trap-page">
-    <h1>Chess openings by rating</h1>
-    <p class="trap-lead">What Lichess players at each rating actually play, how each opening scores for the side that chooses it, and the replies you will meet. From ${fmt(src.games)} rated blitz games.</p>
-    <h2>Openings for White</h2><ul class="trap-list">${group('w')}</ul>
-    <h2>Defences for Black</h2><ul class="trap-list">${group('b')}</ul>
-    <h2>Rankings</h2><ul class="trap-more"><li><a href="opening/${POPULAR}.html">The most popular chess openings by rating</a></li>${LEVELS.map((l) => `<li><a href="opening/${bestSlug(l)}.html">Best chess openings for ${esc(l[1])}</a></li>`).join('')}</ul>
+function indexPage(lang = 'en') {
+  const L = T[lang], X = L.idx, F = fmtL(L), P = pre(lang);
+  const title = `${X.t} · Chess Labs`, desc = X.lead(F.num(src.games));
+  const item = (o, href, label) => `<li><a href="${href}"><b>${esc(label)}</b><span>${esc(numbered(o.moves))} · ${esc(X.item(F.pct(sum(nodeAt(o.moves), [2, 3, 4], o.side).s)))}</span></a></li>`;
+  const group = (side) => openings.filter((o) => o.side === side).map((o) => item(o, `${P}opening/${o.slug}.html`, nameIn(lang, o.name).bare)).join('');
+  const alts = LANGS.map((l) => [l, `${pre(l)}opening/`]);
+  return head(title, desc, `${P}opening/`, true, undefined, { lang, alts }) + `  <main class="wrap trap-page">
+    <h1>${esc(X.h1)}</h1>
+    <p class="trap-lead">${esc(X.lead(F.num(src.games)))}</p>
+    ${langNav(lang, (l) => `${pre(l)}opening/`)}
+    <h2>${esc(X.w)}</h2><ul class="trap-list">${group('w')}</ul>
+    <h2>${esc(X.b)}</h2><ul class="trap-list">${group('b')}</ul>
+    <h2>${esc(X.how)}</h2><ul class="trap-more">${openings.filter((o) => o.how).map((o) => `<li><a href="${P}opening/how-to-beat-${o.slug}.html">${esc(L.hH1(nameIn(lang, o.name)))}</a></li>`).join('')}</ul>
+    ${lang === 'en' ? `<h2>Rankings</h2><ul class="trap-more"><li><a href="opening/${POPULAR}.html">The most popular chess openings by rating</a></li>${LEVELS.map((l) => `<li><a href="opening/${bestSlug(l)}.html">Best chess openings for ${esc(l[1])}</a></li>`).join('')}</ul>
+    <h2>${X.vars}</h2><ul class="trap-more">${variations.map((x) => `<li><a href="opening/${x.slug}.html">${esc(x.name)}</a></li>`).join('')}</ul>` : ''}
     <p class="trap-cta"><a class="cta" href="traps/">Opening traps</a></p>
   </main>
 ` + foot;
 }
 
+for (const o of openings) o.how = howData(o);
 mkdirSync(root + 'opening', { recursive: true });
-for (const o of openings) writeFileSync(`${root}opening/${o.slug}.html`, page(o));
+for (const lang of LANGS) {
+  mkdirSync(`${root}${pre(lang)}opening`, { recursive: true });
+  for (const o of openings) {
+    writeFileSync(`${root}${pre(lang)}opening/${o.slug}.html`, page(o, lang));
+    if (o.how) writeFileSync(`${root}${pre(lang)}opening/how-to-beat-${o.slug}.html`, howPage(o, lang));
+  }
+  if (lang !== 'en') writeFileSync(`${root}${lang}/opening/index.html`, indexPage(lang));
+}
+for (const x of variations) writeFileSync(`${root}opening/${x.slug}.html`, page(x));
 writeFileSync(root + 'opening/index.html', indexPage());
 for (const l of LEVELS) writeFileSync(`${root}opening/${bestSlug(l)}.html`, bestPage(l));
 writeFileSync(`${root}opening/${POPULAR}.html`, popularPage());
 writeFileSync(root + 'opening/pages.json', JSON.stringify(openings.map((o) => ({ slug: o.slug, key: o.key }))));
 
 const sm = root + 'sitemap.xml', urls = readFileSync(sm, 'utf8').match(/<loc>[^<]+<\/loc>/g).map((x) => x.slice(5, -6)).filter((u) => !u.includes('/opening/'));
-const all = [...urls, `${SITE}/opening/`, `${SITE}/opening/${POPULAR}`, ...LEVELS.map((l) => `${SITE}/opening/${bestSlug(l)}`), ...openings.map((o) => `${SITE}/opening/${o.slug}`)];
+const all = [...urls.filter((u) => !/\/(es|de|fr|pt|sv)\/opening\//.test(u)), `${SITE}/opening/`, `${SITE}/opening/${POPULAR}`, ...LEVELS.map((l) => `${SITE}/opening/${bestSlug(l)}`), ...LANGS.flatMap((l) => [...(l === 'en' ? [] : [`${SITE}/${l}/opening/`]), ...openings.flatMap((o) => [`${SITE}/${pre(l)}opening/${o.slug}`, ...(o.how ? [`${SITE}/${pre(l)}opening/how-to-beat-${o.slug}`] : [])])]), ...variations.map((x) => `${SITE}/opening/${x.slug}`)];
 writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(all.map((u) => u.replace(/\.html$/, '')))].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
-console.log(`opening pages: ${openings.length}`);
+console.log(`opening pages: ${openings.length} openings, ${openings.filter((o) => o.how).length} how-to-beat, ${variations.length} variations, × ${LANGS.length} languages`);

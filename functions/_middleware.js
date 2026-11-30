@@ -3,6 +3,12 @@
 const CARD = 'https://duhlvhjtxoofgnjegspa.supabase.co/functions/v1/card', RIVALRY = 'https://duhlvhjtxoofgnjegspa.supabase.co/functions/v1/rivalry';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export async function onRequest({ request, next }) {
+  // An embedded card (/card/<name>.png on blogs and forums): the card picture, cached a day at Cloudflare.
+  const card = new URL(request.url).pathname.match(/^\/card\/((?:cc:)?[A-Za-z0-9_-]{2,30})\.png$/i);
+  if (card) {
+    const r = await fetch(`${CARD}?u=${encodeURIComponent(card[1])}`, { cf: { cacheTtl: 86400, cacheEverything: true } });
+    return new Response(r.body, { status: r.status, headers: { 'content-type': r.headers.get('content-type') || 'image/png', 'cache-control': 'public, max-age=86400' } });
+  }
   const res = await next();
   try {
     const url = new URL(request.url), name = (url.searchParams.get('u') || '').trim(), vs = (url.searchParams.get('vs') || '').trim();

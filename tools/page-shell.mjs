@@ -10,16 +10,18 @@ export const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').to
 // Canonical without .html: Cloudflare Pages 308-redirects x.html to x, and Google wants the final URL.
 // A page's own share picture (tools/make_og_images.mjs), when it has one.
 export const ogName = (path) => `img/og/${path.replace(/\.html$/, '').replace(/\/$/, '').replace(/\//g, '-')}.png`;
-const ogOf = (path) => (existsSync(root + ogName(path)) ? `${SITE}/${ogName(path)}` : `${SITE}/og.png`);
-export const head = (title, desc, path, index = true, url = `${SITE}/${path.replace(/\.html$/, '')}`) => `<!doctype html>
-<html lang="en">
+// A translated page (es/opening/x) shares the English page's picture.
+const ogOf = (path) => (path = path.replace(/^(es|de|fr|pt|sv)\//, ''), existsSync(root + ogName(path)) ? `${SITE}/${ogName(path)}` : `${SITE}/og.png`);
+// opts.lang: the page's language; opts.alts: [[lang, path]] of every language version, for hreflang.
+export const head = (title, desc, path, index = true, url = `${SITE}/${path.replace(/\.html$/, '')}`, opts = {}) => `<!doctype html>
+<html lang="${opts.lang || 'en'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <base href="/">
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}">
-  <link rel="canonical" href="${url}">${index ? '' : '\n  <meta name="robots" content="noindex">'}
+  <link rel="canonical" href="${url}">${(opts.alts || []).map(([l, p]) => `\n  <link rel="alternate" hreflang="${l}" href="${SITE}/${p.replace(/\.html$/, '')}">`).join('')}${opts.alts ? `\n  <link rel="alternate" hreflang="x-default" href="${SITE}/${opts.alts[0][1].replace(/\.html$/, '')}">` : ''}${index ? '' : '\n  <meta name="robots" content="noindex">'}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:site_name" content="Chess Labs">
@@ -45,7 +47,7 @@ export const head = (title, desc, path, index = true, url = `${SITE}/${path.repl
     </div>
   </header>
 `;
-export const foot = `  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
+export const foot = `  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
 </body>
 </html>
 `;
