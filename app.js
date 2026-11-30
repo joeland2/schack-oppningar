@@ -28,7 +28,7 @@ const THEORY_GROUPS = [6, 7, 8]; // 2000+
 const TRAP_SHARE = 0.05, TRAP_SCORE = 0.38, TRAP_GAMES = 30;
 const MIN_GAMES = 20;     // below this, real-game data is too thin to trust
 const MAX_PLY = 20;       // data/explorer-*.json goes this deep
-const DATA = '2026-10-31-k20'; // version of data/explorer-*.json
+const DATA = '2026-11-30-k20'; // version of data/explorer-*.json
 const BUCKETS = [0, 1000, 1200, 1400, 1600, 1800, 2000, 2200, 2500]; // Lichess explorer rating groups
 // The strong players your own Lichess games are judged against: 2200+ in blitz; 2000+ in classical, where 2200+ games are scarce.
 const STRONG = { blitz: [7, 8], classical: [6, 7, 8] };
