@@ -1,17 +1,17 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-import { drawBoard, enableDrag, clearShapes, shake, moveWords, instruction, GLYPH, flyStar } from './board.js?v=20261130205340';
-import { findMistakes, byTheme, pickPuzzles, THEMES } from './mistakes.js?v=20261130205340';
-import { ideaAt, CENTRE, hanging, dangerAfter, asMover } from './ideas.js?v=20261130205340';
-import { NAMED_TRAPS } from './traps.js?v=20261130205340';
-import { GUIDE } from './guide.js?v=20261130205340';
-import { STYLES, STYLE_OF, ABOUT, PLAN, VS_PLAN } from './styles.js?v=20261130205340';
-import { banner, confetti } from './celebrate.js?v=20261130205340';
-import { maia3Move } from './maia3.js?v=20261130205340';
-import { maiaMove, maiaLevel, MAIA_MAX } from './maia.js?v=20261130205340';
-import { nick, isCC, asLichess } from './chesscom.js?v=20261130205340';
-import { login, finishLogin, account, liveGames, lichessToken } from './lichess.js?v=20261130205340';
-import { openLogin } from './login.js?v=20261130205340';
-import { storedGames, gamesReady, profileFromRaw, skillsOf, playerCard, flagHtml, loadFlags, bandColor, proClass, tierOf, keptTypes } from './profile.js?v=20261130205340';
+import { drawBoard, enableDrag, clearShapes, shake, moveWords, instruction, GLYPH, flyStar } from './board.js?v=20261130215807';
+import { findMistakes, byTheme, pickPuzzles, THEMES } from './mistakes.js?v=20261130215807';
+import { ideaAt, CENTRE, hanging, dangerAfter, asMover } from './ideas.js?v=20261130215807';
+import { NAMED_TRAPS } from './traps.js?v=20261130215807';
+import { GUIDE } from './guide.js?v=20261130215807';
+import { STYLES, STYLE_OF, ABOUT, PLAN, VS_PLAN } from './styles.js?v=20261130215807';
+import { banner, confetti } from './celebrate.js?v=20261130215807';
+import { maia3Move } from './maia3.js?v=20261130215807';
+import { maiaMove, maiaLevel, MAIA_MAX } from './maia.js?v=20261130215807';
+import { nick, isCC, asLichess } from './chesscom.js?v=20261130215807';
+import { login, finishLogin, account, liveGames, lichessToken } from './lichess.js?v=20261130215807';
+import { openLogin } from './login.js?v=20261130215807';
+import { storedGames, gamesReady, profileFromRaw, skillsOf, playerCard, flagHtml, loadFlags, bandColor, proClass, tierOf, keptTypes } from './profile.js?v=20261130215807';
 
 const STORE = 'opening-book-v2';
 const MIN_SHARE = 0.05;   // an opponent reply must be played in at least 5% of games from that position
