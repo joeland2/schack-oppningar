@@ -8,7 +8,9 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { root, SITE, esc, slug, head, foot } from './page-shell.mjs';
 import { PEOPLE } from '../pros.js';
 
-const PUBLISH = false;
+const PUBLISH = true;
+// No present-tense "plays like" page for a player who has died (Naroditsky, 2025).
+const SKIP = new Set(['Daniel Naroditsky']);
 const cards = JSON.parse(readFileSync(root + 'data/pro-cards.json', 'utf8'));
 const SKILLS = ['Attack', 'Defense', 'Early game', 'Late game', 'Accuracy', 'Speed'];
 // One person, all their accounts with a card, the one with most games first.
@@ -19,7 +21,7 @@ for (const [acct, who] of PEOPLE) {
   const name = who.replace(/^(GM|IM|FM|WGM|WIM|NM|CM)\s+/, ''), p = people.get(name) || { name, title: who, accts: [] };
   p.accts.push(c); people.set(name, p);
 }
-const list = [...people.values()].map((p) => ({ ...p, slug: slug(p.name), accts: p.accts.sort((a, b) => b.games - a.games) }));
+const list = [...people.values()].filter((p) => !SKIP.has(p.name)).map((p) => ({ ...p, slug: slug(p.name), accts: p.accts.sort((a, b) => b.games - a.games) }));
 console.assert(new Set(list.map((p) => p.slug)).size === list.length, 'player pages: unique slugs');
 const site = (a) => (a.name.startsWith('cc:') ? 'Chess.com' : 'Lichess');
 const nick = (a) => a.name.replace(/^cc:/, '');
@@ -40,12 +42,12 @@ function acctHtml(a) {
 function playerPage(p) {
   const a = p.accts[0];
   const title = `${p.name}'s chess style: ${style(a)} · Chess Labs`;
-  const desc = `How ${p.title} plays, read from ${a.games} ${a.speed} games on ${site(a)}: a ${style(a)}, overall ${a.overall}, with ${SKILLS.map((k) => `${k.toLowerCase()} ${a.skills?.[k] ?? '–'}`).join(', ')}. And the openings they choose.`;
-  const ld = { '@context': 'https://schema.org', '@type': 'ProfilePage', name: title, description: desc, url: `${SITE}/players/${p.slug}.html`, mainEntity: { '@type': 'Person', name: p.name } };
+  const desc = `How ${p.title} plays, read from ${a.games} ${a.speed} games on ${site(a)}: ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} ${style(a)}, overall ${a.overall}, with ${SKILLS.filter((k) => a.skills?.[k] != null).map((k) => `${k.toLowerCase()} ${a.skills[k]}`).join(', ')}. And the openings they choose.`;
+  const ld = { '@context': 'https://schema.org', '@type': 'ProfilePage', name: title, description: desc, url: `${SITE}/players/${p.slug}`, mainEntity: { '@type': 'Person', name: p.name } };
   return head(title, desc, `players/${p.slug}.html`, PUBLISH) + `  <main class="wrap trap-page pl-page">
     <p class="trap-crumbs"><a href="players/">Players</a></p>
     <h1>${esc(p.name)}'s chess style</h1>
-    <p class="trap-lead">${esc(p.title)} plays like a <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>
+    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>
     ${p.accts.map(acctHtml).join('\n    ')}
     <section class="pl-you"><h2>What is your chess style?</h2><p>Chess Labs reads your last games on Lichess or Chess.com and draws your card: your style, your skills and the openings you choose. It takes a minute.</p><p><a class="cta" href="profile.html">Get your own card</a></p></section>
     <script type="application/ld+json">${JSON.stringify(ld)}</script>

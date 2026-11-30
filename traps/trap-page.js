@@ -34,3 +34,19 @@ addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') { stop(); show(ply + 1); }
 });
 show(slip); // the position before the slip: the moment that matters
+
+// Share: the phone's share sheet, or the link copied. Each share is a link back, so the page spreads itself.
+const cta = document.querySelector('.trap-cta');
+if (cta) {
+  const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost trap-share', textContent: 'Share this page' });
+  btn.addEventListener('click', async () => {
+    const url = location.origin + location.pathname.replace(/\.html$/, ''), title = document.querySelector('h1')?.textContent || document.title;
+    window.track?.('share', location.pathname);
+    try {
+      if (navigator.share) return await navigator.share({ title, url });
+      await navigator.clipboard.writeText(url);
+      btn.textContent = 'Link copied';
+    } catch (e) { if (e?.name !== 'AbortError') btn.textContent = url; } // AbortError: the share sheet was closed
+  });
+  cta.append(btn);
+}

@@ -82,7 +82,7 @@ const openings = picks.map(({ name, key, family, moves }) => {
     return { label, all, kids: kids.map((k) => ({ ...k, share: k.g / all })) };
   });
   const traps = NAMED_TRAPS.filter((t) => t.slip >= moves.length && moves.every((m, i) => clean(t.moves[i]) === m));
-  return { name, key, moves, side, reply: (moves.length % 2 ? 'b' : 'w') !== side, total, bands, replies, traps, slug: slug(name) };
+  return { name, key, moves, side, reply: (moves.length % 2 ? 'b' : 'w') !== side, total, bands, replies, traps, family, slug: slug(name) };
 }).filter(Boolean).sort((a, b) => b.total - a.total);
 console.assert(new Set(openings.map((o) => o.slug)).size === openings.length, 'opening pages: unique slugs');
 
@@ -142,6 +142,82 @@ ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</scri
 ` + foot;
 }
 
+
+// Ranked lists: the openings that score best at a level (one page per level), and the most played ones.
+const LEVELS = [
+  ['beginners', 'beginners', 'under 1200', [0, 1]],
+  ['1200', '1200–1599 players', '1200–1599', [2, 3]],
+  ['1600', '1600–1999 players', '1600–1999', [4, 5]],
+  ['2000', '2000+ players', '2000 and up', [6, 7, 8]],
+];
+const bestSlug = (l) => `best-chess-openings-for-${l[0]}`;
+const games = (idx) => idx.reduce((a, i) => a + ROOT[i], 0);
+// Best: at least 0.2% of the level's games, ranked by the chooser's score.
+const ranked = (idx, side) => openings.filter((o) => o.side === side).map((o) => ({ o, ...sum(nodeAt(o.moves), idx, side) }))
+  .filter((r) => r.g >= 2000 && r.g / games(idx) >= 0.002).sort((a, b) => b.s - a.s).slice(0, 10);
+const row = (r, idx, n) => `<tr><td>${n + 1}</td><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a> <small>${esc(numbered(r.o.moves))}</small></td><td>${pct(r.s)}</td><td>${pct(r.g / games(idx), 1)}</td></tr>`;
+const table = (rows, idx, side) => `<div class="op-table"><table><thead><tr><th scope="col">#</th><th scope="col">Opening</th><th scope="col">${sideName(side)} scores</th><th scope="col">Games that reach it</th></tr></thead><tbody>${rows.map((r, n) => row(r, idx, n)).join('')}</tbody></table></div>`;
+
+function bestPage(l) {
+  const [, who, label, idx] = l, w = ranked(idx, 'w'), b = ranked(idx, 'b');
+  const title = `Best chess openings for ${who}, by real results · Chess Labs`;
+  const desc = `The openings that score best for White and Black at ${label} on Lichess, from ${fmt(src.games)} rated blitz games: ${w[0].o.name} (${pct(w[0].s)}) for White, ${b[0].o.name} (${pct(b[0].s)}) for Black.`;
+  const qa = [
+    [`What is the best chess opening for ${who} as White?`, `At ${label} on Lichess blitz, the ${w[0].o.name} (${numbered(w[0].o.moves)}) scores best for White, ${pct(w[0].s)}, followed by the ${w[1].o.name} (${pct(w[1].s)}) and the ${w[2].o.name} (${pct(w[2].s)}).`],
+    [`What is the best chess opening for ${who} as Black?`, `At ${label}, the ${b[0].o.name} (${numbered(b[0].o.moves)}) scores best for Black, ${pct(b[0].s)}, followed by the ${b[1].o.name} (${pct(b[1].s)}) and the ${b[2].o.name} (${pct(b[2].s)}).`],
+    ['How is "best" measured here?', `By score: wins plus half the draws, for the side that chooses the opening, in rated Lichess blitz games between players at ${label}. Only openings that reach at least 0.2% of games at that level are ranked, so rare tricks with few games do not top the list.`],
+  ];
+  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  return head(title, desc, `opening/${bestSlug(l)}.html`) + `  <main class="wrap trap-page">
+    <p class="trap-crumbs"><a href="opening/">Chess openings</a> › Best openings</p>
+    <h1>Best chess openings for ${esc(who)}</h1>
+    <p class="trap-lead">Not what the books say, what wins: the openings that score best for each side when players at ${esc(label)} on Lichess meet them. From ${fmt(src.games)} rated blitz games.</p>
+    <p class="op-levels">${LEVELS.map((x) => (x === l ? `<b>${esc(x[1])}</b>` : `<a href="opening/${bestSlug(x)}.html">${esc(x[1])}</a>`)).join(' · ')}</p>
+    <h2>Best openings for White at ${esc(label)}</h2>${table(w, idx, 'w')}
+    <h2>Best defences for Black at ${esc(label)}</h2>${table(b, idx, 'b')}
+    <p class="op-note">A score is wins plus half the draws for the side that chooses the opening. Only openings that reach at least 0.2% of games at this level are ranked.</p>
+    <p class="trap-cta"><a class="cta" href="./">Practise them against players at your level</a><small>Free. The trainer plays the replies players at your rating choose.</small></p>
+    <h2>Questions</h2>
+    <dl class="op-faq">${qa.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
+  </main>
+  <script type="application/ld+json">${JSON.stringify(ld)}</script>
+` + foot;
+}
+
+// Most played: families only, and none inside another listed one, so the shares do not overlap.
+const roots = openings.filter((o) => o.family && !openings.some((x) => x !== o && x.family && x.moves.length < o.moves.length && x.moves.every((m, i) => o.moves[i] === m)));
+const POPULAR = 'most-popular-chess-openings';
+const MONTH = (src.source.match(/(\d{4})-(\d{2})\.pgn/) || []).slice(1);
+const monthName = MONTH.length ? `${new Date(Date.UTC(+MONTH[0], +MONTH[1] - 1)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })} ${MONTH[0]}` : 'recent months';
+function popularPage() {
+  const groups = [['Under 1000', [0]], ['1000–1199', [1]], ['1200–1399', [2]], ['1400–1599', [3]], ['1600–1799', [4]], ['1800–1999', [5]], ['2000–2199', [6]], ['2200 and up', [7, 8]]];
+  const top = (idx) => roots.map((o) => ({ o, ...sum(nodeAt(o.moves), idx, o.side) })).sort((a, b) => b.g - a.g).slice(0, 10);
+  const all = top([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const title = `The most popular chess openings in ${monthName}, by rating · Chess Labs`;
+  const desc = `Which openings Lichess players actually play at every rating, from ${fmt(src.games)} rated blitz games in ${monthName}: ${all.slice(0, 3).map((r) => r.o.name).join(', ')} lead overall.`;
+  const qa = [
+    ['What is the most popular chess opening?', `In ${fmt(src.games)} rated Lichess blitz games from ${monthName}, the ${all[0].o.name} is the most played named opening, reached in ${pct(all[0].g / games([0, 1, 2, 3, 4, 5, 6, 7, 8]), 1)} of games, then the ${all[1].o.name} and the ${all[2].o.name}.`],
+    ...groups.filter((_, i) => i % 2 === 0).map(([label, idx]) => { const t = top(idx); return [`What openings do ${label.toLowerCase()} players play most?`, `At ${label.toLowerCase()} the most played are the ${t[0].o.name} (${pct(t[0].g / games(idx), 1)} of games), the ${t[1].o.name} (${pct(t[1].g / games(idx), 1)}) and the ${t[2].o.name} (${pct(t[2].g / games(idx), 1)}).`]; }),
+  ];
+  const ld = [
+    { '@context': 'https://schema.org', '@type': 'Dataset', name: `Most popular chess openings by rating, ${monthName}`, description: desc, url: `${SITE}/opening/${POPULAR}`, creator: { '@type': 'Organization', name: 'Chess Labs', url: SITE }, isBasedOn: src.source, license: 'https://creativecommons.org/publicdomain/zero/1.0/', temporalCoverage: MONTH.join('-') },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ];
+  const tbl = (idx) => `<div class="op-table"><table><thead><tr><th scope="col">#</th><th scope="col">Opening</th><th scope="col">Games that reach it</th><th scope="col">The side that chooses it scores</th></tr></thead><tbody>${top(idx).map((r, n) => `<tr><td>${n + 1}</td><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a> <small>${sideName(r.o.side)}</small></td><td>${pct(r.g / games(idx), 1)}</td><td>${pct(r.s)}</td></tr>`).join('')}</tbody></table></div>`;
+  return head(title, desc, `opening/${POPULAR}.html`) + `  <main class="wrap trap-page">
+    <p class="trap-crumbs"><a href="opening/">Chess openings</a> › Most popular</p>
+    <h1>The most popular chess openings, by rating</h1>
+    <p class="trap-lead">What players really play, not what the books recommend: the named openings reached most often in ${fmt(src.games)} rated Lichess blitz games from ${esc(monthName)}, at every rating.</p>
+    <h2>All ratings</h2>${tbl([0, 1, 2, 3, 4, 5, 6, 7, 8])}
+    ${groups.map(([label, idx]) => `<h2>${label}</h2>${tbl(idx)}`).join('\n    ')}
+    <p class="op-note">An opening counts once the game reaches its first named position, so a game in the Najdorf also counts for the Sicilian. Data: <a href="https://database.lichess.org/">the Lichess open database</a>, free to reuse; cite chesslabs.gg if you use these tables.</p>
+    <h2>Questions</h2>
+    <dl class="op-faq">${qa.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
+  </main>
+${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
+` + foot;
+}
+
 function indexPage() {
   const title = 'Chess openings by rating: what Lichess players really play · Chess Labs';
   const desc = `${openings.length} chess openings with how often players at each rating play them, how they score, and the replies you will meet, from ${fmt(src.games)} Lichess blitz games.`;
@@ -154,6 +230,7 @@ function indexPage() {
     <p class="trap-lead">What Lichess players at each rating actually play, how each opening scores for the side that chooses it, and the replies you will meet. From ${fmt(src.games)} rated blitz games.</p>
     <h2>Openings for White</h2><ul class="trap-list">${group('w')}</ul>
     <h2>Defences for Black</h2><ul class="trap-list">${group('b')}</ul>
+    <h2>Rankings</h2><ul class="trap-more"><li><a href="opening/${POPULAR}.html">The most popular chess openings by rating</a></li>${LEVELS.map((l) => `<li><a href="opening/${bestSlug(l)}.html">Best chess openings for ${esc(l[1])}</a></li>`).join('')}</ul>
     <p class="trap-cta"><a class="cta" href="traps/">Opening traps</a></p>
   </main>
 ` + foot;
@@ -162,9 +239,11 @@ function indexPage() {
 mkdirSync(root + 'opening', { recursive: true });
 for (const o of openings) writeFileSync(`${root}opening/${o.slug}.html`, page(o));
 writeFileSync(root + 'opening/index.html', indexPage());
+for (const l of LEVELS) writeFileSync(`${root}opening/${bestSlug(l)}.html`, bestPage(l));
+writeFileSync(`${root}opening/${POPULAR}.html`, popularPage());
 writeFileSync(root + 'opening/pages.json', JSON.stringify(openings.map((o) => ({ slug: o.slug, key: o.key }))));
 
 const sm = root + 'sitemap.xml', urls = readFileSync(sm, 'utf8').match(/<loc>[^<]+<\/loc>/g).map((x) => x.slice(5, -6)).filter((u) => !u.includes('/opening/'));
-const all = [...urls, `${SITE}/opening/`, ...openings.map((o) => `${SITE}/opening/${o.slug}`)];
+const all = [...urls, `${SITE}/opening/`, `${SITE}/opening/${POPULAR}`, ...LEVELS.map((l) => `${SITE}/opening/${bestSlug(l)}`), ...openings.map((o) => `${SITE}/opening/${o.slug}`)];
 writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(all.map((u) => u.replace(/\.html$/, '')))].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`opening pages: ${openings.length}`);

@@ -3461,3 +3461,6 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .op-replies span { color: var(--muted); font-size: .9rem; }
 .op-faq dt { font-weight: 700; margin-top: 14px; }
 .op-faq dd { margin: 4px 0 0; max-width: 65ch; line-height: 1.55; }
+.op-levels { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: .9rem; }
+.op-table td small { color: var(--muted); font-family: var(--font-mono, monospace); }
+.trap-share { margin-top: 4px; }

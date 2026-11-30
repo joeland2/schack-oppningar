@@ -10,6 +10,11 @@
   <url><loc>https://chesslabs.gg/pros</loc></url>
   <url><loc>https://chesslabs.gg/test</loc></url>
   <url><loc>https://chesslabs.gg/opening/</loc></url>
+  <url><loc>https://chesslabs.gg/opening/most-popular-chess-openings</loc></url>
+  <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-beginners</loc></url>
+  <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-1200</loc></url>
+  <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-1600</loc></url>
+  <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-2000</loc></url>
   <url><loc>https://chesslabs.gg/opening/sicilian-defense</loc></url>
   <url><loc>https://chesslabs.gg/opening/scandinavian-defense</loc></url>
   <url><loc>https://chesslabs.gg/opening/french-defense</loc></url>
@@ -111,4 +116,19 @@
   <url><loc>https://chesslabs.gg/traps/fishing-pole-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/noahs-ark-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/froms-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/players/</loc></url>
+  <url><loc>https://chesslabs.gg/players/magnus-carlsen</loc></url>
+  <url><loc>https://chesslabs.gg/players/alireza-firouzja</loc></url>
+  <url><loc>https://chesslabs.gg/players/nihal-sarin</loc></url>
+  <url><loc>https://chesslabs.gg/players/andrew-tang</loc></url>
+  <url><loc>https://chesslabs.gg/players/sergei-zhigalko</loc></url>
+  <url><loc>https://chesslabs.gg/players/dmitry-andreikin</loc></url>
+  <url><loc>https://chesslabs.gg/players/aleksei-sarana</loc></url>
+  <url><loc>https://chesslabs.gg/players/oleksandr-bortnyk</loc></url>
+  <url><loc>https://chesslabs.gg/players/vladislav-artemiev</loc></url>
+  <url><loc>https://chesslabs.gg/players/eric-rosen</loc></url>
+  <url><loc>https://chesslabs.gg/players/hikaru-nakamura</loc></url>
+  <url><loc>https://chesslabs.gg/players/fabiano-caruana</loc></url>
+  <url><loc>https://chesslabs.gg/players/anish-giri</loc></url>
+  <url><loc>https://chesslabs.gg/players/levy-rozman</loc></url>
 </urlset>

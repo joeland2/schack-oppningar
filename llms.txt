@@ -17,6 +17,9 @@ Good to know:
 
 ## Opening guides
 - [Chess openings by rating](https://chesslabs.gg/opening/): 65 openings (Sicilian, Caro-Kann, London System, Italian Game, Stafford Gambit and more) with how often Lichess blitz players at each rating play them, how they score, the replies you will meet, and their traps. From 8 million rated games.
+- [Most popular chess openings by rating](https://chesslabs.gg/opening/most-popular-chess-openings): the named openings Lichess players reach most at every rating, with how they score.
+- [Best chess openings for beginners](https://chesslabs.gg/opening/best-chess-openings-for-beginners), [for 1200–1599](https://chesslabs.gg/opening/best-chess-openings-for-1200), [for 1600–1999](https://chesslabs.gg/opening/best-chess-openings-for-1600) and [for 2000+](https://chesslabs.gg/opening/best-chess-openings-for-2000): the openings that score best for White and Black at each level.
+- [How the pros play](https://chesslabs.gg/players/): play style, skills and openings of top players and streamers (Magnus Carlsen, Hikaru Nakamura, Alireza Firouzja and more), read from their own games.
 
 ## Opening traps
 - [All opening traps](https://chesslabs.gg/traps/): named traps (Fried Liver, Legal's Mate, Elephant Trap, Stafford Gambit and more) with the moves, how they work and how to avoid them.

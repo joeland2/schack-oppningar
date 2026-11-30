@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- The 1200x630 share picture of one guide page, screenshotted by tools/make_og_images.mjs.
+     ?k=kicker&t=title&s=subtitle&m=<SAN moves, space-separated>&side=w|b ; without m, the plain knight board. -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;600&family=Geist+Mono:wght@500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; background: #12100e; }
+  body { display: grid; grid-template-columns: 570px 630px; font-family: Geist, sans-serif; color: #f4efe6; }
+  .l { padding: 56px 40px 52px 70px; display: flex; flex-direction: column; min-width: 0; }
+  .k { font: 500 20px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #ff6a2f; }
+  h1 { font: 400 92px/0.95 Anton, Impact, sans-serif; text-transform: uppercase; margin-top: 22px; text-wrap: balance; overflow-wrap: anywhere; }
+  .s { margin-top: auto; font-size: 27px; line-height: 1.3; color: #a8a093; }
+  .u { margin-top: 18px; font: 600 28px Geist, sans-serif; }
+  .u b { color: #ff6a2f; font-weight: 600; }
+  .b { display: grid; grid-template-columns: repeat(8, 1fr); width: 630px; height: 630px; }
+  .b i { position: relative; background: #e6dfd1; }
+  .b i.d { background: #b8a98e; }
+  .b i.h { background: #ffa47e; }
+  .b i.h.d { background: #ff7a45; }
+  .b img { position: absolute; inset: 6%; width: 88%; height: 88%; }
+</style></head><body>
+<div class="l"><div class="k" id="k"></div><h1 id="t"></h1><p class="s" id="s"></p><p class="u">chesslabs<b>.gg</b></p></div>
+<div class="b" id="b"></div>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
+const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
+$('k').textContent = q.get('k') || ''; $('t').textContent = q.get('t') || 'Chess Labs'; $('s').textContent = q.get('s') || '';
+const t = $('t'); for (let px = 92; t.scrollHeight > 300 && px > 44; px -= 4) t.style.fontSize = px + 'px'; // long names shrink to fit
+const g = new Chess(), moves = (q.get('m') || '').split(' ').filter(Boolean);
+let last = null;
+for (const m of moves) last = g.move(m);
+const side = q.get('side') || 'w', board = g.board(), files = 'abcdefgh';
+let html = '';
+for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+  const row = side === 'w' ? r : 7 - r, col = side === 'w' ? f : 7 - f, sq = files[col] + (8 - row), p = moves.length ? board[row][col] : (sq === 'e4' ? { color: 'b', type: 'n' } : null);
+  const hl = moves.length ? last && (sq === last.from || sq === last.to) : sq === 'e4';
+  html += `<i class="${(row + col) % 2 ? 'd' : ''}${hl ? ' h' : ''}">${p ? `<img src="../pieces/${p.color}${p.type.toUpperCase()}.svg" alt="">` : ''}</i>`;
+}
+$('b').innerHTML = html;
+await document.fonts.ready;
+document.body.dataset.ready = '1';
+</script>
+</body></html>
