@@ -781,7 +781,7 @@ button.link { padding: 0; border: 0; background: none; color: inherit; font: inh
 .pf-search input { background: var(--surface); }
 
 /* Hero: the black player card and the type in poster type */
-.pf-hero { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 48px); align-items: start; padding-block: 12px; }
+.pf-hero { display: grid; grid-template-columns: auto 1fr; gap: clamp(24px, 5vw, 48px); align-items: start; padding-block: 12px; position: relative; z-index: 2; } /* above the chart below: the pf-rise animation leaves a transform, so its menus would sit under later sections */
 .pf-pcard { width: 300px; padding: 20px 20px 14px; background: var(--card); color: var(--card-ink); border-radius: 4px; box-shadow: 0 22px 44px rgb(20 20 20 / .25); }
 .pf-pcard-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .pf-ovr { display: block; font: 400 72px/0.9 var(--font-poster); color: var(--card-hot); }
