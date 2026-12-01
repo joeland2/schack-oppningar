@@ -23,9 +23,9 @@ for (const dir of Object.keys(KICKER)) for (const f of readdirSync(root + dir).f
   // A trap: what it wins; an opening guide: its moves (the lead's numbers change monthly); a player: the lead.
   const win = html.match(/<p>(White|Black) gets ([^<]*)\.<\/p>/), lead = get(/class="trap-lead">([\s\S]*?)<\/p>/).replace(/<[^>]+>/g, '');
   const numbered = moves.split(' ').map((m, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + m).join(' ');
-  const text = win ? `${win[1]} wins ${unesc(win[2])}.` : dir === 'opening' && moves ? numbered : lead, sub = text.length > 120 ? text.slice(0, text.lastIndexOf(' ', 115)).replace(/[.,:;]$/, '') + '…' : text;
+  const text = win ? (win[2] === 'mate' ? `${win[1]} mates.` : `${win[1]} wins ${unesc(win[2])}.`) : dir === 'opening' && moves ? numbered : lead, sub = text.length > 120 ? text.slice(0, text.lastIndexOf(' ', 115)).replace(/[.,:;]$/, '') + '…' : text;
   const q = new URLSearchParams({ k: KICKER[dir], t: get(/<h1>([^<]*)<\/h1>/), s: sub, m: shown, side });
-  execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1200,630', '--virtual-time-budget=6000', `--screenshot=${root}${ogName(path)}`, `http://localhost:8765/tools/og-card.html?${q}`], { stdio: 'ignore' });
+  execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1200,630', '--virtual-time-budget=6000', `--screenshot=${root}${ogName(path)}`, `${process.env.OG_BASE || 'http://localhost:8765'}/tools/og-card.html?${q}`], { stdio: 'ignore' });
   n++;
 }
 console.log(`share pictures: ${n}`);

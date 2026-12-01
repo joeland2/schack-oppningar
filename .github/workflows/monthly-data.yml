@@ -65,7 +65,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A data opening traps players img/og sitemap.xml app.js ./*.html ./*.js
+          git add -A data opening es de fr pt sv traps players img/og sitemap.xml app.js ./*.html ./*.js
           git commit -m "Opening data from Lichess games of $MONTH: the trainer, the guide pages and the most popular openings"
           git pull --rebase && git push
       - name: Ping IndexNow after the deploy

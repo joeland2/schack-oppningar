@@ -11,6 +11,7 @@
   <url><loc>https://chesslabs.gg/test</loc></url>
   <url><loc>https://chesslabs.gg/opening/</loc></url>
   <url><loc>https://chesslabs.gg/opening/most-popular-chess-openings</loc></url>
+  <url><loc>https://chesslabs.gg/opening/chess-opening-trends</loc></url>
   <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-beginners</loc></url>
   <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-1200</loc></url>
   <url><loc>https://chesslabs.gg/opening/best-chess-openings-for-1600</loc></url>
@@ -1041,6 +1042,12 @@
   <url><loc>https://chesslabs.gg/traps/dutch-defense-traps</loc></url>
   <url><loc>https://chesslabs.gg/traps/ruy-lopez-traps</loc></url>
   <url><loc>https://chesslabs.gg/traps/bird-opening-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/barnes-opening-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/kings-gambit-declined-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/owen-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/french-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/blackmar-diemer-gambit-accepted-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/vienna-game-traps</loc></url>
   <url><loc>https://chesslabs.gg/traps/fried-liver-attack-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/legals-mate</loc></url>
   <url><loc>https://chesslabs.gg/traps/petrov-trap</loc></url>
@@ -1062,6 +1069,14 @@
   <url><loc>https://chesslabs.gg/traps/fishing-pole-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/noahs-ark-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/froms-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/fools-mate</loc></url>
+  <url><loc>https://chesslabs.gg/traps/kings-gambit-declined-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/mortimer-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/tarrasch-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/owens-defense-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/milner-barry-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/halosar-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/vienna-game-trap</loc></url>
   <url><loc>https://chesslabs.gg/players/</loc></url>
   <url><loc>https://chesslabs.gg/players/magnus-carlsen</loc></url>
   <url><loc>https://chesslabs.gg/players/alireza-firouzja</loc></url>
@@ -1072,9 +1087,32 @@
   <url><loc>https://chesslabs.gg/players/aleksei-sarana</loc></url>
   <url><loc>https://chesslabs.gg/players/oleksandr-bortnyk</loc></url>
   <url><loc>https://chesslabs.gg/players/vladislav-artemiev</loc></url>
+  <url><loc>https://chesslabs.gg/players/anish-giri</loc></url>
   <url><loc>https://chesslabs.gg/players/eric-rosen</loc></url>
   <url><loc>https://chesslabs.gg/players/hikaru-nakamura</loc></url>
   <url><loc>https://chesslabs.gg/players/fabiano-caruana</loc></url>
-  <url><loc>https://chesslabs.gg/players/anish-giri</loc></url>
+  <url><loc>https://chesslabs.gg/players/ian-nepomniachtchi</loc></url>
+  <url><loc>https://chesslabs.gg/players/levon-aronian</loc></url>
+  <url><loc>https://chesslabs.gg/players/daniil-dubov</loc></url>
+  <url><loc>https://chesslabs.gg/players/benjamin-bok</loc></url>
+  <url><loc>https://chesslabs.gg/players/jose-martinez</loc></url>
+  <url><loc>https://chesslabs.gg/players/robert-hess</loc></url>
+  <url><loc>https://chesslabs.gg/players/antonio-radic</loc></url>
+  <url><loc>https://chesslabs.gg/players/valeri-lilov</loc></url>
   <url><loc>https://chesslabs.gg/players/levy-rozman</loc></url>
+  <url><loc>https://chesslabs.gg/players/anna-cramling</loc></url>
+  <url><loc>https://chesslabs.gg/players/alexandra-botez</loc></url>
+  <url><loc>https://chesslabs.gg/players/andrea-botez</loc></url>
+  <url><loc>https://chesslabs.gg/players/nemo-zhou</loc></url>
+  <url><loc>https://chesslabs.gg/players/eric-hansen</loc></url>
+  <url><loc>https://chesslabs.gg/players/jerry-chessnetwork</loc></url>
+  <url><loc>https://chesslabs.gg/players/zachary-saine</loc></url>
+  <url><loc>https://chesslabs.gg/players/hans-niemann</loc></url>
+  <url><loc>https://chesslabs.gg/players/tuan-minh-le</loc></url>
+  <url><loc>https://chesslabs.gg/players/alexandra-kosteniuk</loc></url>
+  <url><loc>https://chesslabs.gg/players/dina-belenkaya</loc></url>
+  <url><loc>https://chesslabs.gg/players/danny-rensch</loc></url>
+  <url><loc>https://chesslabs.gg/players/james-canty</loc></url>
+  <url><loc>https://chesslabs.gg/players/jesse-kraai</loc></url>
+  <url><loc>https://chesslabs.gg/players/samay-raina</loc></url>
 </urlset>

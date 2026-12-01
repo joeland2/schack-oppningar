@@ -21,6 +21,7 @@ Good to know:
 - Variations, e.g. [the Sicilian Najdorf](https://chesslabs.gg/opening/sicilian-najdorf): 242 named variations with the same numbers.
 - The opening guides also in [Spanish](https://chesslabs.gg/es/opening/), [German](https://chesslabs.gg/de/opening/), [French](https://chesslabs.gg/fr/opening/), [Portuguese](https://chesslabs.gg/pt/opening/) and [Swedish](https://chesslabs.gg/sv/opening/).
 - [Most popular chess openings by rating](https://chesslabs.gg/opening/most-popular-chess-openings): the named openings Lichess players reach most at every rating, with how they score.
+- [Chess opening trends](https://chesslabs.gg/opening/chess-opening-trends): which openings rose and fell this month compared with the last, at every rating. Updated monthly.
 - [Best chess openings for beginners](https://chesslabs.gg/opening/best-chess-openings-for-beginners), [for 1200–1599](https://chesslabs.gg/opening/best-chess-openings-for-1200), [for 1600–1999](https://chesslabs.gg/opening/best-chess-openings-for-1600) and [for 2000+](https://chesslabs.gg/opening/best-chess-openings-for-2000): the openings that score best for White and Black at each level.
 - [How the pros play](https://chesslabs.gg/players/): play style, skills and openings of top players and streamers (Magnus Carlsen, Hikaru Nakamura, Alireza Firouzja and more), read from their own games.
 

@@ -3,12 +3,12 @@
 // side that chooses it, the replies they meet, its traps, and a FAQ answered from those numbers.
 // From data/explorer-blitz.json (see make_explorer.py) and the named lines in data/[a-e].tsv.
 // Run by stamp.sh before make_trap_pages.mjs, so trap pages can link to their opening.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { NAMED_TRAPS } from '../traps.js';
 import { root, v, SITE, esc, slug, head, foot } from './page-shell.mjs';
 import { T, LANGS, nameIn } from './i18n.mjs';
 
-const src = JSON.parse(readFileSync(root + 'data/explorer-blitz.json', 'utf8'));
+const src = JSON.parse(readFileSync(process.env.EXPLORER || root + 'data/explorer-blitz.json', 'utf8')); // EXPLORER: an older month's file, to write its snapshot
 const B = src.buckets, nb = B.length;
 const band = (i) => (i === 0 ? `under ${B[1]}` : i === nb - 1 ? `${B[i]}+` : `${B[i]}–${B[i + 1] - 1}`);
 const pad = (a) => [...a, ...Array(nb - a.length).fill(0)]; // trailing zeros are left off in the data
@@ -313,6 +313,45 @@ ${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</scri
 ` + foot;
 }
 
+
+// Each month's shares and scores, kept in data/opening-history/<YYYY-MM>.json, so the trends page can
+// compare this month with the last: [share, score] per rating group (TREND_GROUPS), for every opening.
+const TREND_GROUPS = [['All ratings', [0, 1, 2, 3, 4, 5, 6, 7, 8]], ...GROUPS];
+const HIST = root + 'data/opening-history/';
+mkdirSync(HIST, { recursive: true });
+if (MONTH.length) writeFileSync(`${HIST}${MONTH.join('-')}.json`, JSON.stringify({ month: MONTH.join('-'), games: src.games,
+  rows: Object.fromEntries(roots.map((o) => [o.name, TREND_GROUPS.map(([, idx]) => { const r = sum(nodeAt(o.moves), idx, o.side); return [+(r.g / games(idx)).toFixed(5), +r.s.toFixed(4)]; })])) }));
+if (process.env.SNAPSHOT_ONLY) { console.log(`snapshot ${MONTH.join('-')}`); process.exit(0); }
+const TRENDS = 'chess-opening-trends';
+const months = readdirSync(HIST).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).sort().map((f) => JSON.parse(readFileSync(HIST + f, 'utf8')));
+const nameOf = (m) => new Date(Date.UTC(+m.slice(0, 4), +m.slice(5) - 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+function trendsPage() {
+  const [prev, now] = months.slice(-2), a = nameOf(now.month), b = nameOf(prev.month);
+  const pp = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(100 * x).toFixed(2)} pts`;
+  const moves = (gi) => roots.filter((o) => now.rows[o.name] && prev.rows[o.name] && Math.max(now.rows[o.name][gi][0], prev.rows[o.name][gi][0]) >= 0.005)
+    .map((o) => ({ o, now: now.rows[o.name][gi][0], d: now.rows[o.name][gi][0] - prev.rows[o.name][gi][0], ds: now.rows[o.name][gi][1] - prev.rows[o.name][gi][1] })).sort((x, y) => y.d - x.d);
+  const rows = (list) => list.map((r) => `<tr><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a></td><td>${pct(r.now, 1)}</td><td>${pp(r.d)}</td><td>${r.ds >= 0 ? '+' : '−'}${Math.abs(100 * r.ds).toFixed(1)} pts</td></tr>`).join('');
+  const tbl = (list) => `<div class="op-table"><table><thead><tr><th scope="col">Opening</th><th scope="col">Share of games, ${esc(a)}</th><th scope="col">Change in share</th><th scope="col">Change in score</th></tr></thead><tbody>${rows(list)}</tbody></table></div>`;
+  const all = moves(0), up = all[0], down = all.at(-1);
+  const title = `Chess opening trends, ${a}: what is rising and falling at every rating · Chess Labs`;
+  const desc = `Which chess openings Lichess blitz players picked up and dropped in ${a} compared with ${b}, at every rating: the ${up.o.name} rose most (${pp(up.d)}), the ${down.o.name} fell most (${pp(down.d)}).`;
+  const qa = [[`Which chess opening is getting more popular?`, `In ${a}, the ${up.o.name} gained the most: ${pp(up.d)} of rated Lichess blitz games compared with ${b}, to ${pct(up.now, 1)}.`],
+    [`Which chess opening is getting less popular?`, `In ${a}, the ${down.o.name} lost the most: ${pp(down.d)} of games compared with ${b}, to ${pct(down.now, 1)}.`]];
+  const ld = [{ '@context': 'https://schema.org', '@type': 'Dataset', name: `Chess opening trends, ${a}`, description: desc, url: `${SITE}/opening/${TRENDS}`, creator: { '@type': 'Organization', name: 'Chess Labs', url: SITE }, isBasedOn: src.source, license: 'https://creativecommons.org/publicdomain/zero/1.0/', temporalCoverage: `${prev.month}/${now.month}` },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x } })) }];
+  return head(title, desc, `opening/${TRENDS}.html`) + `  <main class="wrap trap-page">
+    <p class="trap-crumbs"><a href="opening/">Chess openings</a> › Trends</p>
+    <h1>Chess opening trends, ${esc(a)}</h1>
+    <p class="trap-lead">What Lichess blitz players picked up and dropped in ${esc(a)} compared with ${esc(b)}: ${fmt(now.games)} rated games against ${fmt(prev.games)}. Updated every month.</p>
+    ${TREND_GROUPS.map(([label], gi) => { const l = moves(gi); return `<h2>${label}: rising</h2>${tbl(l.slice(0, 5))}<h2>${label}: falling</h2>${tbl(l.slice(-5).reverse())}`; }).join('\n    ')}
+    <p class="op-note">Share: the games that reach the opening's first named position. A change of +0.50 pts means half a percent more of all games. Openings under 0.5% of games are left out. Data: <a href="https://database.lichess.org/">the Lichess open database</a>; cite chesslabs.gg if you use these tables.</p>
+    <h2>Questions</h2>
+    <dl class="op-faq">${qa.map(([q, x]) => `<dt>${esc(q)}</dt><dd>${esc(x)}</dd>`).join('')}</dl>
+  </main>
+${ld.map((x) => `  <script type="application/ld+json">${JSON.stringify(x)}</script>`).join('\n')}
+` + foot;
+}
+
 function indexPage(lang = 'en') {
   const L = T[lang], X = L.idx, F = fmtL(L), P = pre(lang);
   const title = `${X.t} · Chess Labs`, desc = X.lead(F.num(src.games));
@@ -326,7 +365,7 @@ function indexPage(lang = 'en') {
     <h2>${esc(X.w)}</h2><ul class="trap-list">${group('w')}</ul>
     <h2>${esc(X.b)}</h2><ul class="trap-list">${group('b')}</ul>
     <h2>${esc(X.how)}</h2><ul class="trap-more">${openings.filter((o) => o.how).map((o) => `<li><a href="${P}opening/how-to-beat-${o.slug}.html">${esc(L.hH1(nameIn(lang, o.name)))}</a></li>`).join('')}</ul>
-    ${lang === 'en' ? `<h2>Rankings</h2><ul class="trap-more"><li><a href="opening/${POPULAR}.html">The most popular chess openings by rating</a></li>${LEVELS.map((l) => `<li><a href="opening/${bestSlug(l)}.html">Best chess openings for ${esc(l[1])}</a></li>`).join('')}</ul>
+    ${lang === 'en' ? `<h2>Rankings</h2><ul class="trap-more"><li><a href="opening/${POPULAR}.html">The most popular chess openings by rating</a></li>${months.length > 1 ? `<li><a href="opening/${TRENDS}.html">Chess opening trends this month</a></li>` : ''}${LEVELS.map((l) => `<li><a href="opening/${bestSlug(l)}.html">Best chess openings for ${esc(l[1])}</a></li>`).join('')}</ul>
     <h2>${X.vars}</h2><ul class="trap-more">${variations.map((x) => `<li><a href="opening/${x.slug}.html">${esc(x.name)}</a></li>`).join('')}</ul>` : ''}
     <p class="trap-cta"><a class="cta" href="traps/">Opening traps</a></p>
   </main>
@@ -347,9 +386,10 @@ for (const x of variations) writeFileSync(`${root}opening/${x.slug}.html`, page(
 writeFileSync(root + 'opening/index.html', indexPage());
 for (const l of LEVELS) writeFileSync(`${root}opening/${bestSlug(l)}.html`, bestPage(l));
 writeFileSync(`${root}opening/${POPULAR}.html`, popularPage());
+if (months.length > 1) writeFileSync(`${root}opening/${TRENDS}.html`, trendsPage());
 writeFileSync(root + 'opening/pages.json', JSON.stringify(openings.map((o) => ({ slug: o.slug, key: o.key }))));
 
 const sm = root + 'sitemap.xml', urls = readFileSync(sm, 'utf8').match(/<loc>[^<]+<\/loc>/g).map((x) => x.slice(5, -6)).filter((u) => !u.includes('/opening/'));
-const all = [...urls.filter((u) => !/\/(es|de|fr|pt|sv)\/opening\//.test(u)), `${SITE}/opening/`, `${SITE}/opening/${POPULAR}`, ...LEVELS.map((l) => `${SITE}/opening/${bestSlug(l)}`), ...LANGS.flatMap((l) => [...(l === 'en' ? [] : [`${SITE}/${l}/opening/`]), ...openings.flatMap((o) => [`${SITE}/${pre(l)}opening/${o.slug}`, ...(o.how ? [`${SITE}/${pre(l)}opening/how-to-beat-${o.slug}`] : [])])]), ...variations.map((x) => `${SITE}/opening/${x.slug}`)];
+const all = [...urls.filter((u) => !/\/(es|de|fr|pt|sv)\/opening\//.test(u)), `${SITE}/opening/`, `${SITE}/opening/${POPULAR}`, ...(months.length > 1 ? [`${SITE}/opening/${TRENDS}`] : []), ...LEVELS.map((l) => `${SITE}/opening/${bestSlug(l)}`), ...LANGS.flatMap((l) => [...(l === 'en' ? [] : [`${SITE}/${l}/opening/`]), ...openings.flatMap((o) => [`${SITE}/${pre(l)}opening/${o.slug}`, ...(o.how ? [`${SITE}/${pre(l)}opening/how-to-beat-${o.slug}`] : [])])]), ...variations.map((x) => `${SITE}/opening/${x.slug}`)];
 writeFileSync(sm, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(all.map((u) => u.replace(/\.html$/, '')))].map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`opening pages: ${openings.length} openings, ${openings.filter((o) => o.how).length} how-to-beat, ${variations.length} variations, × ${LANGS.length} languages`);
