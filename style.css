@@ -3469,3 +3469,74 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .op-langs a { color: inherit; }
 .op-en { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 .op-table tr.op-best td { color: var(--data); font-weight: 700; }
+/* Guides in the top menu (header.js): a tab like the others that opens the guide pages. */
+.top-guides { display: flex; position: relative; }
+.top-guides summary { display: flex; align-items: center; gap: 6px; padding: 0 16px; list-style: none; cursor: pointer; font: 400 19px/1 var(--font-poster); text-transform: uppercase; letter-spacing: .03em; color: var(--muted); white-space: nowrap; }
+.top-guides summary::-webkit-details-marker { display: none; }
+.top-guides summary::after { content: "▾"; font-size: .6em; }
+.top-guides summary:hover, .top-guides[open] summary { color: var(--ink); }
+.top-guides summary[aria-current] { color: var(--ink); box-shadow: inset 0 -5px 0 var(--data); }
+.top-guides-menu { position: absolute; left: 0; top: calc(100% + 3px); z-index: 30; min-width: 220px; display: grid; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--rule); border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 12px 30px rgb(0 0 0 / .25); }
+.top-nav .top-guides-menu a { display: block; flex: none; padding: 10px 12px; border-radius: 4px; color: var(--ink); font: 600 16px var(--font-body); text-transform: none; letter-spacing: 0; box-shadow: none; }
+.top-nav .top-guides-menu a:hover, .top-nav .top-guides-menu a:focus-visible, .top-nav .top-guides-menu a[aria-current] { background: var(--raised); }
+@media (max-width: 1400px) { .top-guides summary { padding: 0 10px; font-size: 17px; } }
+@media (max-width: 1200px) { .top-guides { flex: 1; } .top-guides summary { flex: 1; justify-content: center; padding: 13px 4px 12px; } }
+@media (max-width: 560px) {
+  .top-guides { position: static; flex: 1 1 auto; } /* the menu spans the header, past the row's clipping */
+  .top-guides summary { padding: 14px 4px 13px; font-size: clamp(12px, 3.95vw, 19px); letter-spacing: .01em; gap: 3px; }
+  .top-guides-menu { left: 0; right: 0; top: 100%; border-radius: 0; }
+}
+/* Guide pages (opening/, traps/, players/ and the translations): the app's poster look. */
+.trap-page { max-width: 1200px; padding-block: 28px 64px; }
+.trap-crumbs { font: 700 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase; }
+.trap-crumbs a { text-decoration: none; } .trap-crumbs a:hover { color: var(--ink); }
+.trap-page h1 { margin: 8px 0 0; font: 400 clamp(2.6rem, 7vw, 5rem)/.92 var(--font-poster); text-transform: uppercase; text-wrap: balance; }
+.trap-lead { margin: 14px 0 0; max-width: 62ch; font-size: clamp(1.05rem, 1.6vw, 1.25rem); line-height: 1.5; color: var(--ink); }
+.trap-page h2 { margin: 36px 0 12px; padding-top: 16px; border-top: 3px solid var(--rule); font: 400 clamp(1.5rem, 2.6vw, 2rem)/1 var(--font-poster); text-transform: uppercase; text-wrap: balance; }
+.trap-text > h2:first-child { margin-top: 0; }
+.trap-page h3 { margin: 18px 0 8px; font: 700 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.trap-grid { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 40px; margin-top: 28px; }
+.trap-grid > .board-frame { position: sticky; top: 80px; } /* below the sticky header */
+.op-langs { margin-top: 14px; gap: 6px; font-size: 13px; }
+.op-langs a, .op-langs b { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; font-weight: 500; }
+.op-langs b { border-color: var(--ink); color: var(--ink); } .op-langs a:hover { border-color: var(--data); color: var(--ink); }
+/* Tables as panels: small caps heads, numbers in columns */
+.op-table { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.op-table table { width: 100%; }
+.op-table th, .op-table td { padding: 10px 14px; }
+.op-table th { font: 700 11px var(--font-body); letter-spacing: .08em; text-transform: uppercase; background: var(--raised); }
+.op-table tbody tr:last-child td { border-bottom: 0; }
+.op-table tbody tr:hover td { background: var(--raised); }
+.op-table td:not(:first-child), .op-table th:not(:first-child) { text-align: right; }
+.op-table td a { color: var(--ink); font-weight: 600; text-decoration: none; } .op-table td a:hover { color: var(--hot); }
+.op-note { margin-top: 8px; }
+.op-table td.up { color: var(--good); font-weight: 600; } .op-table td.down { color: var(--bad); font-weight: 600; }
+/* The replies: a row each, the move in a chip */
+.op-replies { gap: 1px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
+.op-replies li { display: flex; align-items: center; gap: 14px; padding: 9px 14px; background: var(--surface); }
+.op-replies b { min-width: 0; padding: 2px 8px; border-radius: 4px; background: var(--raised); }
+/* Links to more pages: chips */
+.trap-more { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; columns: auto; }
+.trap-more a { display: inline-block; padding: 7px 14px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--ink); text-decoration: none; font-weight: 500; }
+.trap-more a:hover { border-color: var(--data); }
+.trap-guide a { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--data); }
+.trap-guide a::after { content: "→"; }
+.trap-cta { margin-top: 32px; padding: 20px; border-radius: var(--radius); background: var(--raised); border-left: 5px solid var(--data); }
+.trap-cta small { font-size: 13px; }
+/* Questions: divided rows */
+.op-faq { margin: 0; border-top: 1px solid var(--line); }
+.op-faq dt { margin: 0; padding-top: 16px; font-size: 1.05rem; }
+.op-faq dd { margin: 6px 0 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
+/* Card lists (traps, players, openings): the name in poster type */
+.trap-list { gap: 12px; margin-top: 8px; }
+.trap-list a { padding: 16px 18px; gap: 8px; transition: border-color .15s, transform .15s; }
+.trap-list a:hover { transform: translateY(-2px); }
+.trap-list b { font: 400 1.35rem/1.05 var(--font-poster); text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .trap-list a { transition: none; } .trap-list a:hover { transform: none; } }
+.pl-acct { border-radius: var(--radius); border-top: 4px solid var(--data); padding: 24px; }
+.pl-you { padding: 24px; border: 0; border-radius: var(--radius); background: var(--raised); }
+.pl-you h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (max-width: 760px) { .trap-grid > .board-frame { position: static; } .trap-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .trap-page h2 { margin-top: 28px; } }
+.pl-acct h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+.op-table td:not(:first-child) { white-space: nowrap; }
+@media (max-width: 560px) { .op-table th, .op-table td { padding: 8px 8px; font-size: 13px; } .op-table th { font-size: 10px; letter-spacing: .04em; } .trap-page h1 { font-size: clamp(2.2rem, 11vw, 3rem); } }

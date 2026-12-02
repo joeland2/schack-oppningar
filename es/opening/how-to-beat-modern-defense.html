@@ -26,15 +26,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261201151034">
-  <script src="header.js?v=20261201151034" defer></script>
-  <script src="theme.js?v=20261201151034"></script>
+  <link rel="stylesheet" href="style.css?v=20261202080123">
+  <script src="header.js?v=20261202080123" defer></script>
+  <script src="theme.js?v=20261202080123"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="./">Chess<span>Labs</span></a>
-      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="opening/">Guides</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="profile.html">Profile</a></nav>
+      <form class="top-search" action="profile.html" role="search"><input name="u" type="search" required maxlength="30" pattern="[A-Za-z0-9_\-]{2,30}" placeholder="Find a player" aria-label="Find a player on Lichess or Chess.com" title="A Lichess or Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+      <details class="top-players"><summary title="Your starred players" aria-label="Your starred players"><svg class="ico ico-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></summary><div class="top-players-menu"></div></details>
       <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
     </div>
   </header>
@@ -69,7 +71,7 @@
     </div>
   </main>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuál es la mejor respuesta contra la Defensa Moderna?","acceptedAnswer":{"@type":"Answer","text":"Entre 1200 y 1799 en blitz de Lichess, 2.Nc3 es la que más puntúa entre las respuestas comunes: las blancas logran un 52%. La más jugada es 2.d4, con un 51%."}},{"@type":"Question","name":"¿Qué deben jugar los principiantes contra la Defensa Moderna?","acceptedAnswer":{"@type":"Answer","text":"Por debajo de 1200, 2.d4 es la que más puntúa para las blancas (52%)."}},{"@type":"Question","name":"¿Es difícil ganar contra la Defensa Moderna?","acceptedAnswer":{"@type":"Answer","text":"Contra esta apertura, las blancas puntúan un 51% de media entre 1200 y 1799."}}]}</script>
-  <script type="module" src="traps/trap-page.js?v=20261201151034"></script>
+  <script type="module" src="traps/trap-page.js?v=20261202080123"></script>
   <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
 </body>
 </html>

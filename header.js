@@ -75,6 +75,12 @@
     nav?.querySelector('a[href="profile.html"]')?.remove();
     nav?.querySelector('a[href="practice.html"]')?.remove();
     if (!user() && !document.querySelector('#lichess-login')) at?.insertAdjacentHTML('beforebegin', '<a class="top-login" href="profile.html?login" title="Log in to see your profile">Log in</a>');
+    // Guides: the pages for search engines (opening/, traps/, players/) under one tab, on every page.
+    nav?.querySelectorAll('a[href="opening/"], a[href="traps/"]').forEach((a) => a.remove());
+    const path = location.pathname, inGuides = /^\/(opening|traps|players|es|de|fr|pt|sv)\//.test(path);
+    const g = [['opening/', 'Opening guides'], ['opening/chess-opening-trends', 'Opening trends'], ['traps/', 'Opening traps'], ['traps/daily', 'Trap of the day'], ['players/', 'How the pros play']];
+    nav?.insertAdjacentHTML('beforeend', `<details class="top-guides"><summary${inGuides ? ' aria-current="page"' : ''}>Guides</summary><div class="top-guides-menu">${g.map(([h, t]) => `<a href="${h}"${path.replace(/\.html$/, '') === '/' + h ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div></details>`);
+    document.addEventListener('click', (e) => { const d = document.querySelector('.top-guides[open]'); if (d && !d.contains(e.target)) d.open = false; });
     nav?.insertAdjacentHTML('beforeend', `<a href="leaderboard.html"${page === 'leaderboard.html' ? ' aria-current="page"' : ''}>Leaderboard</a><a href="stars.html"${page === 'stars.html' ? ' aria-current="page"' : ''}>PRO/VIP</a>`);
     const who = user();
     if (who) {
@@ -307,9 +313,9 @@ addEventListener('DOMContentLoaded', () => {
     const row = document.querySelector('.foot-row');
     if (row) row.insertAdjacentHTML('beforeend', b);
     else document.body.insertAdjacentHTML('beforeend', `<footer class="wrap msg-foot">${b}</footer>`);
-    document.querySelector('[data-msg-admins]').addEventListener('click', async () => (await import('./chat.js?v=20261201151034')).openChat());
+    document.querySelector('[data-msg-admins]').addEventListener('click', async () => (await import('./chat.js?v=20261202080123')).openChat());
     // Supporters: the hearts and card frames on every page, and Support (header and bottom) opens its dialog.
-    const sup = import('./supporter.js?v=20261201151034');
+    const sup = import('./supporter.js?v=20261202080123');
     document.addEventListener('click', async (e) => { if (e.target.closest('[data-support]')) (await sup).openSupport(); });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();

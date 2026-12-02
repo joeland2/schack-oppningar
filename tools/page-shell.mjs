@@ -42,7 +42,9 @@ export const head = (title, desc, path, index = true, url = `${SITE}/${path.repl
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="./">Chess<span>Labs</span></a>
-      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="opening/">Guides</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="profile.html">Profile</a></nav>
+      <form class="top-search" action="profile.html" role="search"><input name="u" type="search" required maxlength="30" pattern="[A-Za-z0-9_\\-]{2,30}" placeholder="Find a player" aria-label="Find a player on Lichess or Chess.com" title="A Lichess or Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+      <details class="top-players"><summary title="Your starred players" aria-label="Your starred players"><svg class="ico ico-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></summary><div class="top-players-menu"></div></details>
       <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
     </div>
   </header>

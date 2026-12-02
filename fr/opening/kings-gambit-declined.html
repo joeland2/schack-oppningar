@@ -26,15 +26,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261201151034">
-  <script src="header.js?v=20261201151034" defer></script>
-  <script src="theme.js?v=20261201151034"></script>
+  <link rel="stylesheet" href="style.css?v=20261202080123">
+  <script src="header.js?v=20261202080123" defer></script>
+  <script src="theme.js?v=20261202080123"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="./">Chess<span>Labs</span></a>
-      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="opening/">Guides</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="profile.html">Profile</a></nav>
+      <form class="top-search" action="profile.html" role="search"><input name="u" type="search" required maxlength="30" pattern="[A-Za-z0-9_\-]{2,30}" placeholder="Find a player" aria-label="Find a player on Lichess or Chess.com" title="A Lichess or Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+      <details class="top-players"><summary title="Your starred players" aria-label="Your starred players"><svg class="ico ico-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></summary><div class="top-players-menu"></div></details>
       <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
     </div>
   </header>
@@ -72,7 +74,7 @@
   </main>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","inLanguage":"fr","headline":"Gambit du roi refusé","description":"Le Gambit du roi refusé sur Lichess : la fréquence de jeu à chaque niveau, le score des Noirs (46 % entre 1200 et 1799), les réponses que tu verras et ses pièges.","url":"https://chesslabs.gg/fr/opening/kings-gambit-declined","publisher":{"@type":"Organization","name":"Chess Labs","url":"https://chesslabs.gg"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Est-ce une bonne ouverture pour les débutants ?","acceptedAnswer":{"@type":"Answer","text":"Sous 1200 en blitz sur Lichess, les Noirs marquent 47 % sur 2 605 parties, sous l’équilibre (50 % est l’équilibre). C’est plus simple quand on connaît les réponses à venir."}},{"@type":"Question","name":"Quelle est la réponse la plus fréquente ?","acceptedAnswer":{"@type":"Answer","text":"Entre 1200 et 1799, le coup le plus fréquent est 3.Nf3 (88 % des parties), puis 3.fxe5 (4 %)."}},{"@type":"Question","name":"À quel niveau cette ouverture est-elle la plus populaire ?","acceptedAnswer":{"@type":"Answer","text":"À 1600–1799, où 0,5 % des parties blitz de Lichess y arrivent."}},{"@type":"Question","name":"Cette ouverture marche-t-elle mieux à bas ou à haut niveau ?","acceptedAnswer":{"@type":"Answer","text":"Les Noirs marquent 47 % sous 1200 et 48 % à partir de 1800, à peu près pareil."}},{"@type":"Question","name":"Comment m’entraîner ?","acceptedAnswer":{"@type":"Answer","text":"Sur Chess Labs, l’entraîneur joue cette ouverture contre les coups que choisissent de vrais joueurs Lichess de ton niveau. C’est gratuit."}}]}</script>
-  <script type="module" src="traps/trap-page.js?v=20261201151034"></script>
+  <script type="module" src="traps/trap-page.js?v=20261202080123"></script>
   <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
 </body>
 </html>

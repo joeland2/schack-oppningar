@@ -330,7 +330,7 @@ function trendsPage() {
   const pp = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(100 * x).toFixed(2)} pts`;
   const moves = (gi) => roots.filter((o) => now.rows[o.name] && prev.rows[o.name] && Math.max(now.rows[o.name][gi][0], prev.rows[o.name][gi][0]) >= 0.005)
     .map((o) => ({ o, now: now.rows[o.name][gi][0], d: now.rows[o.name][gi][0] - prev.rows[o.name][gi][0], ds: now.rows[o.name][gi][1] - prev.rows[o.name][gi][1] })).sort((x, y) => y.d - x.d);
-  const rows = (list) => list.map((r) => `<tr><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a></td><td>${pct(r.now, 1)}</td><td>${pp(r.d)}</td><td>${r.ds >= 0 ? '+' : '−'}${Math.abs(100 * r.ds).toFixed(1)} pts</td></tr>`).join('');
+  const rows = (list) => list.map((r) => `<tr><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a></td><td>${pct(r.now, 1)}</td><td class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}">${pp(r.d)}</td><td>${r.ds >= 0 ? '+' : '−'}${Math.abs(100 * r.ds).toFixed(1)} pts</td></tr>`).join('');
   const tbl = (list) => `<div class="op-table"><table><thead><tr><th scope="col">Opening</th><th scope="col">Share of games, ${esc(a)}</th><th scope="col">Change in share</th><th scope="col">Change in score</th></tr></thead><tbody>${rows(list)}</tbody></table></div>`;
   const all = moves(0), up = all[0], down = all.at(-1);
   const title = `Chess opening trends, ${a}: what is rising and falling at every rating · Chess Labs`;

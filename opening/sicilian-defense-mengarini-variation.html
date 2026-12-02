@@ -19,15 +19,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261201151034">
-  <script src="header.js?v=20261201151034" defer></script>
-  <script src="theme.js?v=20261201151034"></script>
+  <link rel="stylesheet" href="style.css?v=20261202080123">
+  <script src="header.js?v=20261202080123" defer></script>
+  <script src="theme.js?v=20261202080123"></script>
 </head>
 <body>
   <header class="top">
     <div class="wrap top-in">
       <a class="brand" href="./">Chess<span>Labs</span></a>
-      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="opening/">Guides</a><a href="traps/">Traps</a><a href="profile.html">Profile</a></nav>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="profile.html">Profile</a></nav>
+      <form class="top-search" action="profile.html" role="search"><input name="u" type="search" required maxlength="30" pattern="[A-Za-z0-9_\-]{2,30}" placeholder="Find a player" aria-label="Find a player on Lichess or Chess.com" title="A Lichess or Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+      <details class="top-players"><summary title="Your starred players" aria-label="Your starred players"><svg class="ico ico-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></summary><div class="top-players-menu"></div></details>
       <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
     </div>
   </header>
@@ -65,7 +67,7 @@
   </main>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","inLanguage":"en","headline":"Sicilian Defense: Mengarini Variation","description":"The Sicilian Defense: Mengarini Variation on Lichess: how often players at each rating play it, how it scores for White (51% at 1200–1799), the replies you will meet, and its traps.","url":"https://chesslabs.gg/opening/sicilian-defense-mengarini-variation","publisher":{"@type":"Organization","name":"Chess Labs","url":"https://chesslabs.gg"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is the Sicilian Defense: Mengarini Variation good for beginners?","acceptedAnswer":{"@type":"Answer","text":"Under 1200 on Lichess blitz, White scores 53% with the Sicilian Defense: Mengarini Variation over 175 games, better than even (50% is an even score). It does well at that level, and it is easier when you know the replies you will meet."}},{"@type":"Question","name":"What is the most common reply to the Sicilian Defense: Mengarini Variation?","acceptedAnswer":{"@type":"Answer","text":"Between 1200 and 1799 the most common reply is 2…Nc6 (48% of games), then 2…d6 (18%)."}},{"@type":"Question","name":"At what rating is the Sicilian Defense: Mengarini Variation most popular?","acceptedAnswer":{"@type":"Answer","text":"At 2200–2499, where 0.2% of Lichess blitz games reach it."}},{"@type":"Question","name":"Does the Sicilian Defense: Mengarini Variation score better at low or high ratings?","acceptedAnswer":{"@type":"Answer","text":"White scores 53% with it under 1200 and 51% at 1800 and up, about the same."}},{"@type":"Question","name":"How can I practise the Sicilian Defense: Mengarini Variation?","acceptedAnswer":{"@type":"Answer","text":"On Chess Labs the trainer plays the Sicilian Defense: Mengarini Variation against the moves real Lichess players at your rating choose, so you learn the lines you will actually meet. It is free."}}]}</script>
-  <script type="module" src="traps/trap-page.js?v=20261201151034"></script>
+  <script type="module" src="traps/trap-page.js?v=20261202080123"></script>
   <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
 </body>
 </html>
