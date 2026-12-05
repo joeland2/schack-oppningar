@@ -1,7 +1,7 @@
 // The leaderboard: everyone logged in here with Lichess who has opened their profile (see the profile), ranked within a time control
 // and a rating band, by the card's overall number or one of its skills.
-import { flagHtml, loadFlags, bandColor, proClass, keptTypes } from './profile.js?v=20261202080123';
-import { nick, isCC, asLichess } from './chesscom.js?v=20261202080123';
+import { flagHtml, loadFlags, bandColor, proClass, keptTypes } from './profile.js?v=20261205132038';
+import { nick, isCC, asLichess } from './chesscom.js?v=20261205132038';
 const BOARD = 'https://duhlvhjtxoofgnjegspa.supabase.co/functions/v1/leaderboard';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

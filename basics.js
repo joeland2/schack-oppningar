@@ -1,4 +1,4 @@
-import { drill } from './drill.js?v=20261202080123';
+import { drill } from './drill.js?v=20261205132038';
 
 // Each lesson is a small position with one right move. Kings are always on the board so the position is legal.
 const LESSONS = [
