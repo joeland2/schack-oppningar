@@ -3,6 +3,9 @@
 const CARD = 'https://duhlvhjtxoofgnjegspa.supabase.co/functions/v1/card', RIVALRY = 'https://duhlvhjtxoofgnjegspa.supabase.co/functions/v1/rivalry';
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export async function onRequest({ request, next }) {
+  // One address for Google: www and the Pages address send people (and their link credit) to chesslabs.gg.
+  const u = new URL(request.url);
+  if (u.hostname === 'www.chesslabs.gg' || u.hostname === 'chesslabs.pages.dev') { u.hostname = 'chesslabs.gg'; return Response.redirect(u.toString(), 301); }
   // An embedded card (/card/<name>.png on blogs and forums): the card picture, cached a day at Cloudflare.
   const card = new URL(request.url).pathname.match(/^\/card\/((?:cc:)?[A-Za-z0-9_-]{2,30})\.png$/i);
   if (card) {
