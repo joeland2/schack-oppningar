@@ -43,13 +43,17 @@ if (TIKTOK_CLIENT_KEY && TIKTOK_CLIENT_SECRET && TIKTOK_REFRESH_TOKEN) try {
   if (tok.refresh_token && tok.refresh_token !== TIKTOK_REFRESH_TOKEN) console.log('::warning::TikTok gave a new refresh token: put it in the TIKTOK_REFRESH_TOKEN secret (MARKETING-SETUP.md, step 3).');
   const auth = { Authorization: `Bearer ${tok.access_token}`, 'Content-Type': 'application/json; charset=UTF-8' };
   const info = (await json(await fetch(`${T}/post/publish/creator_info/query/`, { method: 'POST', headers: auth }), 'tiktok creator info')).data;
-  // Until TikTok has audited the app, only private posts (SELF_ONLY) are allowed.
-  const privacy_level = info.privacy_level_options.includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : info.privacy_level_options[0];
   const video = readFileSync(new URL(`../videos/${file}`, import.meta.url)), size = video.length;
-  const init = (await json(await fetch(`${T}/post/publish/video/init/`, { method: 'POST', headers: auth, body: JSON.stringify({
+  const start = async (privacy_level) => (await json(await fetch(`${T}/post/publish/video/init/`, { method: 'POST', headers: auth, body: JSON.stringify({
     post_info: { title: caption.slice(0, 2200), privacy_level, disable_comment: false, disable_duet: false, disable_stitch: false },
     source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: size, total_chunk_count: 1 },
   }) }), 'tiktok init')).data;
+  // Until TikTok has audited the app, only private posts (SELF_ONLY) are allowed: try public, fall back to private.
+  let privacy_level = info.privacy_level_options.includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : 'SELF_ONLY', init;
+  try { init = await start(privacy_level); } catch (e) {
+    if (!/unaudited/.test(e.message) || privacy_level === 'SELF_ONLY') throw e;
+    init = await start(privacy_level = 'SELF_ONLY');
+  }
   const up = await fetch(init.upload_url, { method: 'PUT', headers: { 'Content-Type': 'video/mp4', 'Content-Length': String(size), 'Content-Range': `bytes 0-${size - 1}/${size}` }, body: video });
   if (!up.ok) throw new Error(`tiktok upload: ${up.status} ${await up.text()}`);
   console.log(`TikTok posted (${privacy_level})`, init.publish_id);
