@@ -3563,7 +3563,8 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .gm-tp-ch.up { color: var(--good); } .gm-tp-ch.down { color: var(--bad); }
 .gm-tp-best { color: var(--good); }
 .gm-graph-box { position: relative; }
-.gm-tp-pin { position: absolute; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; box-shadow: 0 0 0 2px var(--bg); }
+.gm-tp-strip { position: relative; height: 18px; margin-top: 4px; }
+.gm-tp-pin { position: absolute; top: 0; width: 16px; height: 16px; font-size: 10px; transform: translateX(-50%); }
 /* A move told in words: reads as text, underlined to show it can be clicked. */
 .gm-story .gm-mlink[title] { font: inherit; border: 0; color: var(--ink); white-space: normal; text-decoration: underline dotted 1px; text-underline-offset: 3px; cursor: pointer; }
 .gm-story .gm-mlink[title]:hover { text-decoration-style: solid; }

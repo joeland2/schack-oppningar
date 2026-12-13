@@ -302,6 +302,12 @@ function drawPosition() {
 }
 const W = 300, H = 70;
 const gx = (i) => (moves.length ? (Math.max(0, i + 1) / moves.length) * W : 0);
+// The turning points as small numbers in a strip under the graph, at their move, pushed apart when close.
+function pins() {
+  let last = -9;
+  const at = turningPoints().map((x) => (last = Math.max((gx(x.i) / W) * 100, last + 5)));
+  return at.length ? `<div class="gm-tp-strip" aria-hidden="true">${at.map((l, n) => `<span class="gm-tp-pin" style="left:${Math.min(l, 97)}%">${n + 1}</span>`).join('')}</div>` : '';
+}
 function graph() {
   if (!g.analysis) return '';
   const pts = [[0, 50], ...moves.map((_, i) => [gx(i), chanceAt(i)])];
@@ -310,12 +316,12 @@ function graph() {
   const area = `${line}L${W},${H}L0,${H}Z`;
   // The slips as dots, in the move list's colours: red blunders, orange mistakes, yellow inaccuracies;
   // yours filled, your opponent's as rings.
-  const dots = moves.map((_, i) => [i, g.analysis[i]?.judgment?.name]).filter(([, j]) => j)
+  const dots = moves.map((_, i) => [i, g.analysis[i]?.judgment?.name]).filter(([, j]) => j && j !== 'Inaccuracy') // only the slips that mattered: fewer dots
     .map(([i, j]) => `<circle class="${j}${mine(i) ? '' : ' theirs'}" cx="${gx(i).toFixed(1)}" cy="${yy(chanceAt(i)).toFixed(1)}" r="${j === 'Inaccuracy' ? 2.5 : 3}"/>`).join('');
   return `<figure class="gm-graph"><div class="gm-graph-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${P.Your} winning chances move by move">
       <path class="area" d="${area}"/><line class="mid" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><path class="ln" d="${line}"/>${dots}
-      <line class="now" x1="0" x2="0" y1="0" y2="${H}"/><rect class="hit" width="${W}" height="${H}"/></svg>${turningPoints().map((x, n) => `<span class="gm-tp-pin" style="left:${(gx(x.i) / W) * 100}%;top:${100 - chanceAt(x.i)}%">${n + 1}</span>`).join('')}</div>
-    <figcaption>Above the middle line ${P.you} ${P.were} better. Red blunders, orange mistakes, yellow inaccuracies; ${isMe ? 'rings are your opponent' : 'rings are the other player'}.</figcaption></figure>`;
+      <line class="now" x1="0" x2="0" y1="0" y2="${H}"/><rect class="hit" width="${W}" height="${H}"/></svg></div>${pins()}
+    <figcaption>Above the line ${P.you} ${P.were} better. Red blunders, orange mistakes; rings are ${isMe ? 'your opponent' : 'the other player'}.</figcaption></figure>`;
 }
 // A player's name as a link to their profile here (anonymous players have none).
 function who(colour, fallback = 'anonymous') {
