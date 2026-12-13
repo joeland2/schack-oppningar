@@ -9,44 +9,6 @@
   <url><loc>https://chesslabs.gg/basics</loc></url>
   <url><loc>https://chesslabs.gg/pros</loc></url>
   <url><loc>https://chesslabs.gg/test</loc></url>
-  <url><loc>https://chesslabs.gg/players/</loc></url>
-  <url><loc>https://chesslabs.gg/players/magnus-carlsen</loc></url>
-  <url><loc>https://chesslabs.gg/players/alireza-firouzja</loc></url>
-  <url><loc>https://chesslabs.gg/players/nihal-sarin</loc></url>
-  <url><loc>https://chesslabs.gg/players/andrew-tang</loc></url>
-  <url><loc>https://chesslabs.gg/players/sergei-zhigalko</loc></url>
-  <url><loc>https://chesslabs.gg/players/dmitry-andreikin</loc></url>
-  <url><loc>https://chesslabs.gg/players/aleksei-sarana</loc></url>
-  <url><loc>https://chesslabs.gg/players/oleksandr-bortnyk</loc></url>
-  <url><loc>https://chesslabs.gg/players/vladislav-artemiev</loc></url>
-  <url><loc>https://chesslabs.gg/players/anish-giri</loc></url>
-  <url><loc>https://chesslabs.gg/players/eric-rosen</loc></url>
-  <url><loc>https://chesslabs.gg/players/hikaru-nakamura</loc></url>
-  <url><loc>https://chesslabs.gg/players/fabiano-caruana</loc></url>
-  <url><loc>https://chesslabs.gg/players/ian-nepomniachtchi</loc></url>
-  <url><loc>https://chesslabs.gg/players/levon-aronian</loc></url>
-  <url><loc>https://chesslabs.gg/players/daniil-dubov</loc></url>
-  <url><loc>https://chesslabs.gg/players/benjamin-bok</loc></url>
-  <url><loc>https://chesslabs.gg/players/jose-martinez</loc></url>
-  <url><loc>https://chesslabs.gg/players/robert-hess</loc></url>
-  <url><loc>https://chesslabs.gg/players/antonio-radic</loc></url>
-  <url><loc>https://chesslabs.gg/players/valeri-lilov</loc></url>
-  <url><loc>https://chesslabs.gg/players/levy-rozman</loc></url>
-  <url><loc>https://chesslabs.gg/players/anna-cramling</loc></url>
-  <url><loc>https://chesslabs.gg/players/alexandra-botez</loc></url>
-  <url><loc>https://chesslabs.gg/players/andrea-botez</loc></url>
-  <url><loc>https://chesslabs.gg/players/nemo-zhou</loc></url>
-  <url><loc>https://chesslabs.gg/players/eric-hansen</loc></url>
-  <url><loc>https://chesslabs.gg/players/jerry-chessnetwork</loc></url>
-  <url><loc>https://chesslabs.gg/players/zachary-saine</loc></url>
-  <url><loc>https://chesslabs.gg/players/hans-niemann</loc></url>
-  <url><loc>https://chesslabs.gg/players/tuan-minh-le</loc></url>
-  <url><loc>https://chesslabs.gg/players/alexandra-kosteniuk</loc></url>
-  <url><loc>https://chesslabs.gg/players/dina-belenkaya</loc></url>
-  <url><loc>https://chesslabs.gg/players/danny-rensch</loc></url>
-  <url><loc>https://chesslabs.gg/players/james-canty</loc></url>
-  <url><loc>https://chesslabs.gg/players/jesse-kraai</loc></url>
-  <url><loc>https://chesslabs.gg/players/samay-raina</loc></url>
   <url><loc>https://chesslabs.gg/opening/</loc></url>
   <url><loc>https://chesslabs.gg/opening/most-popular-chess-openings</loc></url>
   <url><loc>https://chesslabs.gg/opening/chess-opening-trends</loc></url>
@@ -1102,4 +1064,42 @@
   <url><loc>https://chesslabs.gg/traps/milner-barry-gambit-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/halosar-trap</loc></url>
   <url><loc>https://chesslabs.gg/traps/vienna-game-trap</loc></url>
+  <url><loc>https://chesslabs.gg/players/</loc></url>
+  <url><loc>https://chesslabs.gg/players/magnus-carlsen</loc></url>
+  <url><loc>https://chesslabs.gg/players/alireza-firouzja</loc></url>
+  <url><loc>https://chesslabs.gg/players/nihal-sarin</loc></url>
+  <url><loc>https://chesslabs.gg/players/andrew-tang</loc></url>
+  <url><loc>https://chesslabs.gg/players/sergei-zhigalko</loc></url>
+  <url><loc>https://chesslabs.gg/players/dmitry-andreikin</loc></url>
+  <url><loc>https://chesslabs.gg/players/aleksei-sarana</loc></url>
+  <url><loc>https://chesslabs.gg/players/oleksandr-bortnyk</loc></url>
+  <url><loc>https://chesslabs.gg/players/vladislav-artemiev</loc></url>
+  <url><loc>https://chesslabs.gg/players/anish-giri</loc></url>
+  <url><loc>https://chesslabs.gg/players/eric-rosen</loc></url>
+  <url><loc>https://chesslabs.gg/players/hikaru-nakamura</loc></url>
+  <url><loc>https://chesslabs.gg/players/fabiano-caruana</loc></url>
+  <url><loc>https://chesslabs.gg/players/ian-nepomniachtchi</loc></url>
+  <url><loc>https://chesslabs.gg/players/levon-aronian</loc></url>
+  <url><loc>https://chesslabs.gg/players/daniil-dubov</loc></url>
+  <url><loc>https://chesslabs.gg/players/benjamin-bok</loc></url>
+  <url><loc>https://chesslabs.gg/players/jose-martinez</loc></url>
+  <url><loc>https://chesslabs.gg/players/robert-hess</loc></url>
+  <url><loc>https://chesslabs.gg/players/antonio-radic</loc></url>
+  <url><loc>https://chesslabs.gg/players/valeri-lilov</loc></url>
+  <url><loc>https://chesslabs.gg/players/levy-rozman</loc></url>
+  <url><loc>https://chesslabs.gg/players/anna-cramling</loc></url>
+  <url><loc>https://chesslabs.gg/players/alexandra-botez</loc></url>
+  <url><loc>https://chesslabs.gg/players/andrea-botez</loc></url>
+  <url><loc>https://chesslabs.gg/players/nemo-zhou</loc></url>
+  <url><loc>https://chesslabs.gg/players/eric-hansen</loc></url>
+  <url><loc>https://chesslabs.gg/players/jerry-chessnetwork</loc></url>
+  <url><loc>https://chesslabs.gg/players/zachary-saine</loc></url>
+  <url><loc>https://chesslabs.gg/players/hans-niemann</loc></url>
+  <url><loc>https://chesslabs.gg/players/tuan-minh-le</loc></url>
+  <url><loc>https://chesslabs.gg/players/alexandra-kosteniuk</loc></url>
+  <url><loc>https://chesslabs.gg/players/dina-belenkaya</loc></url>
+  <url><loc>https://chesslabs.gg/players/danny-rensch</loc></url>
+  <url><loc>https://chesslabs.gg/players/james-canty</loc></url>
+  <url><loc>https://chesslabs.gg/players/jesse-kraai</loc></url>
+  <url><loc>https://chesslabs.gg/players/samay-raina</loc></url>
 </urlset>
