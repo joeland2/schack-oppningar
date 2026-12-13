@@ -63,6 +63,33 @@ function bestMove(i) {
 }
 // A move named in the words: a click shows it on the board, the move played in red, the better one in green.
 const mv = (i, label = `${moveNo(i)}${moves[i].san}`) => `<button type="button" class="gm-mlink" data-moment="${i}">${label}</button>`;
+// A move in words, for the summary: "took the queen on d1 with the bishop", "castled kingside".
+const PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+// now: the plain form, for "better was to take the knight on e5".
+function act(m, now) {
+  if (!m) return '';
+  const [take, move, castle, make] = now ? ['take', 'move', 'castle', 'make'] : ['took', 'moved', 'castled', 'made'];
+  let t = m.flags.includes('k') ? `${castle} kingside` : m.flags.includes('q') ? `${castle} queenside`
+    : m.captured ? `${take} the ${PIECE[m.captured]} on ${m.to} with ${m.piece === 'p' ? 'a pawn' : `the ${PIECE[m.piece]}`}`
+    : `${move} the ${PIECE[m.piece]} to ${m.to}`;
+  if (m.promotion) t += ` and ${make} a new ${PIECE[m.promotion]}`;
+  return t + (m.san.endsWith('#') ? ', checkmate' : m.san.endsWith('+') ? ' with check' : '');
+}
+console.assert(act({ flags: 'c', captured: 'q', to: 'd1', piece: 'b', san: 'Bxd1' }) === 'took the queen on d1 with the bishop' && act({ flags: 'k', san: 'O-O' }, true) === 'castle kingside', 'move in words');
+const num = (i) => Math.floor(i / 2) + 1;
+const whoDid = (i, cap) => (mine(i) ? (cap ? P.You : P.you) : oppName(cap));
+// The move as words you can click: the board shows it, with the better move in green.
+const say = (i, m = moves[i], now) => `<a href="#board" class="gm-mlink" data-moment="${i}" title="${moveNo(i)}${m.san}">${act(m, now)}</a>`;
+// What a slip let happen: the reply that took something or mated, or the piece it left unprotected.
+function whatHappened(i) {
+  const k = i + 1, r = moves[k];
+  if (r && (r.captured || r.san.includes('#')) && !g.analysis[k]?.judgment) return `, and ${whoDid(k)} answered right away and ${act(r)}`;
+  const m = moves[i], b = new Chess(fens[i + 1]);
+  if (!'pk'.includes(m.piece) && b.attackers(m.to, m.color === 'w' ? 'b' : 'w').length && !b.isAttacked(m.to, m.color)) return `, which left the ${PIECE[m.piece]} on ${m.to} unprotected`;
+  return '';
+}
+// One slip told as a sentence: on move 9 you moved the queen to h5, which left it unprotected. Better was to castle kingside.
+const tell = (x) => `on move ${num(x.i)} ${whoDid(x.i)} ${say(x.i)}${whatHappened(x.i)}${x.best ? `; better was to ${say(x.i, x.best, true)}` : ''}`;
 // The moves that decided the game: every mistake and blunder, by either side.
 function moments() {
   if (!g.analysis) return [];
@@ -107,16 +134,16 @@ function story() {
   if (best >= 85 && won) good.push(`${P.You} got a winning position and converted it.`);
   if (worst <= 15 && !lost) good.push(`${P.You} ${P.were} lost (${Math.round(worst)}%) and still ${won ? 'won' : 'saved a draw'}: good fighting.`);
   if (!myA.blunder) good.push(`No blunders from ${P.you}.`);
-  else bad.push(`${myA.blunder} blunder${myA.blunder > 1 ? 's' : ''} from ${P.you}${myA.mistake ? ` and ${myA.mistake} mistake${myA.mistake > 1 ? 's' : ''}` : ''}: ${moments().filter((x) => x.mine).map((x) => mv(x.i)).join(' ')}.`);
+  else bad.push(`${myA.blunder} blunder${myA.blunder > 1 ? 's' : ''} from ${P.you}${myA.mistake ? ` and ${myA.mistake} mistake${myA.mistake > 1 ? 's' : ''}` : ''}: ${moments().filter((x) => x.mine).map(tell).join('. Then ').replace(/^o/, 'O')}.`);
   const theirBlunders = moments().filter((x) => !x.mine && x.j === 'Blunder');
   if (theirBlunders.length) {
     const punished = theirBlunders.filter((x) => !moments().some((y) => y.mine && y.i === x.i + 1));
-    if (punished.length === theirBlunders.length) good.push(`${oppName(true)} blundered ${theirBlunders.length === 1 ? 'once' : `${theirBlunders.length} times`} (${theirBlunders.map((x) => mv(x.i)).join(' ')}) and ${P.you} made them pay.`);
-    else bad.push(`${oppName(true)} blundered with ${theirBlunders.filter((x) => !punished.includes(x)).map((x) => mv(x.i)).join(' ')} and ${P.you} missed the chance on the next move.`);
+    if (punished.length === theirBlunders.length) good.push(`${oppName(true)} blundered ${theirBlunders.length === 1 ? 'once' : `${theirBlunders.length} times`}: ${theirBlunders.map(tell).join('. Then ')}. ${P.You} made them pay.`);
+    else bad.push(`${oppName(true)} blundered: ${theirBlunders.filter((x) => !punished.includes(x)).map(tell).join('. Then ')}. ${P.You} missed the chance on the next move.`);
   }
   if (lost && /outoftime|timeout/.test(g.status)) bad.push(isMe ? 'You lost on time: play the opening faster to keep time for the hard moments.' : `${P.You} lost on time.`);
   const swing = moments().filter((x) => x.mine).sort((a, b) => b.swing - a.swing)[0];
-  if (swing && swing.swing >= 20) bad.push(`The turning point: ${mv(swing.i)} cost ${swing.swing}% of ${P.your} winning chances${swing.best ? `; ${mv(swing.i, swing.best.san)} was better` : ''}.`);
+  if (swing && swing.swing >= 20) bad.push(`The turning point came ${tell(swing)}. That cost ${swing.swing}% of ${P.your} winning chances.`);
   return { head, good, bad, acc: myA.accuracy != null ? [myA.accuracy, theirA.accuracy] : null };
 }
 
@@ -163,9 +190,10 @@ function summary(s) {
   const after12 = ch[23] ?? null;
   const out = [];
   if (after12 !== null) out.push(`${g.opening?.name ? `In the ${esc(g.opening.name.split(':')[0])}, ` : ''}${after12 >= 60 ? `${P.you} came out of the opening on top` : after12 <= 40 ? `${opp} came out of the opening on top` : 'the opening was about equal'}.`.replace(/^./, (c) => c.toUpperCase()));
-  if (ch[top] >= 60) out.push(`${P.Your} best moment was after ${mv(top)} (${Math.round(ch[top])}% winning chances)${ch[low] <= 40 ? `, ${P.their} worst after ${mv(low)} (${Math.round(ch[low])}%)` : ''}.`);
-  else if (ch[low] <= 40) out.push(`${P.You} ${P.were} on the back foot most of the game, worst after ${mv(low)} (${Math.round(ch[low])}%).`);
+  if (ch[top] >= 60) out.push(`${P.Your} best moment came on move ${num(top)}, when ${whoDid(top)} ${say(top)} (${Math.round(ch[top])}% winning chances for ${P.you})${ch[low] <= 40 ? `; ${P.their} worst on move ${num(low)}, when ${whoDid(low)} ${say(low)} (${Math.round(ch[low])}%)` : ''}.`);
+  else if (ch[low] <= 40) out.push(`${P.You} ${P.were} on the back foot most of the game, worst on move ${num(low)}, when ${whoDid(low)} ${say(low)} (${Math.round(ch[low])}%).`);
   out.push(swaps ? `The lead changed hands ${swaps === 1 ? 'once' : `${swaps} times`}.` : ch[top] >= 60 && ch[low] > 40 ? `${P.You} never let the lead go.` : ch[low] <= 40 && ch[top] < 60 ? `${opp} kept the upper hand throughout.` : 'Neither side ever got a clear lead.');
+  moves.forEach((m, i) => { if (praiseOf(i) === 'Brilliant') out.push(`A brilliant move on move ${num(i)}: ${whoDid(i)} ${say(i)} and left the ${PIECE[m.piece]} to be taken, and it worked.`); });
   out.push(`${s.head}.`);
   return out.join(' ');
 }
@@ -173,7 +201,7 @@ function recap(s) {
   const t = tally(), tp = turningPoints();
   const row = ([k, glyph]) => `<tr><th scope="row"><span class="gm-j j-${k}">${glyph}</span> ${k}</th><td>${t.me[k] || 0}</td><td>${t.them[k] || 0}</td></tr>`;
   return `<section class="gm-story gm-recap"><h2>Summary</h2><p>${summary(s)}</p>
-    ${tp.length ? `<h2>Turning points</h2><ul>${tp.map((x) => `<li>${mv(x.i)}${GLYPHS[g.analysis[x.i]?.judgment?.name] || ''} by ${mine(x.i) ? P.you : oppName()}: ${P.your} chances ${Math.round(x.from)}% → ${Math.round(x.to)}%${(x.from - 50) * (x.to - 50) < 0 ? `, <b>${x.to > 50 ? `${P.you} took over` : `${oppName()} took over`}</b>` : ''}.</li>`).join('')}</ul>` : ''}
+    ${tp.length ? `<h2>Turning points</h2><ul>${tp.map((x) => `<li>${(() => { const j = g.analysis[x.i]?.judgment?.name; return `On move ${num(x.i)} ${whoDid(x.i)} ${say(x.i)}${j ? ` (${j.toLowerCase()})` : ''}${j ? whatHappened(x.i) : ''}${j && bestMove(x.i) ? `; better was to ${say(x.i, bestMove(x.i), true)}` : ''}`; })()}. ${P.Your} chances went from ${Math.round(x.from)}% to ${Math.round(x.to)}%${(x.from - 50) * (x.to - 50) < 0 ? `, <b>${x.to > 50 ? `${P.you} took over` : `${oppName()} took over`}</b>` : ''}.</li>`).join('')}</ul>` : ''}
     <h2>Moves by kind</h2><table class="gm-tally"><thead><tr><th></th><th>${isMe ? 'You' : who1}</th><th>${isMe ? 'Opponent' : 'Other player'}</th></tr></thead><tbody>${KINDS.map(row).join('')}</tbody></table></section>`;
 }
 
