@@ -6,7 +6,7 @@
 set -e
 printf 'Client key (from developers.tiktok.com, the app page): '; read -r KEY
 printf 'Client secret (hidden while you paste): '; stty -echo; read -r SECRET; stty echo; echo
-URL="https://www.tiktok.com/v2/auth/authorize/?client_key=$KEY&scope=user.info.basic,video.publish&response_type=code&redirect_uri=https%3A%2F%2Fchesslabs.gg%2Ftiktok&state=chesslabs"
+URL="https://www.tiktok.com/v2/auth/authorize/?client_key=$KEY&scope=user.info.basic,video.upload&response_type=code&redirect_uri=https%3A%2F%2Fchesslabs.gg%2Ftiktok&state=chesslabs"
 echo; echo "Opening TikTok. Log in as the Chess Labs account and press Authorize."
 open "$URL" 2>/dev/null || echo "$URL"
 echo; printf 'You land on a chesslabs.gg page showing an address. Paste that address here: '; read -r BACK
