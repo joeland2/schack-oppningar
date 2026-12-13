@@ -26,6 +26,8 @@ for (const dir of Object.keys(KICKER)) for (const f of readdirSync(root + dir).f
   const text = win ? (win[2] === 'mate' ? `${win[1]} mates.` : `${win[1]} wins ${unesc(win[2])}.`) : dir === 'opening' && moves ? numbered : lead, sub = text.length > 120 ? text.slice(0, text.lastIndexOf(' ', 115)).replace(/[.,:;]$/, '') + '…' : text;
   const q = new URLSearchParams({ k: KICKER[dir], t: get(/<h1>([^<]*)<\/h1>/), s: sub, m: shown, side });
   execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1200,630', '--virtual-time-budget=6000', `--screenshot=${root}${ogName(path)}`, `${process.env.OG_BASE || 'http://localhost:8765'}/tools/og-card.html?${q}`], { stdio: 'ignore' });
+  // Traps also get a 1080x1350 picture for the daily Instagram post (tools/instagram_post.mjs).
+  if (dir === 'traps' && slip) { mkdirSync(root + 'img/ig', { recursive: true }); execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=6000', `--screenshot=${root}${ogName(path).replace('img/og/', 'img/ig/')}`, `${process.env.OG_BASE || 'http://localhost:8765'}/tools/og-card.html?${q}&ig=1`], { stdio: 'ignore' }); }
   n++;
 }
 console.log(`share pictures: ${n}`);

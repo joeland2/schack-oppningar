@@ -19,14 +19,23 @@
   .b i.h { background: #ffa47e; }
   .b i.h.d { background: #ff7a45; }
   .b img { position: absolute; inset: 6%; width: 88%; height: 88%; }
+  /* ?ig=1: the 1080x1350 Instagram picture, text above a full-width board */
+  .ig, .ig body { width: 1080px; height: 1350px; }
+  .ig body { grid-template-columns: 1080px; grid-template-rows: 270px 1080px; }
+  .ig .l { padding: 44px 64px 30px; }
+  .ig h1 { font-size: 84px; margin-top: 14px; }
+  .ig .s { margin-top: 10px; font: 600 34px Geist, sans-serif; color: #ff6a2f; }
+  .ig .u { position: absolute; top: 44px; right: 64px; margin: 0; }
+  .ig .b { width: 1080px; height: 1080px; }
 </style></head><body>
 <div class="l"><div class="k" id="k"></div><h1 id="t"></h1><p class="s" id="s"></p><p class="u">chesslabs<b>.gg</b></p></div>
 <div class="b" id="b"></div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id);
-$('k').textContent = q.get('k') || ''; $('t').textContent = q.get('t') || 'Chess Labs'; $('s').textContent = q.get('s') || '';
-const t = $('t'); for (let px = 92; t.scrollHeight > 300 && px > 44; px -= 4) t.style.fontSize = px + 'px'; // long names shrink to fit
+const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), ig = q.has('ig');
+if (ig) document.documentElement.classList.add('ig');
+$('k').textContent = q.get('k') || ''; $('t').textContent = q.get('t') || 'Chess Labs'; $('s').textContent = ig ? `${q.get('side') === 'b' ? 'Black' : 'White'} to move. Find the win.` : q.get('s') || '';
+const t = $('t'); for (let px = 92; t.scrollHeight > (ig ? 180 : 300) && px > 44; px -= 4) t.style.fontSize = px + 'px'; // long names shrink to fit
 const g = new Chess(), moves = (q.get('m') || '').split(' ').filter(Boolean);
 let last = null;
 for (const m of moves) last = g.move(m);

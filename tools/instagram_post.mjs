@@ -12,7 +12,7 @@ const t = traps[(+process.env.DAY || Math.floor(Date.now() / 864e5)) % traps.len
 const me = t.side === 'w' ? 'White' : 'Black', them = t.side === 'w' ? 'Black' : 'White';
 const prize = t.win.split(":")[0], goal = prize === "mate" ? "mate" : prize.startsWith("a winning") ? `get ${prize}` : `win ${prize}`;
 const slip = `${Math.floor(t.slip / 2) + 1}${t.slip % 2 ? '...' : '.'}${moves[t.slip]}??`;
-const image_url = `${SITE}/img/og/traps-${t.slug}.png`;
+const image_url = `${SITE}/img/ig/traps-${t.slug}.png`;
 const caption = `Trap of the day: the ${t.name}. ${them} just played ${slip}\n\n${me} to move and ${goal}. Can you find it? Answer in the comments, then play it on the board: link in bio (chesslabs.gg/traps/daily).\n\n#chess #chesspuzzle #chesstraps #chessopenings #chesstactics #schack`;
 console.log(caption);
 if (DRY_RUN) process.exit(0);
