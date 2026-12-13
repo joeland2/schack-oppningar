@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: '0 9 * * *'
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only this platform (empty: all)'
+        type: choice
+        options: ['', bluesky, instagram, tiktok]
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -15,22 +20,23 @@ jobs:
         with:
           node-version: 20
       - name: Bluesky, trap of the day
+        if: always() && (!inputs.only || inputs.only == 'bluesky')
         run: node tools/bluesky_post.mjs
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
       - name: Instagram, trap of the day
-        if: always()
+        if: always() && (!inputs.only || inputs.only == 'instagram')
         run: node tools/instagram_post.mjs
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
       - name: Instagram Reel and TikTok, trap video
-        if: always()
+        if: always() && (!inputs.only || inputs.only == 'instagram' || inputs.only == 'tiktok')
         run: node tools/video_post.mjs
         env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          IG_USER_ID: ${{ inputs.only != 'tiktok' && secrets.IG_USER_ID || '' }}
+          IG_TOKEN: ${{ inputs.only != 'tiktok' && secrets.IG_TOKEN || '' }}
+          TIKTOK_CLIENT_KEY: ${{ inputs.only != 'instagram' && secrets.TIKTOK_CLIENT_KEY || '' }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
