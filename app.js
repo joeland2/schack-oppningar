@@ -3649,8 +3649,7 @@ async function showPicker() {
   $('#picker').hidden = false;
   renderChoices(); // the list stays until the new one replaces it, so its cards can glide into place
   $('#rating-step').hidden = !!rating;
-  $('.choice-search').hidden = !rating;
-  if (!rating) return (listEl.innerHTML = $('#side-tabs').innerHTML = '', $('#pick-msg').textContent = 'The openings you see depend on what players at your level actually play.');
+  // No rating yet: the ask stays on top, and the openings for the middle level show under it, so the page is never empty.
   $('#pick-msg').textContent = `Loading ${speed} games…`;
   // An outline of the list on the first load; a list already drawn stays until the new one replaces it.
   if (!listEl.querySelector('.ocard')) listEl.innerHTML = `<div class="olist" aria-hidden="true">${'<div class="ocard sk"></div>'.repeat(6)}</div>`;
