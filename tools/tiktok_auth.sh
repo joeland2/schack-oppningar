@@ -6,14 +6,14 @@
 set -e
 printf 'Client key (from developers.tiktok.com, the app page): '; read -r KEY
 printf 'Client secret (hidden while you paste): '; stty -echo; read -r SECRET; stty echo; echo
-URL="https://www.tiktok.com/v2/auth/authorize/?client_key=$KEY&scope=user.info.basic,video.publish&response_type=code&redirect_uri=https%3A%2F%2Fchesslabs.gg%2F&state=chesslabs"
+URL="https://www.tiktok.com/v2/auth/authorize/?client_key=$KEY&scope=user.info.basic,video.publish&response_type=code&redirect_uri=https%3A%2F%2Fchesslabs.gg%2Ftiktok&state=chesslabs"
 echo; echo "Opening TikTok. Log in as the Chess Labs account and press Authorize."
 open "$URL" 2>/dev/null || echo "$URL"
-echo; printf 'You land on chesslabs.gg. Paste the whole address from the address bar here: '; read -r BACK
+echo; printf 'You land on a chesslabs.gg page showing an address. Paste that address here: '; read -r BACK
 CODE=$(python3 -c 'import sys,urllib.parse as u;print(u.parse_qs(u.urlparse(sys.argv[1]).query)["code"][0])' "$BACK")
 REFRESH=$(curl -s -X POST https://open.tiktokapis.com/v2/oauth/token/ -H 'Content-Type: application/x-www-form-urlencoded' \
   --data-urlencode "client_key=$KEY" --data-urlencode "client_secret=$SECRET" --data-urlencode "code=$CODE" \
-  -d grant_type=authorization_code --data-urlencode redirect_uri=https://chesslabs.gg/ \
+  -d grant_type=authorization_code --data-urlencode redirect_uri=https://chesslabs.gg/tiktok \
   | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d.get("refresh_token") or sys.exit("TikTok said: "+json.dumps(d)))')
 printf '%s' "$KEY" | gh secret set TIKTOK_CLIENT_KEY
 printf '%s' "$SECRET" | gh secret set TIKTOK_CLIENT_SECRET
