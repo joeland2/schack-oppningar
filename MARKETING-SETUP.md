@@ -42,43 +42,23 @@ Det går också att göra via webben: github.com/joeland2/schack-oppningar → S
 
 ---
 
-## Steg 2: Instagram, bild och Reels (cirka 30 min)
+## Steg 2: Instagram, bild och Reels (klart 13 dec 2026)
 
-Instagram tillåter bara automatiska inlägg från **Business- eller Creator-konton** som är kopplade till en **Facebook-sida**.
+Det här är redan gjort:
+- **Instagram-konto:** chesslabs.gg (professionellt konto).
+- **Meta-app:** "Chess Labs poster", under företagsportföljen Wildermark.
+- **Testare:** chesslabs.gg är tillagt och har godkänt inbjudan på instagram.com/accounts/manage_access → Tester Invites.
+- **`IG_USER_ID`:** satt till 17841425144415318.
 
-1. **Instagram-konto:** skapa ett konto i appen, till exempel `chesslabs.gg`.
-   - Gå till Inställningar → Kontotyp och verktyg → Byt till professionellt konto → Creator → välj kategorin "Education" eller "Games".
-   - Lägg `https://chesslabs.gg/traps/daily` som länk i bion. Bildtexterna hänvisar dit.
-2. **Facebook-sida:** gå till facebook.com/pages/create och skapa sidan "Chess Labs".
-   - Öppna sidans Inställningar → Länkade konton → Instagram och koppla Instagram-kontot.
-3. **Meta-app:** gå till developers.facebook.com → My Apps → Create App.
-   - Välj "Other" → "Business" och döp den till "Chess Labs poster".
-   - I appen, välj Add product → **Instagram** → "API setup with Facebook login".
-4. **Token som aldrig går ut:**
-   - Gå till business.facebook.com → Inställningar (kugghjulet) → Användare → **Systemanvändare** → Lägg till, döp den till "poster" med rollen Admin.
-   - Klicka "Tilldela tillgångar":
-     - Appen "Chess Labs poster": full kontroll.
-     - Facebook-sidan "Chess Labs": full kontroll.
-     - Instagram-kontot: full kontroll.
-   - Klicka "Generera ny token", välj appen och sätt **Utgångsdatum: Aldrig**. Bocka i:
-     - `instagram_basic`
-     - `instagram_content_publish`
-     - `pages_show_list`
-     - `pages_read_engagement`
-     - `business_management`
-   - Kopiera token.
-5. **Instagram-id:** kör i Terminal och byt `TOKEN` mot din token:
-   ```bash
-   curl -s "https://graph.facebook.com/v21.0/me/accounts?fields=name,instagram_business_account&access_token=TOKEN"
-   ```
-   Siffran vid `"instagram_business_account":{"id":"..."}` är ditt id.
-6. Spara nycklarna:
-   ```bash
-   gh secret set IG_USER_ID
-   ```
+Gör om det här om token någon gång måste bytas:
+1. Gå till developers.facebook.com → Chess Labs poster → Användningsfall → Instagram API → *API setup with Unified login* → **2. Generate access tokens** → **Generate token** vid chesslabs.gg.
+2. Logga in som chesslabs.gg och kopiera token.
+3. Kör:
    ```bash
    gh secret set IG_TOKEN
    ```
+
+Token gäller i 60 dagar, men boten förnyar den varje dag. Om körningen varnar "Instagram returned a new token" gör du om steg 1–3.
 
 ---
 

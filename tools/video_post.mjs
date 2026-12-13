@@ -23,7 +23,7 @@ let failed = 0;
 
 // Instagram Reel: make a container from the public video URL, wait until Instagram has fetched it, publish.
 if (IG_USER_ID && IG_TOKEN) try {
-  const G = 'https://graph.facebook.com/v21.0', post = (path, p) => fetch(`${G}/${path}`, { method: 'POST', body: new URLSearchParams({ ...p, access_token: IG_TOKEN }) }).then((r) => json(r, path));
+  const G = 'https://graph.instagram.com/v21.0', post = (path, p) => fetch(`${G}/${path}`, { method: 'POST', body: new URLSearchParams({ ...p, access_token: IG_TOKEN }) }).then((r) => json(r, path));
   const { id } = await post(`${IG_USER_ID}/media`, { media_type: 'REELS', video_url, caption, share_to_feed: 'true' });
   for (let i = 0; i < 60; i++) {
     const { status_code } = await json(await fetch(`${G}/${id}?fields=status_code&access_token=${IG_TOKEN}`), 'reel status');
