@@ -34,7 +34,7 @@
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
 const q = new URLSearchParams(location.search), $ = (id) => document.getElementById(id), ig = q.has('ig');
 if (ig) document.documentElement.classList.add('ig');
-$('k').textContent = q.get('k') || ''; $('t').textContent = q.get('t') || 'Chess Labs'; $('s').textContent = ig ? `${q.get('side') === 'b' ? 'Black' : 'White'} to move. Find the win.` : q.get('s') || '';
+$('k').textContent = q.get('k') || ''; $('t').textContent = q.get('t') || 'Chess Labs'; $('s').textContent = ig ? q.get('is') || `${q.get('side') === 'b' ? 'Black' : 'White'} to move. Find the win.` : q.get('s') || '';
 const t = $('t'); for (let px = 92; t.scrollHeight > (ig ? 180 : 300) && px > 44; px -= 4) t.style.fontSize = px + 'px'; // long names shrink to fit
 const g = new Chess(), moves = (q.get('m') || '').split(' ').filter(Boolean);
 let last = null;

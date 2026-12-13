@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- The 1080x1350 Instagram/TikTok picture of one pro's card, screenshotted by tools/make_month.mjs.
+     ?d=<JSON {name, title, acct, style, overall, skills:[[label,value]], white:[[name,games,score]], black:[...]}> -->
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;600&family=Geist+Mono:wght@500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1080px; height: 1350px; overflow: hidden; background: #12100e; }
+  body { font-family: Geist, sans-serif; color: #f4efe6; padding: 56px 64px 52px; display: flex; flex-direction: column; position: relative; }
+  .k { font: 500 24px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #ff6a2f; }
+  .u { position: absolute; top: 52px; right: 64px; font: 600 30px Geist, sans-serif; }
+  .u b, .o b { color: #ff6a2f; font-weight: 600; }
+  h1 { font: 400 120px/0.95 Anton, Impact, sans-serif; text-transform: uppercase; margin-top: 18px; }
+  .st { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-top: 26px; padding-bottom: 30px; border-bottom: 2px solid #2c2722; }
+  .st p { font: 600 44px/1.1 Geist, sans-serif; color: #ff6a2f; }
+  .st small { display: block; font: 400 26px Geist, sans-serif; color: #a8a093; margin-top: 10px; }
+  .ov { text-align: right; font: 500 22px 'Geist Mono', monospace; letter-spacing: .1em; color: #a8a093; text-transform: uppercase; }
+  .ov b { display: block; font: 400 128px/0.9 Anton, sans-serif; color: #f4efe6; letter-spacing: 0; }
+  ul { list-style: none; padding: 0; }
+  .sk { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 56px; margin-top: 34px; }
+  .sk li { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 28px; color: #d9d1c3; }
+  .sk b { font: 400 34px Anton, sans-serif; color: #f4efe6; }
+  .sk i { grid-column: 1 / -1; height: 12px; border-radius: 6px; background: #2c2722; position: relative; overflow: hidden; }
+  .sk i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: #ff6a2f; border-radius: 6px; }
+  .op { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 44px; }
+  .op h3 { font: 500 22px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: #a8a093; margin-bottom: 14px; }
+  .op li { padding: 14px 0; border-top: 1px solid #2c2722; font: 600 29px/1.2 Geist, sans-serif; }
+  .op small { display: block; font: 400 24px Geist, sans-serif; color: #a8a093; margin-top: 4px; }
+  .op small b { color: #ff6a2f; font-weight: 600; }
+  .o { margin-top: auto; font: 600 36px Geist, sans-serif; }
+</style></head><body>
+<div class="k">How the pros play</div><p class="u">chesslabs<b>.gg</b></p>
+<h1 id="n"></h1>
+<div class="st"><p id="s"></p><div class="ov">overall<b id="ov"></b></div></div>
+<ul class="sk" id="sk"></ul>
+<div class="op"><div><h3>As White</h3><ul id="w"></ul></div><div><h3>As Black</h3><ul id="b"></ul></div></div>
+<p class="o">What's your style? <b>chesslabs.gg</b></p>
+<script>
+const d = JSON.parse(new URLSearchParams(location.search).get('d')), $ = (id) => document.getElementById(id), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+$('n').textContent = d.name;
+$('s').innerHTML = `${esc(d.style)}<small>${esc(d.title)} · ${esc(d.acct)}</small>`;
+$('ov').textContent = d.overall;
+$('sk').innerHTML = d.skills.map(([l, v]) => `<li><span>${esc(l)}</span><b>${esc(v)}</b><i style="--v:${parseInt(v) || 0}%"></i></li>`).join('');
+const ops = (a) => a.slice(0, 3).map(([n, g, s]) => `<li>${esc(n)}<small>${esc(g)} games · scores <b>${esc(s)}</b></small></li>`).join('');
+$('w').innerHTML = ops(d.white); $('b').innerHTML = ops(d.black);
+const h = $('n'); for (let px = 120; h.scrollHeight > 240 && px > 60; px -= 6) h.style.fontSize = px + 'px'; // long names shrink to fit
+document.fonts.ready.then(() => { for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > 240 && px > 60; px -= 6) h.style.fontSize = px + 'px'; });
+</script>
+</body></html>
