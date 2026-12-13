@@ -89,7 +89,7 @@ function whatHappened(i) {
   return '';
 }
 // One slip told as a sentence: on move 9 you moved the queen to h5, which left it unprotected. Better was to castle kingside.
-const tell = (x) => `on move ${num(x.i)} ${whoDid(x.i)} ${say(x.i)}${whatHappened(x.i)}${x.best ? `; better was to ${say(x.i, x.best, true)}` : ''}`;
+const tell = (x) => `on move ${num(x.i)} ${whoDid(x.i)} ${say(x.i)}`; // short: what happened next and the better move are in the turning points
 // The moves that decided the game: every mistake and blunder, by either side.
 function moments() {
   if (!g.analysis) return [];
@@ -143,7 +143,7 @@ function story() {
   }
   if (lost && /outoftime|timeout/.test(g.status)) bad.push(isMe ? 'You lost on time: play the opening faster to keep time for the hard moments.' : `${P.You} lost on time.`);
   const swing = moments().filter((x) => x.mine).sort((a, b) => b.swing - a.swing)[0];
-  if (swing && swing.swing >= 20) bad.push(`The turning point came ${tell(swing)}. That cost ${swing.swing}% of ${P.your} winning chances.`);
+  if (swing && swing.swing >= 20 && !window.earlyAccess?.()) bad.push(`The turning point came ${tell(swing)}. That cost ${swing.swing}% of ${P.your} winning chances.`);
   return { head, good, bad, acc: myA.accuracy != null ? [myA.accuracy, theirA.accuracy] : null };
 }
 
@@ -184,25 +184,28 @@ function turningPoints() {
 // The game in a few sentences: the opening, the high and low points, how often the lead changed, the end.
 function summary(s) {
   const ch = moves.map((_, i) => (g.analysis[i] ? chanceAt(i) : null)), opp = oppName(true), had = ch.filter((c) => c !== null);
-  const top = ch.indexOf(Math.max(...had)), low = ch.indexOf(Math.min(...had));
+  const top = Math.max(...had), low = Math.min(...had);
   let swaps = 0, lead = 0;
   had.forEach((c) => { const now = c >= 60 ? 1 : c <= 40 ? -1 : 0; if (now && lead && now !== lead) swaps++; if (now) lead = now; });
   const after12 = ch[23] ?? null;
   const out = [];
   if (after12 !== null) out.push(`${g.opening?.name ? `In the ${esc(g.opening.name.split(':')[0])}, ` : ''}${after12 >= 60 ? `${P.you} came out of the opening on top` : after12 <= 40 ? `${opp} came out of the opening on top` : 'the opening was about equal'}.`.replace(/^./, (c) => c.toUpperCase()));
-  if (ch[top] >= 60) out.push(`${P.Your} best moment came on move ${num(top)}, when ${whoDid(top)} ${say(top)} (${Math.round(ch[top])}% winning chances for ${P.you})${ch[low] <= 40 ? `; ${P.their} worst on move ${num(low)}, when ${whoDid(low)} ${say(low)} (${Math.round(ch[low])}%)` : ''}.`);
-  else if (ch[low] <= 40) out.push(`${P.You} ${P.were} on the back foot most of the game, worst on move ${num(low)}, when ${whoDid(low)} ${say(low)} (${Math.round(ch[low])}%).`);
-  out.push(swaps ? `The lead changed hands ${swaps === 1 ? 'once' : `${swaps} times`}.` : ch[top] >= 60 && ch[low] > 40 ? `${P.You} never let the lead go.` : ch[low] <= 40 && ch[top] < 60 ? `${opp} kept the upper hand throughout.` : 'Neither side ever got a clear lead.');
-  moves.forEach((m, i) => { if (praiseOf(i) === 'Brilliant') out.push(`A brilliant move on move ${num(i)}: ${whoDid(i)} ${say(i)} and left the ${PIECE[m.piece]} to be taken, and it worked.`); });
+  out.push(swaps ? `The lead changed hands ${swaps === 1 ? 'once' : `${swaps} times`}.` : top >= 60 && low > 40 ? `${P.You} never let the lead go.` : low <= 40 && top < 60 ? `${opp} kept the upper hand throughout.` : 'Neither side ever got a clear lead.');
   out.push(`${s.head}.`);
   return out.join(' ');
 }
 function recap(s) {
   const t = tally(), tp = turningPoints();
-  const row = ([k, glyph]) => `<tr><th scope="row"><span class="gm-j j-${k}">${glyph}</span> ${k}</th><td>${t.me[k] || 0}</td><td>${t.them[k] || 0}</td></tr>`;
-  return `<section class="gm-story gm-recap"><h2>Summary</h2><p>${summary(s)}</p>
-    ${tp.length ? `<h2>Turning points</h2><ul>${tp.map((x) => `<li>${(() => { const j = g.analysis[x.i]?.judgment?.name; return `On move ${num(x.i)} ${whoDid(x.i)} ${say(x.i)}${j ? ` (${j.toLowerCase()})` : ''}${j ? whatHappened(x.i) : ''}${j && bestMove(x.i) ? `; better was to ${say(x.i, bestMove(x.i), true)}` : ''}`; })()}. ${P.Your} chances went from ${Math.round(x.from)}% to ${Math.round(x.to)}%${(x.from - 50) * (x.to - 50) < 0 ? `, <b>${x.to > 50 ? `${P.you} took over` : `${oppName()} took over`}</b>` : ''}.</li>`).join('')}</ul>` : ''}
-    <h2>Moves by kind</h2><table class="gm-tally"><thead><tr><th></th><th>${isMe ? 'You' : who1}</th><th>${isMe ? 'Opponent' : 'Other player'}</th></tr></thead><tbody>${KINDS.map(row).join('')}</tbody></table></section>`;
+  // The moves by kind as a small grid: the glyphs on top, a row each for you and your opponent, empty ones faint.
+  const cells = (who, c) => `<span class="gm-kinds-who">${who}</span>${KINDS.map(([k]) => `<span class="gm-kind j-${k}${c[k] ? '' : ' none'}">${c[k] || 0}</span>`).join('')}`;
+  const card = (x, n) => {
+    const j = g.analysis[x.i]?.judgment?.name, best = j && bestMove(x.i), up = x.to > x.from;
+    return `<li class="gm-tp"><span class="gm-tp-n">${n + 1}</span><div><p class="gm-tp-head">${mv(x.i)}${GLYPHS[j] || ''} <span class="gm-tp-ch ${up ? 'up' : 'down'}">${Math.round(x.from)}% → ${Math.round(x.to)}%</span></p>
+      <p>${whoDid(x.i, true)} ${say(x.i)}${j ? whatHappened(x.i) : ''}.${best ? ` <span class="gm-tp-best">Better: ${say(x.i, best, true)}.</span>` : ''}</p></div></li>`;
+  };
+  return `<section class="gm-story gm-recap"><p class="gm-sum">${summary(s)}</p>
+    <div class="gm-kinds" role="table" aria-label="Moves by kind"><span></span>${KINDS.map(([k, glyph]) => `<span class="gm-kind-h j-${k}" title="${k}">${glyph}<small>${{ Brilliant: 'Brill.', Inaccuracy: 'Inacc.' }[k] || k}</small></span>`).join('')}${cells(isMe ? 'You' : who1, t.me)}${cells(isMe ? 'Opponent' : 'Other', t.them)}</div>
+    ${tp.length ? `<h2>Turning points</h2><ol class="gm-tps">${tp.map(card).join('')}</ol>` : ''}</section>`;
 }
 
 // ---------- Drawing ----------
@@ -290,9 +293,9 @@ function graph() {
   // yours filled, your opponent's as rings.
   const dots = moves.map((_, i) => [i, g.analysis[i]?.judgment?.name]).filter(([, j]) => j)
     .map(([i, j]) => `<circle class="${j}${mine(i) ? '' : ' theirs'}" cx="${gx(i).toFixed(1)}" cy="${yy(chanceAt(i)).toFixed(1)}" r="${j === 'Inaccuracy' ? 2.5 : 3}"/>`).join('');
-  return `<figure class="gm-graph"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${P.Your} winning chances move by move">
+  return `<figure class="gm-graph"><div class="gm-graph-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${P.Your} winning chances move by move">
       <path class="area" d="${area}"/><line class="mid" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><path class="ln" d="${line}"/>${dots}
-      <line class="now" x1="0" x2="0" y1="0" y2="${H}"/><rect class="hit" width="${W}" height="${H}"/></svg>
+      <line class="now" x1="0" x2="0" y1="0" y2="${H}"/><rect class="hit" width="${W}" height="${H}"/></svg>${window.earlyAccess?.() ? turningPoints().map((x, n) => `<span class="gm-tp-pin" style="left:${(gx(x.i) / W) * 100}%;top:${100 - chanceAt(x.i)}%">${n + 1}</span>`).join('') : ''}</div>
     <figcaption>Above the middle line ${P.you} ${P.were} better. Red blunders, orange mistakes, yellow inaccuracies; ${isMe ? 'rings are your opponent' : 'rings are the other player'}.</figcaption></figure>`;
 }
 // A player's name as a link to their profile here (anonymous players have none).
