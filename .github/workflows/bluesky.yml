@@ -1,0 +1,24 @@
+# Posts the trap of the day to Bluesky every morning. Secrets BSKY_HANDLE and BSKY_APP_PASSWORD
+# (Bluesky > Settings > Privacy and security > App passwords). Without them it only prints the post.
+name: Trap of the day to Bluesky and Instagram
+on:
+  schedule:
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/bluesky_post.mjs
+        env:
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+      - run: node tools/instagram_post.mjs
+        if: always()
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}

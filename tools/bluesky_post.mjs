@@ -1,0 +1,40 @@
+// Posts the trap of the day to Bluesky: the same trap traps/daily.html shows today (read from the live page),
+// with its share picture as the link card. Run daily by .github/workflows/bluesky.yml.
+// Needs BSKY_HANDLE and BSKY_APP_PASSWORD (an app password, not the account password). DRY_RUN=1 only prints.
+const SITE = 'https://chesslabs.gg', API = 'https://bsky.social/xrpc';
+const { BSKY_HANDLE: handle, BSKY_APP_PASSWORD: password, DRY_RUN } = process.env;
+
+const html = await (await fetch(`${SITE}/traps/daily.html`)).text();
+const traps = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]);
+const t = traps[Math.floor(Date.now() / 864e5) % traps.length], moves = t.moves.split(' ');
+const me = t.side === 'w' ? 'White' : 'Black', them = t.side === 'w' ? 'Black' : 'White';
+const slip = `${Math.floor(t.slip / 2) + 1}${t.slip % 2 ? '...' : '.'}${moves[t.slip]}??`;
+const link = `${SITE}/traps/daily`, short = 'chesslabs.gg/traps/daily', tags = ['chess', 'chesspuzzle'];
+const text = `Trap of the day: ${them} just played ${slip}\n\n${me} to move and win ${t.win.split(':')[0]}. Can you find it?\n\n${short}\n\n${tags.map((x) => '#' + x).join(' ')}`;
+
+// Facets point at UTF-8 byte offsets, not string indices.
+const bytes = (s) => Buffer.byteLength(s), at = (s) => { const i = text.indexOf(s); return { byteStart: bytes(text.slice(0, i)), byteEnd: bytes(text.slice(0, i)) + bytes(s) }; };
+const facets = [
+  { index: at(short), features: [{ $type: 'app.bsky.richtext.facet#link', uri: link }] },
+  ...tags.map((x) => ({ index: at('#' + x), features: [{ $type: 'app.bsky.richtext.facet#tag', tag: x }] })),
+];
+console.assert(text.length <= 300, 'Bluesky posts are at most 300 characters');
+console.log(text);
+if (DRY_RUN) process.exit(0);
+if (!handle || !password) { console.log('No BSKY_HANDLE / BSKY_APP_PASSWORD secret yet: nothing posted.'); process.exit(0); }
+
+async function xrpc(method, body, token, type = 'application/json') {
+  const r = await fetch(`${API}/${method}`, { method: 'POST', headers: { 'Content-Type': type, ...(token && { Authorization: `Bearer ${token}` }) }, body: type === 'application/json' ? JSON.stringify(body) : body });
+  if (!r.ok) throw new Error(`${method}: ${r.status} ${await r.text()}`);
+  return r.json();
+}
+const s = await xrpc('com.atproto.server.createSession', { identifier: handle, password });
+let thumb;
+const img = await fetch(`${SITE}/img/og/traps-${t.slug}.png`);
+if (img.ok) thumb = (await xrpc('com.atproto.repo.uploadBlob', Buffer.from(await img.arrayBuffer()), s.accessJwt, 'image/png')).blob;
+const record = {
+  $type: 'app.bsky.feed.post', text, facets, langs: ['en'], createdAt: new Date().toISOString(),
+  embed: { $type: 'app.bsky.embed.external', external: { uri: link, title: `Trap of the day: the ${t.name}`, description: `${me} to move. Play the punishing move on the board.`, ...(thumb && { thumb }) } },
+};
+const out = await xrpc('com.atproto.repo.createRecord', { repo: s.did, collection: 'app.bsky.feed.post', record }, s.accessJwt);
+console.log('Posted', out.uri);
