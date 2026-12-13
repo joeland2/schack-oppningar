@@ -35,30 +35,29 @@ const pros = PROS.map((slug) => () => {
   const skills = [...sec.matchAll(/<span>([^<]*)<\/span><i[^>]*><\/i><b>([^<]*)<\/b>/g)].map((m) => [m[1], m[2]]);
   const side = (s) => [...(sec.split(`<h3>As ${s}</h3>`)[1] || '').split('</ul>')[0].matchAll(/<span>([^<]*)<\/span><small>(\d+) games · scores (\d+%)<\/small>/g)].map((m) => [unesc(m[1]), m[2], m[3]]);
   const white = side('White'), black = side('Black'), title = unesc(html.match(/class="trap-lead">([A-Z]{2,3}) /)?.[1] || '') || 'Creator';
-  const file = shot('pro-card.html', { d: JSON.stringify({ name, title, acct: `${acct} on ${site} · ${rating} ${speed}`, style, overall, skills, white, black }) }, `pro-${slug}.png`);
+  const file = shot('post-card.html', { d: JSON.stringify({ kind: 'pro', name, title, acct: `${site} ${speed} ${rating}`, style, overall, skills }) }, `pro-${slug}.png`);
   const best = [...white, ...black].sort((a, b) => parseInt(b[2]) - parseInt(a[2]))[0];
   return { kind: 'pro card', file: out + file, caption: `How does ${name} really play? We read ${games} rated ${speed} games from ${acct} on ${site}: ${style}, overall ${overall}.\n\n${skills.filter((s) => s[1] !== '–').map((s) => `${s[0]} ${s[1]}`).join(' · ')}${best ? `\nBest opening: ${best[0]}, ${best[2]} over ${best[1]} games.` : ''}\n\nWhat's your chess style? Get your own card from your Lichess or Chess.com games, free: link in bio (chesslabs.gg/profile).\n\n${TAGS} #${name.toLowerCase().replace(/[^a-z]/g, '')}` };
 });
 
-// Opening guides: the board at the end of the moves, and the page's own numbers.
+// Opening guides: the page's own numbers.
 const OPENINGS = ['caro-kann-defense', 'london-system', 'sicilian-defense', 'italian-game', 'scandinavian-defense'];
 const openings = OPENINGS.map((slug) => () => {
   const html = read(`opening/${slug}.html`), name = unesc(html.match(/<h1>([^<]*)<\/h1>/)[1]), lead = unesc(html.match(/class="trap-lead">([\s\S]*?)<\/p>/)[1]);
   const moves = html.match(/data-moves="([^"]*)"/)[1], side = html.match(/data-side="([wb])"/)?.[1] || 'w', score = lead.match(/(White|Black) scores (\d+%)/);
-  const file = shot('og-card.html', { ig: 1, k: 'Opening guide', t: name, is: score ? `${score[1]} scores ${score[2]} at 1200–1799` : 'What players at your rating play', m: moves, side }, `opening-${slug}.png`);
+  const file = shot('post-card.html', { d: JSON.stringify({ kind: 'opening', name, moves: moves.split(' ').map((m, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + m).join(' '), side: side === 'b' ? 'Black' : 'White', score: score ? score[2] : '', games: '8,000,000' }) }, `opening-${slug}.png`);
   return { kind: 'opening guide', file: out + file, caption: `${name}: ${lead}\n\nHow popular it is at every rating, the replies you will meet, and a trainer that plays them against you, free: link in bio (chesslabs.gg/opening/${slug}).\n\nFrom 8,000,000 rated Lichess blitz games.\n\n${TAGS} #${name.toLowerCase().replace(/[^a-z]/g, '')}` };
 });
 
 // Site features: a short pitch each, in the site's own words.
 const FEATURES = [
-  ['profile', 'What is your chess style?', 'Your card from your own games', '', 'w', 'Attacker, Grinder, Trickster, Guardian? Chess Labs reads your last games on Lichess or Chess.com and draws your card: your play style, your skills from attack to speed, and the openings you choose. It takes a minute.\n\nGet yours free: link in bio (chesslabs.gg/profile).'],
-  ['practice', 'Train what you lose', 'A plan from your own games', 'e4 e5 Nf3 Nc6 Bc4 Nf6', 'w', 'Chess Labs builds a training plan from your own Lichess games: your weakest skills first, puzzles from your own mistakes, and the openings that cost you points.\n\nStart your plan free: link in bio (chesslabs.gg/practice).'],
-  ['blunder', 'Spot the blunder', 'In your own games', 'e4 e5 Bc4 Nc6 Qh5 Nf6', 'b', 'A few moves from one of your own games play out, and one of yours threw the game away. Can you spot which one? Then see the move that was there.\n\nTry it with your games: link in bio (chesslabs.gg/blunder).'],
-  ['rivals', 'Your rivals', 'Who leads, who wins how', 'd4 d5 c4 e6 Nc3 Nf6', 'w', 'The players you meet again and again on Lichess, and every game between you: who leads, how each of you wins, and what works against them.\n\nSee your rivals: link in bio (chesslabs.gg/rivals).'],
-  ['pros', 'Think like the pros', 'Find the move they found', 'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'w', 'Positions from real games by top players. Find the move they found, then see Stockfish explain why it works.\n\nPlay them free: link in bio (chesslabs.gg/pros).'],
-].map(([slug, t, is, m, side, text]) => () => ({ kind: 'site feature', file: out + shot('og-card.html', { ig: 1, k: 'Chess Labs', t, is, m, side }, `feature-${slug}.png`), caption: `${text}\n\n${TAGS} #chesstraining` }));
+  ['profile', "What's your chess", 'style?', 'Your card, read from your own Lichess or Chess.com games.', 'Get your card', 'Attacker, Grinder, Trickster, Guardian? Chess Labs reads your last games on Lichess or Chess.com and draws your card: your play style, your skills from attack to speed, and the openings you choose. It takes a minute.\n\nGet yours free: link in bio (chesslabs.gg/profile).'],
+  ['practice', 'Train what you', 'lose.', 'A plan built from your own games: weakest skills first.', 'Start your plan', 'Chess Labs builds a training plan from your own Lichess games: your weakest skills first, puzzles from your own mistakes, and the openings that cost you points.\n\nStart your plan free: link in bio (chesslabs.gg/practice).'],
+  ['blunder', 'Spot the', 'blunder.', 'One move threw your game away. Can you find it?', 'Try it', 'A few moves from one of your own games play out, and one of yours threw the game away. Can you spot which one? Then see the move that was there.\n\nTry it with your games: link in bio (chesslabs.gg/blunder).'],
+  ['rivals', 'Know your', 'rivals.', 'Every game against the players you meet again and again.', 'See your rivals', 'The players you meet again and again on Lichess, and every game between you: who leads, how each of you wins, and what works against them.\n\nSee your rivals: link in bio (chesslabs.gg/rivals).'],
+  ['pros', 'Think like the', 'pros.', 'Find the move top players found, then see why it works.', 'Play them', 'Positions from real games by top players. Find the move they found, then see Stockfish explain why it works.\n\nPlay them free: link in bio (chesslabs.gg/pros).'],
+].map(([slug, head, accent, sub, cta, text]) => () => ({ kind: 'site feature', file: out + shot('post-card.html', { d: JSON.stringify({ kind: 'feature', kicker: 'Chess Labs', head, accent, sub, cta: `${cta} · chesslabs.gg` }) }, `feature-${slug}.png`), caption: `${text}\n\n${TAGS} #chesstraining` }));
 
-// The mix: video, pro, then opening and feature by turns, so no two days in a row look the same.
 // Video, pro, opening, feature, video, pro: no kind two days running, and in a 3-wide grid no column
 // shows one kind twice in a row.
 const left = { v: videos, p: pros, o: openings, f: FEATURES }, mix = [...'vpofvp'.repeat(5)].map((k) => left[k].shift());
