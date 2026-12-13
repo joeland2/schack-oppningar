@@ -3495,7 +3495,7 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .trap-page h2 { margin: 36px 0 12px; padding-top: 16px; border-top: 3px solid var(--rule); font: 400 clamp(1.5rem, 2.6vw, 2rem)/1 var(--font-poster); text-transform: uppercase; text-wrap: balance; }
 .trap-text > h2:first-child { margin-top: 0; }
 .trap-page h3 { margin: 18px 0 8px; font: 700 12px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.trap-grid { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 40px; margin-top: 28px; }
+.trap-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 48px; margin-top: 28px; }
 .trap-grid > .board-frame { position: sticky; top: 80px; } /* below the sticky header */
 .op-langs { margin-top: 14px; gap: 6px; font-size: 13px; }
 .op-langs a, .op-langs b { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; font-weight: 500; }
