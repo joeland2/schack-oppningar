@@ -150,6 +150,11 @@ Deno.serve(async (req) => {
   // first tests, before those were recorded).
   const seen = new Set(rows.filter((r) => r.country || r.device || r.ip).map((r) => r.visitor));
   rows = rows.filter((r) => seen.has(r.visitor));
+  // Ghosts: one view and nothing else, with no country. A crawler that keeps no storage is a new visitor on
+  // every hit, and a burst of them uses up the place lookups, so they come without a country (2375 on 5 Dec).
+  const n = new Map<string, number>(), placed = new Set(rows.filter((r) => r.country).map((r) => r.visitor));
+  for (const r of rows) n.set(r.visitor, (n.get(r.visitor) || 0) + 1);
+  rows = rows.filter((r) => n.get(r.visitor)! > 1 || placed.has(r.visitor) || r.user_name);
   const early = new Set(rows.filter((r) => r.at < LAUNCH).map((r) => r.visitor));
   rows = rows.filter((r) => !early.has(r.visitor));
 

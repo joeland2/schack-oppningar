@@ -29,6 +29,9 @@ async function placeOf(ip: string | null) {
   } catch { return { country: null, city: null, cloud: false }; }
 }
 
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|preview|curl|wget|python|axios|node-fetch|go-http|java\/|phantom|puppeteer|playwright|selenium/i;
+console.assert(BOT_UA.test('Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 HeadlessChrome/120.0 Safari/537.36') && !BOT_UA.test('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile Safari/604.1'), 'BOT_UA');
+
 // "iPhone · Safari": the system, then the browser, from the user agent.
 function deviceOf(ua: string) {
   const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'Other';
@@ -42,6 +45,8 @@ Deno.serve(async (req) => {
   let e: Record<string, unknown> = {};
   try { e = JSON.parse(await req.text()); } catch { return new Response('bad', { status: 400, headers: cors }); }
   if (!KINDS.includes(e.kind as string) || typeof e.visitor !== 'string') return new Response('bad', { status: 400, headers: cors });
+  // Crawlers and headless browsers that say what they are: not people, nothing stored.
+  if (BOT_UA.test(req.headers.get('user-agent') || '')) return new Response('skipped', { status: 202, headers: cors });
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null;
   const { cloud, ...place } = await placeOf(ip);
   if (cloud) return new Response('skipped', { status: 202, headers: cors });
