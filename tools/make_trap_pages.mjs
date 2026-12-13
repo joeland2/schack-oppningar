@@ -105,10 +105,11 @@ function dailyPage() {
     <p class="trap-crumbs"><a href="traps/">Opening traps</a></p>
     <h1>Trap of the day</h1>
     <p class="trap-lead" id="daily-lead">Your opponent has just slipped. Find the move that punishes it.</p>
-    <div class="trap-grid">
-      <div class="board-frame"><div id="board" class="board mini" role="img" aria-label="Chessboard: today's trap position"></div></div>
+    <div class="trap-grid daily-grid">
+      <div class="board-frame"><div id="board" class="board" role="group" aria-label="Chessboard: today's trap position. Play the punishing move."></div></div>
       <div class="trap-text">
-        <p class="trap-cta"><button type="button" class="cta" id="daily-show">Show the answer</button><small>A new trap every day at midnight UTC.</small></p>
+        <p class="daily-msg" id="daily-msg" aria-live="polite">Play the move on the board: drag the piece, or click it and then its square.</p>
+        <p class="trap-cta"><button type="button" class="ghost" id="daily-show">Show the answer</button><small>A new trap every day at midnight UTC.</small></p>
         <div id="daily-answer" hidden>
           <h2 id="daily-name"></h2>
           <p class="trap-moves" id="daily-moves"></p>
