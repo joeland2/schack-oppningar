@@ -45,6 +45,3 @@ jobs:
         env:
           IG_USER_ID: ${{ inputs.only != 'tiktok' && secrets.IG_USER_ID || '' }}
           IG_TOKEN: ${{ inputs.only != 'tiktok' && secrets.IG_TOKEN || '' }}
-          TIKTOK_CLIENT_KEY: ${{ inputs.only != 'instagram' && secrets.TIKTOK_CLIENT_KEY || '' }}
-          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
-          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
