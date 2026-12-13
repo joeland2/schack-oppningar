@@ -3621,3 +3621,11 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .op-table td.tr-bar span { position: relative; }
 .trap-try { margin: 14px 0 0; text-align: center; }
 .trap-try-msg { margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); text-align: center; }
+
+/* Privacy policy and terms */
+.legal { max-width: 70ch; padding-block: 40px 64px; }
+.legal h1 { font-family: var(--font-poster); font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1; margin: 0 0 8px; text-transform: uppercase; }
+.legal-date { color: var(--muted); margin: 0 0 32px; }
+.legal h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+.legal p, .legal li { line-height: 1.6; }
+.legal ul { padding-left: 1.2em; display: grid; gap: 8px; }

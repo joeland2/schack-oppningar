@@ -89,7 +89,7 @@ TikTok tillåter automatiska inlägg via sitt Content Posting API. **Tills TikTo
 1. Skapa TikTok-kontot i appen, till exempel `chesslabs.gg`, och sätt `chesslabs.gg` som länk i bion.
 2. Gå till developers.tiktok.com, logga in med samma konto → Manage apps → **Connect an app**.
    - Namn: "Chess Labs". Kategori: Education.
-   - **Terms of Service URL** och **Privacy Policy URL** krävs. Sajten har inga sådana sidor än, så säg till så gör jag dem.
+   - **Terms of Service URL** och **Privacy Policy URL** krävs. Använd `https://chesslabs.gg/terms` och `https://chesslabs.gg/privacy`.
    - Platform: **Web**, med Website URL `https://chesslabs.gg`.
 3. Under **Products** lägger du till **Login Kit** och **Content Posting API**.
    - Under Content Posting API slår du på **Direct Post**.

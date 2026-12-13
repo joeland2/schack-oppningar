@@ -49,7 +49,7 @@ export const head = (title, desc, path, index = true, url = `${SITE}/${path.repl
     </div>
   </header>
 `;
-export const foot = `  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a></div></footer>
+export const foot = `  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer>
 </body>
 </html>
 `;

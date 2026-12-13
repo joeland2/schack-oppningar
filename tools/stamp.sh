@@ -12,3 +12,4 @@ echo "stamped $v"
 node tools/make_opening_pages.mjs
 node tools/make_trap_pages.mjs
 node tools/make_player_pages.mjs
+node tools/make_legal_pages.mjs

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <base href="/">
+  <title>Privacy policy · Chess Labs</title>
+  <meta name="description" content="What Chess Labs stores about you, why, and how to have it removed.">
+  <link rel="canonical" href="https://chesslabs.gg/privacy">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta property="og:site_name" content="Chess Labs">
+  <meta property="og:title" content="Privacy policy · Chess Labs">
+  <meta property="og:description" content="What Chess Labs stores about you, why, and how to have it removed.">
+  <meta property="og:url" content="https://chesslabs.gg/privacy">
+  <meta property="og:image" content="https://chesslabs.gg/og.png">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css?v=20261213184709">
+  <script src="header.js?v=20261213184709" defer></script>
+  <script src="theme.js?v=20261213184709"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="./">Chess<span>Labs</span></a>
+      <nav class="top-nav" aria-label="Sections"><a href="./#openings">Openings</a><a href="profile.html">Profile</a></nav>
+      <form class="top-search" action="profile.html" role="search"><input name="u" type="search" required maxlength="30" pattern="[A-Za-z0-9_\-]{2,30}" placeholder="Find a player" aria-label="Find a player on Lichess or Chess.com" title="A Lichess or Chess.com username" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+      <details class="top-players"><summary title="Your starred players" aria-label="Your starred players"><svg class="ico ico-solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></summary><div class="top-players-menu"></div></details>
+      <button id="theme" class="ghost theme" type="button" aria-label="Switch theme"></button>
+    </div>
+  </header>
+  <main class="wrap legal">
+    <h1>Privacy policy</h1>
+    <p class="legal-date">Last updated 13 December 2026</p>
+
+    <p>Chess Labs (chesslabs.gg) is a free site for learning chess openings and traps and for looking at how players play. This page says what it stores and why.</p>
+    <h2>What is stored</h2>
+    <ul>
+      <li><b>Use of the site.</b> Pages visited and how long you stay on each, profiles looked up and openings practised, with a random id for this browser, your country, and your IP address with its last part removed, so it points to no one. This is only used to see how the site is used.</li>
+      <li><b>When you log in with Lichess.</b> Your Lichess username, your player card (rating, skills, style, openings), which is shown on the leaderboard, and your progress in the trainer (stars, lines, favourites, starred players and settings), so it follows you to every device. Chess Labs never sees your Lichess password.</li>
+      <li><b>When you become a supporter.</b> Payment goes through Stripe, which handles your card details; Chess Labs never sees them. Chess Labs keeps that your Lichess name is a supporter and the Stripe customer and subscription ids needed to manage it.</li>
+      <li><b>In your browser.</b> Your settings and progress are also kept in your browser's local storage. No advertising or tracking cookies are used.</li>
+    </ul>
+    <p>Nothing else about you is stored. Nothing is sold or shared for advertising.</p>
+    <h2>Public chess data</h2>
+    <p>Profiles and games are read from the public Lichess and Chess.com APIs when you look up a player. Chess Labs shows what those sites already make public.</p>
+    <h2>Where it is kept</h2>
+    <p>The site runs on Cloudflare Pages, and stored data is kept in a Supabase database, and payments are handled by Stripe. They act as processors for Chess Labs.</p>
+    <h2>Social media</h2>
+    <p>Chess Labs posts its own content (the trap of the day and trap videos) to its own accounts on Bluesky, Instagram and TikTok. The apps used for this only post to those accounts. They do not log in other people or collect data about anyone who sees the posts.</p>
+    <h2>Your choices</h2>
+    <p>You can use the whole site without logging in. Clearing your browser's site data removes what is kept there. To have your stored data removed, or with any question, open an issue at <a href="https://github.com/joeland2/schack-oppningar/issues">github.com/joeland2/schack-oppningar/issues</a> and data tied to your Lichess name is deleted.</p>
+    <h2>Changes</h2>
+    <p>If this policy changes, the date at the top changes with it.</p>
+  </main>
+  <footer class="wrap foot-mini"><div class="foot-row"><a href="opening/">Chess openings by rating</a><a href="traps/">All opening traps</a><a href="traps/daily.html">Trap of the day</a><a href="players/">How the pros play</a><a href="./">Opening trainer</a><a href="profile.html">Find your play style</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer>
+</body>
+</html>
