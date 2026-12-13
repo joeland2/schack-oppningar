@@ -31,10 +31,10 @@ async function xrpc(method, body, token, type = 'application/json') {
   return r.json();
 }
 const s = await xrpc('com.atproto.server.createSession', { identifier: handle, password });
-// First run: the profile gets its picture, name and bio (kept as they are once it has a picture).
+// The profile gets the picture, name and bio it lacks; whatever is already set stays.
 const prof = await fetch(`${API}/com.atproto.repo.getRecord?repo=${s.did}&collection=app.bsky.actor.profile&rkey=self`).then((r) => (r.ok ? r.json() : {}));
-if (!prof.value?.avatar) {
-  const avatar = (await xrpc('com.atproto.repo.uploadBlob', readFileSync(new URL('../img/avatar.png', import.meta.url)), s.accessJwt, 'image/png')).blob;
+if (!prof.value?.avatar || !prof.value?.displayName || !prof.value?.description) {
+  const avatar = prof.value?.avatar || (await xrpc('com.atproto.repo.uploadBlob', readFileSync(new URL('../img/avatar.png', import.meta.url)), s.accessJwt, 'image/png')).blob;
   await xrpc('com.atproto.repo.putRecord', { repo: s.did, collection: 'app.bsky.actor.profile', rkey: 'self', record: { ...prof.value, $type: 'app.bsky.actor.profile', avatar,
     displayName: prof.value?.displayName || 'Chess Labs', description: prof.value?.description || 'A chess trap every day. Find the move, then play it on the board.\n\nFree opening trainer, traps and player profiles: chesslabs.gg' } }, s.accessJwt);
   console.log('Profile set: picture, name and bio');
