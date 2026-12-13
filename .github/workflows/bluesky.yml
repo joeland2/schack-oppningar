@@ -1,6 +1,7 @@
-# Posts the trap of the day to Bluesky every morning. Secrets BSKY_HANDLE and BSKY_APP_PASSWORD
-# (Bluesky > Settings > Privacy and security > App passwords). Without them it only prints the post.
-name: Trap of the day to Bluesky and Instagram
+# Daily marketing posts, 09:00 UTC: the trap of the day (picture) to Bluesky and Instagram, and one trap
+# video as an Instagram Reel and a TikTok. Setup and every secret it needs: MARKETING-SETUP.md.
+# A platform whose secrets are missing is skipped; one that fails does not stop the others.
+name: Daily posts (Bluesky, Instagram, TikTok)
 on:
   schedule:
     - cron: '0 9 * * *'
@@ -13,12 +14,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node tools/bluesky_post.mjs
+      - name: Bluesky, trap of the day
+        run: node tools/bluesky_post.mjs
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
-      - run: node tools/instagram_post.mjs
+      - name: Instagram, trap of the day
         if: always()
+        run: node tools/instagram_post.mjs
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      - name: Instagram Reel and TikTok, trap video
+        if: always()
+        run: node tools/video_post.mjs
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}

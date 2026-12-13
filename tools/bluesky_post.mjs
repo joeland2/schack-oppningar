@@ -21,7 +21,7 @@ const facets = [
 console.assert(text.length <= 300, 'Bluesky posts are at most 300 characters');
 console.log(text);
 if (DRY_RUN) process.exit(0);
-if (!handle || !password) { console.log('No BSKY_HANDLE / BSKY_APP_PASSWORD secret yet: nothing posted.'); process.exit(0); }
+if (!handle || !password) { console.log('No BSKY_HANDLE / BSKY_APP_PASSWORD secret yet: nothing posted (MARKETING-SETUP.md, step 1).'); process.exit(0); }
 
 async function xrpc(method, body, token, type = 'application/json') {
   const r = await fetch(`${API}/${method}`, { method: 'POST', headers: { 'Content-Type': type, ...(token && { Authorization: `Bearer ${token}` }) }, body: type === 'application/json' ? JSON.stringify(body) : body });

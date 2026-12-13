@@ -13,7 +13,7 @@ const image_url = `${SITE}/img/og/traps-${t.slug}.png`;
 const caption = `Trap of the day: the ${t.name}. ${them} just played ${slip}\n\n${me} to move and win ${t.win.split(':')[0]}. Can you find it? Answer in the comments, then play it on the board: link in bio (chesslabs.gg/traps/daily).\n\n#chess #chesspuzzle #chesstraps #chessopenings #chesstactics #schack`;
 console.log(caption);
 if (DRY_RUN) process.exit(0);
-if (!user || !token) { console.log('No IG_USER_ID / IG_TOKEN secret yet: nothing posted.'); process.exit(0); }
+if (!user || !token) { console.log('No IG_USER_ID / IG_TOKEN secret yet: nothing posted (MARKETING-SETUP.md, step 2).'); process.exit(0); }
 
 async function post(path, params) {
   const r = await fetch(`${API}/${path}`, { method: 'POST', body: new URLSearchParams({ ...params, access_token: token }) });
