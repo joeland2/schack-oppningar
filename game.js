@@ -120,6 +120,63 @@ function story() {
   return { head, good, bad, acc: myA.accuracy != null ? [myA.accuracy, theirA.accuracy] : null };
 }
 
+// ---------- Early access: summary, turning points, the move count ----------
+const VALUE_OF = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+// A sacrifice, as in the trainer: the moved piece can be taken by something cheaper, or taken for nothing.
+function leavesPieceHanging(b, m) {
+  if ('pk'.includes(m.piece) || VALUE_OF[m.piece] <= (VALUE_OF[m.captured] || 0)) return false;
+  const them = m.color === 'w' ? 'b' : 'w', at = b.attackers(m.to, them);
+  if (!at.length) return false;
+  return Math.min(...at.map((sq) => VALUE_OF[b.get(sq).type])) < VALUE_OF[m.piece] || !b.isAttacked(m.to, m.color);
+}
+// The mover's winning chances before and after move i, and what the move cost them.
+const moverChance = (i, k) => (mine(i) ? chanceAt(k) : 100 - chanceAt(k));
+const lossAt = (i) => moverChance(i, i - 1) - moverChance(i, i);
+// Brilliant: a sacrifice that is (near) the best move and leaves the mover not worse, when the game was
+// not already won. Great: the answer that punishes a mistake or blunder without giving anything back.
+function praiseOf(i) {
+  if (!g.analysis?.[i] || g.analysis[i].judgment) return null;
+  if (lossAt(i) <= 2 && moverChance(i, i) >= 45 && moverChance(i, i - 1) <= 92 && leavesPieceHanging(new Chess(fens[i + 1]), moves[i])) return 'Brilliant';
+  const prev = g.analysis[i - 1]?.judgment?.name;
+  return (prev === 'Mistake' || prev === 'Blunder') && lossAt(i) <= 2 ? 'Great' : null;
+}
+const PRAISE = { Brilliant: '!!', Great: '!' };
+const KINDS = [['Brilliant', '!!'], ['Great', '!'], ['Inaccuracy', '?!'], ['Mistake', '?'], ['Blunder', '??']];
+function tally() {
+  const t = { me: {}, them: {} };
+  moves.forEach((_, i) => { const k = g.analysis[i]?.judgment?.name || praiseOf(i); if (k) { const s = t[mine(i) ? 'me' : 'them']; s[k] = (s[k] || 0) + 1; } });
+  return t;
+}
+// The moves where the game swung most (20% or more), up to four, in the order they came.
+function turningPoints() {
+  return moves.map((_, i) => ({ i, from: chanceAt(i - 1), to: chanceAt(i) }))
+    .filter((x) => g.analysis[x.i] && (!x.i || g.analysis[x.i - 1]) && Math.abs(x.to - x.from) >= 20) // the last move often has no eval
+    .sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from)).slice(0, 4)
+    .sort((a, b) => a.i - b.i);
+}
+// The game in a few sentences: the opening, the high and low points, how often the lead changed, the end.
+function summary(s) {
+  const ch = moves.map((_, i) => (g.analysis[i] ? chanceAt(i) : null)), opp = oppName(true), had = ch.filter((c) => c !== null);
+  const top = ch.indexOf(Math.max(...had)), low = ch.indexOf(Math.min(...had));
+  let swaps = 0, lead = 0;
+  had.forEach((c) => { const now = c >= 60 ? 1 : c <= 40 ? -1 : 0; if (now && lead && now !== lead) swaps++; if (now) lead = now; });
+  const after12 = ch[23] ?? null;
+  const out = [];
+  if (after12 !== null) out.push(`${g.opening?.name ? `In the ${esc(g.opening.name.split(':')[0])}, ` : ''}${after12 >= 60 ? `${P.you} came out of the opening on top` : after12 <= 40 ? `${opp} came out of the opening on top` : 'the opening was about equal'}.`.replace(/^./, (c) => c.toUpperCase()));
+  if (ch[top] >= 60) out.push(`${P.Your} best moment was after ${mv(top)} (${Math.round(ch[top])}% winning chances)${ch[low] <= 40 ? `, ${P.their} worst after ${mv(low)} (${Math.round(ch[low])}%)` : ''}.`);
+  else if (ch[low] <= 40) out.push(`${P.You} ${P.were} on the back foot most of the game, worst after ${mv(low)} (${Math.round(ch[low])}%).`);
+  out.push(swaps ? `The lead changed hands ${swaps === 1 ? 'once' : `${swaps} times`}.` : ch[top] >= 60 && ch[low] > 40 ? `${P.You} never let the lead go.` : ch[low] <= 40 && ch[top] < 60 ? `${opp} kept the upper hand throughout.` : 'Neither side ever got a clear lead.');
+  out.push(`${s.head}.`);
+  return out.join(' ');
+}
+function recap(s) {
+  const t = tally(), tp = turningPoints();
+  const row = ([k, glyph]) => `<tr><th scope="row"><span class="gm-j j-${k}">${glyph}</span> ${k}</th><td>${t.me[k] || 0}</td><td>${t.them[k] || 0}</td></tr>`;
+  return `<section class="gm-story gm-recap"><h2>Summary</h2><p>${summary(s)}</p>
+    ${tp.length ? `<h2>Turning points</h2><ul>${tp.map((x) => `<li>${mv(x.i)}${GLYPHS[g.analysis[x.i]?.judgment?.name] || ''} by ${mine(x.i) ? P.you : oppName()}: ${P.your} chances ${Math.round(x.from)}% → ${Math.round(x.to)}%${(x.from - 50) * (x.to - 50) < 0 ? `, <b>${x.to > 50 ? `${P.you} took over` : `${oppName()} took over`}</b>` : ''}.</li>`).join('')}</ul>` : ''}
+    <h2>Moves by kind</h2><table class="gm-tally"><thead><tr><th></th><th>${isMe ? 'You' : who1}</th><th>${isMe ? 'Opponent' : 'Other player'}</th></tr></thead><tbody>${KINDS.map(row).join('')}</tbody></table></section>`;
+}
+
 // ---------- Drawing ----------
 // The badge on the moved piece, as in the trainer: blunder, mistake, inaccuracy from the analysis,
 // best when it was the engine's own move, good otherwise; none without analysis.
@@ -216,14 +273,14 @@ function who(colour, fallback = 'anonymous') {
   return id ? `<a class="gm-who" href="profile.html?u=${encodeURIComponent(id)}" title="${esc(nick(id))}'s profile">${esc(nick(id))}</a>` : esc(fallback);
 }
 function render() {
-  const s = story(), list = moments(), pairs = [], king = (c) => `<img src="pieces/${c}K.svg" alt="">`;
+  const s = story(), list = moments(), pairs = [], early = window.earlyAccess?.(), king = (c) => `<img src="pieces/${c}K.svg" alt="">`;
   for (let i = 0; i < moves.length; i += 2) pairs.push(i);
   const notes = (i) => list.filter((x) => x.i === i || x.i === i + 1).map((x) => `<li class="gm-note j-${x.j}">${noteOf(x)}</li>`).join('');
   $('#gm-strip').innerHTML = `<h1 class="gm-title">${king('w')}${who('white', 'White')} <small>${g.players.white.rating || ''}</small> <span>vs</span> ${king('b')}${who('black', 'Black')} <small>${g.players.black.rating || ''}</small></h1>
     <p class="gm-line">${g.opening?.name ? `<b>${esc(g.opening.name)}</b> · ` : ''}${g.speed} · ${new Date(g.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · <span class="${g.winner === side ? 'pf-good' : g.winner ? 'pf-bad' : ''}">${s.head}</span> · <a href="${isCC(name) ? ccGameUrl(g.id) : `https://lichess.org/${g.id}${side === 'black' ? '/black' : ''}`}" target="_blank" rel="noopener">On ${isCC(name) ? 'Chess.com' : 'Lichess'}</a></p>`;
   $('#gm-left').innerHTML = `<section class="gm-moves"><h2>Moves</h2><ol>${pairs.map((i) => `<li><span class="n">${i / 2 + 1}.</span>${[i, i + 1].filter((k) => k < moves.length).map((k) => {
-      const j = g.analysis?.[k]?.judgment?.name;
-      return `<button type="button" class="gm-move${j ? ` j-${j}` : ''}" data-i="${k}">${moves[k].san}${j ? GLYPHS[j] : ''}</button>`;
+      const j = g.analysis?.[k]?.judgment?.name || (early && praiseOf(k));
+      return `<button type="button" class="gm-move${j ? ` j-${j}` : ''}" data-i="${k}">${moves[k].san}${j ? GLYPHS[j] || PRAISE[j] : ''}</button>`;
     }).join('')}</li>${notes(i)}`).join('')}</ol></section>`;
   $('#game').innerHTML = `
     <section class="gm-story">
@@ -231,6 +288,7 @@ function render() {
       ${g.analysis ? '' : `<p class="gm-noan">This game has no computer analysis yet, so there is no read on what went well or badly. <button type="button" class="cta" data-analyse>Analyse it now</button> <small>About ${Math.max(2, Math.round(moves.length * 0.035))} seconds, with Stockfish in your browser.</small></p>`}
     </section>
     ${graph()}
+    ${g.analysis && early ? recap(s) : ''}
     ${g.analysis ? `<section class="gm-story">${s.good.length ? `<h2 class="pf-good">What went well</h2><ul>${s.good.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
       ${s.bad.length ? `<h2 class="pf-bad">What went badly</h2><ul>${s.bad.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</section>` : ''}
     <section class="gm-impact" id="gm-impact"></section>`;
