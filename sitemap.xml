@@ -47,57 +47,6 @@
   <url><loc>https://chesslabs.gg/players/james-canty</loc></url>
   <url><loc>https://chesslabs.gg/players/jesse-kraai</loc></url>
   <url><loc>https://chesslabs.gg/players/samay-raina</loc></url>
-  <url><loc>https://chesslabs.gg/traps/</loc></url>
-  <url><loc>https://chesslabs.gg/traps/daily</loc></url>
-  <url><loc>https://chesslabs.gg/traps/italian-game-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/philidor-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/petrovs-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/caro-kann-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/queens-gambit-accepted-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/queens-gambit-declined-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/sicilian-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/budapest-gambit-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/englund-gambit-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/bishops-opening-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/damiano-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/dutch-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/ruy-lopez-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/bird-opening-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/barnes-opening-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/kings-gambit-declined-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/owen-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/french-defense-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/blackmar-diemer-gambit-accepted-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/vienna-game-traps</loc></url>
-  <url><loc>https://chesslabs.gg/traps/fried-liver-attack-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/legals-mate</loc></url>
-  <url><loc>https://chesslabs.gg/traps/petrov-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/caro-kann-smothered-mate</loc></url>
-  <url><loc>https://chesslabs.gg/traps/queens-gambit-accepted-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/elephant-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/lasker-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/siberian-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/kieninger-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/englund-gambit-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/stafford-gambit-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/scholars-mate</loc></url>
-  <url><loc>https://chesslabs.gg/traps/damiano-defence-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/magnus-smith-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/hanham-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/dutch-bishop-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/blackburne-shilling-gambit-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/traxler-counterattack-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/fishing-pole-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/noahs-ark-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/froms-gambit-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/fools-mate</loc></url>
-  <url><loc>https://chesslabs.gg/traps/kings-gambit-declined-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/mortimer-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/tarrasch-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/owens-defense-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/milner-barry-gambit-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/halosar-trap</loc></url>
-  <url><loc>https://chesslabs.gg/traps/vienna-game-trap</loc></url>
   <url><loc>https://chesslabs.gg/opening/</loc></url>
   <url><loc>https://chesslabs.gg/opening/most-popular-chess-openings</loc></url>
   <url><loc>https://chesslabs.gg/opening/chess-opening-trends</loc></url>
@@ -1102,4 +1051,55 @@
   <url><loc>https://chesslabs.gg/opening/nimzo-larsen-attack-english-variation</loc></url>
   <url><loc>https://chesslabs.gg/opening/scotch-game-scotch-gambit-dubois-reti-defense</loc></url>
   <url><loc>https://chesslabs.gg/opening/alekhine-defense-maroczy-variation</loc></url>
+  <url><loc>https://chesslabs.gg/traps/</loc></url>
+  <url><loc>https://chesslabs.gg/traps/daily</loc></url>
+  <url><loc>https://chesslabs.gg/traps/italian-game-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/philidor-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/petrovs-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/caro-kann-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/queens-gambit-accepted-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/queens-gambit-declined-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/sicilian-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/budapest-gambit-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/englund-gambit-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/bishops-opening-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/damiano-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/dutch-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/ruy-lopez-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/bird-opening-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/barnes-opening-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/kings-gambit-declined-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/owen-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/french-defense-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/blackmar-diemer-gambit-accepted-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/vienna-game-traps</loc></url>
+  <url><loc>https://chesslabs.gg/traps/fried-liver-attack-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/legals-mate</loc></url>
+  <url><loc>https://chesslabs.gg/traps/petrov-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/caro-kann-smothered-mate</loc></url>
+  <url><loc>https://chesslabs.gg/traps/queens-gambit-accepted-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/elephant-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/lasker-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/siberian-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/kieninger-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/englund-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/stafford-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/scholars-mate</loc></url>
+  <url><loc>https://chesslabs.gg/traps/damiano-defence-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/magnus-smith-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/hanham-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/dutch-bishop-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/blackburne-shilling-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/traxler-counterattack-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/fishing-pole-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/noahs-ark-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/froms-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/fools-mate</loc></url>
+  <url><loc>https://chesslabs.gg/traps/kings-gambit-declined-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/mortimer-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/tarrasch-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/owens-defense-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/milner-barry-gambit-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/halosar-trap</loc></url>
+  <url><loc>https://chesslabs.gg/traps/vienna-game-trap</loc></url>
 </urlset>
