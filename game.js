@@ -198,16 +198,19 @@ function summary(s) {
 function tips(s) {
   const out = [], my = moments().filter((x) => x.mine);
   const sign = (i) => (mine(i) ? 1 : -1) * pov(); // the mover's side, as a sign on White's numbers
-  const kinds = {};
+  const kinds = {}, at = {};
+  // The moves a tip is about, as buttons: a click shows the position just before, so you can look for yourself.
+  const go = (is) => ` <span class="gm-tip-at">${is.map((i) => `<button type="button" class="gm-tip-go" data-at="${i}">move ${num(i)}</button>`).join('')}</span>`;
   for (const x of my) {
     const a = g.analysis[x.i], b = g.analysis[x.i - 1];
     const k = themeOf(new Chess(fens[x.i]), moves[x.i].san, x.best, { mate: b?.mate !== undefined && b.mate * sign(x.i) > 0 ? 1 : null }, { mate: a?.mate !== undefined && a.mate * sign(x.i) < 0 ? 1 : null }, x.i);
-    kinds[k] = (kinds[k] || 0) + 1;
+    kinds[k] = (kinds[k] || 0) + 1; (at[k] ??= []).push(x.i);
   }
-  for (const [k, n] of Object.entries(kinds).sort((p, q) => q[1] - p[1])) out.push(`<b>${THEMES[k].title}${n > 1 ? ` (${n} times)` : ''}.</b> ${THEMES[k].tip}`);
-  const ch = moves.map((_, i) => (g.analysis[i] ? chanceAt(i) : null)).filter((c) => c !== null);
-  if (Math.max(...ch) >= 85 && g.winner !== side) out.push(`<b>A win slipped away.</b> When you are clearly ahead, trade pieces, keep your king safe and take no risks: simple moves win.`);
-  if (moments().some((x) => !x.mine && x.j === 'Blunder' && g.analysis[x.i + 1]?.judgment)) out.push(`<b>A gift was missed.</b> After every move of your opponent's, look at checks and captures first: their slips are your chances.`);
+  for (const [k, n] of Object.entries(kinds).sort((p, q) => q[1] - p[1])) out.push(`<b>${THEMES[k].title}${n > 1 ? ` (${n} times)` : ''}.</b> ${THEMES[k].tip}${go(at[k])}`);
+  const ch = moves.map((_, i) => (g.analysis[i] ? chanceAt(i) : -1)), top = Math.max(...ch);
+  if (top >= 85 && g.winner !== side) out.push(`<b>A win slipped away.</b> When you are clearly ahead, trade pieces, keep your king safe and take no risks: simple moves win.${go([ch.indexOf(top) + 1].filter((i) => i < moves.length))}`);
+  const gifts = moments().filter((x) => !x.mine && x.j === 'Blunder' && g.analysis[x.i + 1]?.judgment).map((x) => x.i + 1);
+  if (gifts.length) out.push(`<b>A gift was missed.</b> After every move of your opponent's, look at checks and captures first: their slips are your chances.${go(gifts)}`);
   if (g.winner && g.winner !== side && /outoftime|timeout/.test(g.status)) out.push(`<b>The clock decided it.</b> Play the opening moves you know quickly and save your time for the hard positions.`);
   if (!out.length) out.push(`<b>A clean game.</b> No real slips: keep checking your opponent's threats before every move, as you did here.`);
   return out.slice(0, 3);
@@ -310,7 +313,8 @@ function pins() {
 }
 function graph() {
   if (!g.analysis) return '';
-  const pts = [[0, 50], ...moves.map((_, i) => [gx(i), chanceAt(i)])];
+  let prev = 50; // a move with no eval (often the last) keeps the one before instead of jumping to 50%
+  const pts = [[0, 50], ...moves.map((_, i) => [gx(i), (prev = g.analysis[i] ? chanceAt(i) : prev)])];
   const yy = (c) => H - (c / 100) * H;
   const line = pts.map(([x, c], k) => `${k ? 'L' : 'M'}${x.toFixed(1)},${yy(c).toFixed(1)}`).join('');
   const area = `${line}L${W},${H}L0,${H}Z`;
@@ -343,7 +347,6 @@ function render() {
       ${s.acc ? `<p class="gm-acc">Accuracy: <b>${s.acc[0]}%</b> ${P.you}, <b>${s.acc[1] ?? '–'}%</b> ${oppName()}</p>` : ''}
       ${g.analysis ? '' : `<p class="gm-noan">This game has no computer analysis yet, so there is no read on what went well or badly. <button type="button" class="cta" data-analyse>Analyse it now</button> <small>About ${Math.max(2, Math.round(moves.length * 0.035))} seconds, with Stockfish in your browser.</small></p>`}
     </section>
-    ${graph()}
     ${g.analysis ? recap(s) : ''}
     ${g.analysis ? `<section class="gm-story">${s.good.length ? `<h2 class="pf-good">What went well</h2><ul>${s.good.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
       ${s.bad.length ? `<h2 class="pf-bad">What went badly</h2><ul>${s.bad.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</section>` : ''}
@@ -356,7 +359,9 @@ function render() {
   const bb = $('#best');
   bb.hidden = false;
   $('#game').querySelector('[data-analyse]')?.addEventListener('click', analyse);
-  const svg = $('#game').querySelector('.gm-graph svg');
+  $('#game').querySelectorAll('[data-at]').forEach((b) => b.addEventListener('click', () => { go(Number(b.dataset.at)); $('#board').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
+  $('#gm-graph-slot').innerHTML = graph(); // under the board, as wide as it
+  const svg = $('#gm-graph-slot').querySelector('.gm-graph svg');
   svg?.addEventListener('click', (e) => { const r = svg.getBoundingClientRect(); go(Math.round(((e.clientX - r.left) / r.width) * moves.length)); });
   drawPosition();
   impact();
