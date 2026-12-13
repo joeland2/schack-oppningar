@@ -84,15 +84,17 @@ function familyPage(f) {
 function indexPage() {
   const title = 'Chess opening traps: every famous trap, move by move · Chess Labs';
   const desc = `${traps.length} famous chess opening traps, from the Fried Liver and Légal's Mate to the Traxler and Noah's Ark: the moves, how each works, and how to avoid it.`;
-  const group = (side) => traps.filter((t) => t.side === side).map((t) => `<li><a href="traps/${t.slug}.html"><b>${esc(t.name)}</b><span>${esc(t.family)} · wins ${esc(t.win)}</span></a></li>`).join('');
+  // Each trap with its board right after the slip, drawn in the browser (traps/boards.js) from the moves.
+  const group = (side) => traps.filter((t) => t.side === side).map((t) => `<li><a href="traps/${t.slug}.html"><div class="board mini trap-mini" data-moves="${esc(t.moves.slice(0, t.slip + 1).join(' '))}" data-side="${t.side}" aria-hidden="true"></div><b>${esc(t.name)}</b><span>${esc(t.family)} · wins ${esc(t.win.split(':')[0])}</span></a></li>`).join('');
   return head(title, desc, 'traps/') + `  <main class="wrap trap-page">
     <h1>Chess opening traps</h1>
     <p class="trap-guide"><a href="traps/daily.html">Trap of the day: spot the winning move</a></p>
     <p class="trap-lead">The famous traps, each checked with Stockfish: the moves, why the slip loses, and how the other side stays out of it.</p>
-    <h2>Traps for White</h2><ul class="trap-list">${group('w')}</ul>
-    <h2>Traps for Black</h2><ul class="trap-list">${group('b')}</ul>
+    <h2>Traps for White</h2><ul class="trap-list trap-cards">${group('w')}</ul>
+    <h2>Traps for Black</h2><ul class="trap-list trap-cards">${group('b')}</ul>
     <h2>By opening</h2><ul class="trap-more">${families.map((f) => `<li><a href="traps/${famSlug(f)}.html">${esc(f)} traps</a></li>`).join('')}</ul>
   </main>
+  <script type="module" src="traps/boards.js?v=${v}"></script>
 ` + foot;
 }
 

@@ -330,7 +330,9 @@ function trendsPage() {
   const pp = (x) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(100 * x).toFixed(2)} pts`;
   const moves = (gi) => roots.filter((o) => now.rows[o.name] && prev.rows[o.name] && Math.max(now.rows[o.name][gi][0], prev.rows[o.name][gi][0]) >= 0.005)
     .map((o) => ({ o, now: now.rows[o.name][gi][0], d: now.rows[o.name][gi][0] - prev.rows[o.name][gi][0], ds: now.rows[o.name][gi][1] - prev.rows[o.name][gi][1] })).sort((x, y) => y.d - x.d);
-  const rows = (list) => list.map((r) => `<tr><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a></td><td>${pct(r.now, 1)}</td><td class="${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}">${pp(r.d)}</td><td>${r.ds >= 0 ? '+' : '−'}${Math.abs(100 * r.ds).toFixed(1)} pts</td></tr>`).join('');
+  // Bars in the cells: the share against the biggest in the table, the change against the biggest change.
+  const rows = (list) => { const top = Math.max(...list.map((r) => r.now)), most = Math.max(...list.map((r) => Math.abs(r.d))) || 1;
+    return list.map((r) => `<tr><td><a href="opening/${r.o.slug}.html">${esc(r.o.name)}</a></td><td class="tr-bar"><i style="--w:${(100 * r.now / top).toFixed(0)}%"></i><span>${pct(r.now, 1)}</span></td><td class="tr-bar ${r.d > 0 ? 'up' : r.d < 0 ? 'down' : ''}"><i style="--w:${(100 * Math.abs(r.d) / most).toFixed(0)}%"></i><span>${r.d > 0 ? '▲' : r.d < 0 ? '▼' : ''} ${pp(r.d)}</span></td><td>${r.ds >= 0 ? '+' : '−'}${Math.abs(100 * r.ds).toFixed(1)} pts</td></tr>`).join(''); };
   const tbl = (list) => `<div class="op-table"><table><thead><tr><th scope="col">Opening</th><th scope="col">Share of games, ${esc(a)}</th><th scope="col">Change in share</th><th scope="col">Change in score</th></tr></thead><tbody>${rows(list)}</tbody></table></div>`;
   const all = moves(0), up = all[0], down = all.at(-1);
   const title = `Chess opening trends, ${a}: what is rising and falling at every rating · Chess Labs`;
@@ -343,6 +345,7 @@ function trendsPage() {
     <p class="trap-crumbs"><a href="opening/">Chess openings</a> › Trends</p>
     <h1>Chess opening trends, ${esc(a)}</h1>
     <p class="trap-lead">What Lichess blitz players picked up and dropped in ${esc(a)} compared with ${esc(b)}: ${fmt(now.games)} rated games against ${fmt(prev.games)}. Updated every month.</p>
+    <div class="tr-heads"><a class="tr-head up" href="opening/${up.o.slug}.html"><small>Rising most</small><b>▲ ${pp(up.d)}</b><span>${esc(up.o.name)}</span><small>now ${pct(up.now, 1)} of games</small></a><a class="tr-head down" href="opening/${down.o.slug}.html"><small>Falling most</small><b>▼ ${pp(down.d)}</b><span>${esc(down.o.name)}</span><small>now ${pct(down.now, 1)} of games</small></a></div>
     ${TREND_GROUPS.map(([label], gi) => { const l = moves(gi); return `<h2>${label}: rising</h2>${tbl(l.slice(0, 5))}<h2>${label}: falling</h2>${tbl(l.slice(-5).reverse())}`; }).join('\n    ')}
     <p class="op-note">Share: the games that reach the opening's first named position. A change of +0.50 pts means half a percent more of all games. Openings under 0.5% of games are left out. Data: <a href="https://database.lichess.org/">the Lichess open database</a>; cite chesslabs.gg if you use these tables.</p>
     <h2>Questions</h2>

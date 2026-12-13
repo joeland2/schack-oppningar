@@ -39,6 +39,19 @@ function acctHtml(a) {
       <p><a class="cta" href="profile.html?u=${encodeURIComponent(a.name)}">See ${esc(nick(a))}'s live profile</a></p>
     </section>`;
 }
+// The player card as on the site (profile.js playerCard): colour by rating, overall, type, the six skills as bars.
+const TIERS = [[0, '#858a91'], [800, '#3f9a4e'], [1100, '#1aa3a8'], [1400, '#3a74d0'], [1700, '#8a4fd0'], [2000, '#e2711c'], [2300, '#d63a3a'], [2600, '#a8122a'], [2900, '#d4a017']];
+const band = (r) => TIERS.findLast(([at]) => (r || 1500) >= at)[1];
+const ABBR = { Attack: 'ATK', Defense: 'DEF', 'Early game': 'EARLY', 'Late game': 'LATE', Accuracy: 'ACC', Speed: 'SPD' };
+function card(p) {
+  const a = p.accts[0], pc = (a.piece || 'n').toUpperCase();
+  return `<div class="pf-pcard" style="--band:${band(a.rating)}" aria-hidden="true">
+      <div class="pf-pcard-top"><div><b class="pf-ovr">${a.overall}</b><span class="pf-pos">${esc(a.style || 'All-rounder')}</span>${a.strength ? `<span class="pf-str">+ ${esc(a.strength)}</span>` : ''}</div>
+        <div class="pf-pcard-side"><img class="pf-pcard-piece ink-on-light" src="pieces/b${pc}.svg" alt=""><img class="pf-pcard-piece ink-on-dark" src="pieces/w${pc}.svg" alt=""><span class="pf-pcard-rating">${a.rating} <small>${a.speed}</small></span><span class="pf-pcard-site">${site(a)}</span></div></div>
+      <p class="pf-pcard-name">${esc(p.name)}</p>
+      <div class="pf-pcard-bars">${SKILLS.map((k) => `<div><span>${ABBR[k]}</span><i style="--v:${a.skills?.[k] ?? 0}%"></i><b>${a.skills?.[k] ?? '–'}</b></div>`).join('')}</div>
+    </div>`;
+}
 function playerPage(p) {
   const a = p.accts[0];
   const title = `${p.name}'s chess style: ${style(a)} · Chess Labs`;
@@ -60,7 +73,7 @@ function indexPage() {
   return head(title, desc, 'players/', PUBLISH) + `  <main class="wrap trap-page">
     <h1>How the best players play</h1>
     <p class="trap-lead">Each card is read from the player's own recent games: their style, their skills and the openings they choose.</p>
-    <ul class="trap-list">${list.map((p) => `<li><a href="players/${p.slug}.html"><b>${esc(p.name)}</b><span>${esc(style(p.accts[0]))} · overall ${p.accts[0].overall}</span></a></li>`).join('')}</ul>
+    <ul class="pl-cards">${list.map((p) => `<li><a href="players/${p.slug}.html" aria-label="${esc(p.name)}: ${esc(style(p.accts[0]))}, overall ${p.accts[0].overall}">${card(p)}</a></li>`).join('')}</ul>
   </main>
 ` + foot;
 }
