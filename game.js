@@ -142,8 +142,6 @@ function story() {
     else bad.push(`${oppName(true)} blundered: ${theirBlunders.filter((x) => !punished.includes(x)).map(tell).join('. Then ')}. ${P.You} missed the chance on the next move.`);
   }
   if (lost && /outoftime|timeout/.test(g.status)) bad.push(isMe ? 'You lost on time: play the opening faster to keep time for the hard moments.' : `${P.You} lost on time.`);
-  const swing = moments().filter((x) => x.mine).sort((a, b) => b.swing - a.swing)[0];
-  if (swing && swing.swing >= 20 && !window.earlyAccess?.()) bad.push(`The turning point came ${tell(swing)}. That cost ${swing.swing}% of ${P.your} winning chances.`);
   return { head, good, bad, acc: myA.accuracy != null ? [myA.accuracy, theirA.accuracy] : null };
 }
 
@@ -295,7 +293,7 @@ function graph() {
     .map(([i, j]) => `<circle class="${j}${mine(i) ? '' : ' theirs'}" cx="${gx(i).toFixed(1)}" cy="${yy(chanceAt(i)).toFixed(1)}" r="${j === 'Inaccuracy' ? 2.5 : 3}"/>`).join('');
   return `<figure class="gm-graph"><div class="gm-graph-box"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${P.Your} winning chances move by move">
       <path class="area" d="${area}"/><line class="mid" x1="0" x2="${W}" y1="${H / 2}" y2="${H / 2}"/><path class="ln" d="${line}"/>${dots}
-      <line class="now" x1="0" x2="0" y1="0" y2="${H}"/><rect class="hit" width="${W}" height="${H}"/></svg>${window.earlyAccess?.() ? turningPoints().map((x, n) => `<span class="gm-tp-pin" style="left:${(gx(x.i) / W) * 100}%;top:${100 - chanceAt(x.i)}%">${n + 1}</span>`).join('') : ''}</div>
+      <line class="now" x1="0" x2="0" y1="0" y2="${H}"/><rect class="hit" width="${W}" height="${H}"/></svg>${turningPoints().map((x, n) => `<span class="gm-tp-pin" style="left:${(gx(x.i) / W) * 100}%;top:${100 - chanceAt(x.i)}%">${n + 1}</span>`).join('')}</div>
     <figcaption>Above the middle line ${P.you} ${P.were} better. Red blunders, orange mistakes, yellow inaccuracies; ${isMe ? 'rings are your opponent' : 'rings are the other player'}.</figcaption></figure>`;
 }
 // A player's name as a link to their profile here (anonymous players have none).
@@ -304,13 +302,13 @@ function who(colour, fallback = 'anonymous') {
   return id ? `<a class="gm-who" href="profile.html?u=${encodeURIComponent(id)}" title="${esc(nick(id))}'s profile">${esc(nick(id))}</a>` : esc(fallback);
 }
 function render() {
-  const s = story(), list = moments(), pairs = [], early = window.earlyAccess?.(), king = (c) => `<img src="pieces/${c}K.svg" alt="">`;
+  const s = story(), list = moments(), pairs = [], king = (c) => `<img src="pieces/${c}K.svg" alt="">`;
   for (let i = 0; i < moves.length; i += 2) pairs.push(i);
   const notes = (i) => list.filter((x) => x.i === i || x.i === i + 1).map((x) => `<li class="gm-note j-${x.j}">${noteOf(x)}</li>`).join('');
   $('#gm-strip').innerHTML = `<h1 class="gm-title">${king('w')}${who('white', 'White')} <small>${g.players.white.rating || ''}</small> <span>vs</span> ${king('b')}${who('black', 'Black')} <small>${g.players.black.rating || ''}</small></h1>
     <p class="gm-line">${g.opening?.name ? `<b>${esc(g.opening.name)}</b> · ` : ''}${g.speed} · ${new Date(g.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · <span class="${g.winner === side ? 'pf-good' : g.winner ? 'pf-bad' : ''}">${s.head}</span> · <a href="${isCC(name) ? ccGameUrl(g.id) : `https://lichess.org/${g.id}${side === 'black' ? '/black' : ''}`}" target="_blank" rel="noopener">On ${isCC(name) ? 'Chess.com' : 'Lichess'}</a></p>`;
   $('#gm-left').innerHTML = `<section class="gm-moves"><h2>Moves</h2><ol>${pairs.map((i) => `<li><span class="n">${i / 2 + 1}.</span>${[i, i + 1].filter((k) => k < moves.length).map((k) => {
-      const j = g.analysis?.[k]?.judgment?.name || (early && praiseOf(k));
+      const j = g.analysis?.[k]?.judgment?.name || praiseOf(k);
       return `<button type="button" class="gm-move${j ? ` j-${j}` : ''}" data-i="${k}">${moves[k].san}${j ? GLYPHS[j] || PRAISE[j] : ''}</button>`;
     }).join('')}</li>${notes(i)}`).join('')}</ol></section>`;
   $('#game').innerHTML = `
@@ -319,7 +317,7 @@ function render() {
       ${g.analysis ? '' : `<p class="gm-noan">This game has no computer analysis yet, so there is no read on what went well or badly. <button type="button" class="cta" data-analyse>Analyse it now</button> <small>About ${Math.max(2, Math.round(moves.length * 0.035))} seconds, with Stockfish in your browser.</small></p>`}
     </section>
     ${graph()}
-    ${g.analysis && early ? recap(s) : ''}
+    ${g.analysis ? recap(s) : ''}
     ${g.analysis ? `<section class="gm-story">${s.good.length ? `<h2 class="pf-good">What went well</h2><ul>${s.good.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}
       ${s.bad.length ? `<h2 class="pf-bad">What went badly</h2><ul>${s.bad.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</section>` : ''}
     <section class="gm-impact" id="gm-impact"></section>`;
