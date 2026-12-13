@@ -12,12 +12,15 @@ for (const m of moves.slice(0, t.slip + 1)) last = g.move(m);
 const start = g.fen(), answer = new Chess(start).move(moves[t.slip + 1]);
 const draw = (b = g, opts = {}) => drawBoard($('board'), b, { side: t.side, last, sel, mark: { sq: last.to, kind: 'blunder' }, ...opts });
 draw();
-$('daily-lead').textContent = `${me} to move. ${them} just played ${last.san}?? Find the punishing move. The prize: ${t.win.split(":")[0]}.`; // the part after a colon names the moves: that would give it away
+$('daily-turn').textContent = `${me} to move`;
+$('daily-them').textContent = them;
+$('daily-san').textContent = `${last.san}??`;
+$('daily-prize').textContent = t.win.split(':')[0]; // the part after a colon names the moves: that would give it away
 
 function reveal() {
   done = true;
   $('daily-answer').hidden = false;
-  $('daily-show').hidden = true;
+  $('daily-show').parentElement.hidden = true;
   $('daily-name').textContent = `The ${t.name}`;
   $('daily-moves').textContent = moves.map((m, i) => (i % 2 ? '' : `${i / 2 + 1}.`) + m + (i === t.slip ? '??' : '')).join(' ');
   $('daily-note').textContent = t.note;

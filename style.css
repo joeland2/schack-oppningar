@@ -3580,9 +3580,24 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .gm-tip-go { padding: 1px 8px; min-height: 0; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 11.5px var(--font-mono); cursor: pointer; box-shadow: none; }
 .gm-tip-go:hover { border-color: var(--good); color: var(--good); }
 /* Trap of the day: a big board you play on, the text beside it. */
-.daily-grid { grid-template-columns: minmax(0, 600px) minmax(0, 480px); }
-.daily-msg { margin: 0 0 12px; font-size: 1.1rem; line-height: 1.45; }
-.daily-msg b { font-family: var(--font-mono); }
+.daily-grid { grid-template-columns: minmax(0, 620px) minmax(0, 440px); align-items: stretch; }
+.daily-panel { display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--rule); border-top: 6px solid var(--hot, #ff5a1f); }
+.daily-panel > p { margin: 0; }
+.daily-kicker { font: 600 12px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.daily-slip { font-size: 1.15rem; color: var(--muted); }
+.daily-slip b { display: block; margin-top: 4px; font: 400 clamp(3.5rem, 7vw, 5.5rem)/0.95 var(--font-poster); color: var(--bad); letter-spacing: .01em; }
+.daily-prize { font-size: 1.05rem; color: var(--muted); }
+.daily-prize b { color: var(--ink); }
+.daily-msg { padding: 14px 16px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); font-size: 1.05rem; line-height: 1.45; }
+.daily-msg b { font-family: var(--font-poster); font-weight: 400; font-size: 1.3em; letter-spacing: .02em; }
+.daily-panel #daily-answer { display: grid; gap: 10px; padding-top: 6px; border-top: 1px solid var(--rule); }
+.daily-panel #daily-answer[hidden] { display: none; }
+.daily-panel #daily-answer h2 { margin: 6px 0 0; }
+.daily-panel #daily-answer p { margin: 0; }
+.daily-foot { margin-top: auto !important; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.daily-foot small { color: var(--muted); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkish:hover { color: var(--ink); }
 
 /* Guides, made visual: the pros as their cards, the traps with their board, the trends with bars. */
 .pl-cards { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }

@@ -36,18 +36,20 @@
   <main class="wrap trap-page">
     <p class="trap-crumbs"><a href="traps/">Opening traps</a></p>
     <h1>Trap of the day</h1>
-    <p class="trap-lead" id="daily-lead">Your opponent has just slipped. Find the move that punishes it.</p>
     <div class="trap-grid daily-grid">
       <div class="board-frame"><div id="board" class="board" role="group" aria-label="Chessboard: today's trap position. Play the punishing move."></div></div>
-      <div class="trap-text">
-        <p class="daily-msg" id="daily-msg" aria-live="polite">Play the move on the board: drag the piece, or click it and then its square.</p>
-        <p class="trap-cta"><button type="button" class="ghost" id="daily-show">Show the answer</button><small>A new trap every day at midnight UTC.</small></p>
+      <div class="daily-panel">
+        <p class="daily-kicker" id="daily-turn">Your move</p>
+        <p class="daily-slip"><span id="daily-them">They</span> just played <b id="daily-san">…</b></p>
+        <p class="daily-prize">Win <b id="daily-prize">…</b></p>
+        <p class="daily-msg" id="daily-msg" aria-live="polite">Find the move that punishes it. Drag the piece, or click it and then its square.</p>
         <div id="daily-answer" hidden>
           <h2 id="daily-name"></h2>
           <p class="trap-moves" id="daily-moves"></p>
           <p id="daily-note"></p>
-          <p><a id="daily-link" href="traps/">The whole trap, move by move</a></p>
+          <p><a class="cta" id="daily-link" href="traps/">The whole trap, move by move</a></p>
         </div>
+        <p class="daily-foot"><button type="button" class="linkish" id="daily-show">Give up: show the answer</button><small>A new trap every day at midnight UTC.</small></p>
       </div>
     </div>
   </main>
