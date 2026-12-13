@@ -45,6 +45,8 @@ function trapPage(t) {
     <div class="trap-grid">
       <div class="board-frame"><div id="board" class="board mini" data-moves="${esc(t.moves.join(' '))}" data-slip="${t.slip}" data-side="${t.side}" role="img" aria-label="Chessboard showing the ${esc(t.name)}"></div>
         <div class="trap-ctl"><button type="button" class="ghost" data-go="start" aria-label="To the start">«</button><button type="button" class="ghost" data-go="-1" aria-label="Back one move">‹</button><button type="button" class="cta" data-go="play">Play</button><button type="button" class="ghost" data-go="1" aria-label="Forward one move">›</button><button type="button" class="ghost" data-go="end" aria-label="To the end">»</button></div>
+        <p class="trap-try"><button type="button" class="cta" id="trap-try">Play it yourself as ${sideName(t.side)}</button></p>
+        <p class="trap-try-msg" id="trap-try-msg" aria-live="polite" hidden></p>
       </div>
       <div class="trap-text">
         <h2>The moves</h2>

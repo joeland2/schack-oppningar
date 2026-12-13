@@ -3619,3 +3619,5 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .op-table td.tr-bar.up i { background: color-mix(in srgb, var(--good) 25%, transparent); }
 .op-table td.tr-bar.down i { background: color-mix(in srgb, var(--bad) 25%, transparent); }
 .op-table td.tr-bar span { position: relative; }
+.trap-try { margin: 14px 0 0; text-align: center; }
+.trap-try-msg { margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); text-align: center; }

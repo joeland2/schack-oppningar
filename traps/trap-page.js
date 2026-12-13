@@ -1,6 +1,6 @@
 // A trap page's board: step through the moves with the buttons, the move list or the arrow keys; Play runs them.
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-import { drawBoard } from '../board.js';
+import { drawBoard, enableDrag } from '../board.js';
 
 const el = document.getElementById('board'), moves = el.dataset.moves.split(' '), slip = Number(el.dataset.slip), side = el.dataset.side;
 const list = [...document.querySelectorAll('.trap-moves button')];
@@ -50,3 +50,61 @@ if (cta) {
   });
   cta.append(btn);
 }
+
+// Play it yourself: you make your side's moves of the trap on the board (drag, or click the piece and
+// then its square), the other side answers by itself, and the last move, the punishment, is yours.
+const tryBtn = document.getElementById('trap-try'), msg = document.getElementById('trap-try-msg');
+let trying = false, sel = null;
+const say = (html) => { msg.hidden = false; msg.innerHTML = html; };
+const mine = (i) => (i % 2 === 0 ? 'w' : 'b') === side; // ply i (0-based) is White's when even
+function at() { const g = new Chess(); for (const m of moves.slice(0, ply)) g.move(m); return g; }
+function drawTry() {
+  const g = at();
+  let last = null;
+  if (ply) { const h = new Chess(); moves.slice(0, ply).forEach((m) => (last = h.move(m))); }
+  drawBoard(el, g, { side, last, sel, mark: last && ply === slip + 1 ? { sq: last.to, kind: 'blunder' } : last && ply === moves.length ? { sq: last.to, kind: 'brilliant' } : null });
+  list.forEach((b, i) => b.classList.toggle('now', i === ply - 1));
+}
+function theirTurn() {
+  if (!trying) return;
+  if (ply >= moves.length) {
+    trying = false; el.classList.add('mini');
+    say(`<b>Trap sprung.</b> That is the ${document.querySelector('h1').textContent}. Play it again, or practise the opening below.`);
+    tryBtn.textContent = 'Play it again';
+    return window.track?.('trap-try', location.pathname);
+  }
+  if (mine(ply)) return say(ply > slip ? `${side === 'w' ? 'Black' : 'White'} just played ${moves[slip]}?? Now punish it.` : 'Your move.');
+  say(ply === slip ? 'Their move…' : 'Their move…');
+  setTimeout(() => { if (!trying) return; ply++; drawTry(); theirTurn(); }, 600);
+}
+function attempt(from, to) {
+  sel = null;
+  if (!trying || !mine(ply)) return drawTry();
+  let m = null;
+  try { m = at().move({ from, to, promotion: 'q' }); } catch {}
+  if (!m) return drawTry();
+  if (m.san !== moves[ply].replace(/[?!]+$/, '')) {
+    const want = at().move(moves[ply]);
+    say(`Not ${m.san} here. In this trap it is the ${{ p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }[want.piece]} that moves${ply > slip ? ': which move wins the most?' : ` from ${want.from}.`}`);
+    return drawTry();
+  }
+  ply++; drawTry(); theirTurn();
+}
+tryBtn.addEventListener('click', () => {
+  stop(); trying = true; sel = null; ply = 0; el.classList.remove('mini');
+  tryBtn.textContent = 'Start over';
+  drawTry(); theirTurn();
+});
+enableDrag(el, { canDrag: (sq) => trying && mine(ply) && at().get(sq)?.color === side, onDrop: attempt });
+el.addEventListener('click', (e) => {
+  const sq = e.target.closest('.sq')?.dataset.sq;
+  if (!trying || !sq || !mine(ply)) return;
+  const g = at();
+  if (sel && sel !== sq && g.moves({ square: sel, verbose: true }).some((m) => m.to === sq)) return attempt(sel, sq);
+  sel = g.get(sq)?.color === side && sel !== sq ? sq : null;
+  drawTry();
+});
+// The step buttons and the move list leave play mode.
+const leave = () => { if (trying) { trying = false; el.classList.add('mini'); msg.hidden = true; tryBtn.textContent = `Play it yourself`; } };
+document.querySelector('.trap-ctl').addEventListener('click', leave, true);
+list.forEach((b) => b.addEventListener('click', leave, true));
