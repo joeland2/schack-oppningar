@@ -2,6 +2,7 @@
 // decided it (yours and your opponent's mistakes, with the better move), and a short read of what
 // went well and what went badly. The game comes from the games kept for the profile, or straight
 // from Lichess. A game without analysis can be analysed here with Stockfish in a few seconds.
+import { THEMES, themeOf } from './mistakes.js?v=20261213115130';
 import { banner, confetti } from './celebrate.js?v=20261213115130';
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
 import { drawBoard, enableDrag } from './board.js?v=20261213115130';
@@ -192,6 +193,25 @@ function summary(s) {
   out.push(`${s.head}.`);
   return out.join(' ');
 }
+// Tips for next time: what kind of slips these were (the same kinds as Find my mistakes) and how the game went,
+// as general advice, never the exact move. Up to three, the most common kind first.
+function tips(s) {
+  const out = [], my = moments().filter((x) => x.mine);
+  const sign = (i) => (mine(i) ? 1 : -1) * pov(); // the mover's side, as a sign on White's numbers
+  const kinds = {};
+  for (const x of my) {
+    const a = g.analysis[x.i], b = g.analysis[x.i - 1];
+    const k = themeOf(new Chess(fens[x.i]), moves[x.i].san, x.best, { mate: b?.mate !== undefined && b.mate * sign(x.i) > 0 ? 1 : null }, { mate: a?.mate !== undefined && a.mate * sign(x.i) < 0 ? 1 : null }, x.i);
+    kinds[k] = (kinds[k] || 0) + 1;
+  }
+  for (const [k, n] of Object.entries(kinds).sort((p, q) => q[1] - p[1])) out.push(`<b>${THEMES[k].title}${n > 1 ? ` (${n} times)` : ''}.</b> ${THEMES[k].tip}`);
+  const ch = moves.map((_, i) => (g.analysis[i] ? chanceAt(i) : null)).filter((c) => c !== null);
+  if (Math.max(...ch) >= 85 && g.winner !== side) out.push(`<b>A win slipped away.</b> When you are clearly ahead, trade pieces, keep your king safe and take no risks: simple moves win.`);
+  if (moments().some((x) => !x.mine && x.j === 'Blunder' && g.analysis[x.i + 1]?.judgment)) out.push(`<b>A gift was missed.</b> After every move of your opponent's, look at checks and captures first: their slips are your chances.`);
+  if (g.winner && g.winner !== side && /outoftime|timeout/.test(g.status)) out.push(`<b>The clock decided it.</b> Play the opening moves you know quickly and save your time for the hard positions.`);
+  if (!out.length) out.push(`<b>A clean game.</b> No real slips: keep checking your opponent's threats before every move, as you did here.`);
+  return out.slice(0, 3);
+}
 function recap(s) {
   const t = tally(), tp = turningPoints();
   // The moves by kind as a small grid: the glyphs on top, a row each for you and your opponent, empty ones faint.
@@ -203,7 +223,8 @@ function recap(s) {
   };
   return `<section class="gm-story gm-recap"><p class="gm-sum">${summary(s)}</p>
     <div class="gm-kinds" role="table" aria-label="Moves by kind"><span></span>${KINDS.map(([k, glyph]) => `<span class="gm-kind-h j-${k}" title="${k}">${glyph}<small>${{ Brilliant: 'Brill.', Inaccuracy: 'Inacc.' }[k] || k}</small></span>`).join('')}${cells(isMe ? 'You' : who1, t.me)}${cells(isMe ? 'Opponent' : 'Other', t.them)}</div>
-    ${tp.length ? `<h2>Turning points</h2><ol class="gm-tps">${tp.map(card).join('')}</ol>` : ''}</section>`;
+    ${tp.length ? `<h2>Turning points</h2><ol class="gm-tps">${tp.map(card).join('')}</ol>` : ''}
+    ${isMe ? `<h2>Tips for next game</h2><ul class="gm-tips">${tips(s).map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}</section>`;
 }
 
 // ---------- Drawing ----------

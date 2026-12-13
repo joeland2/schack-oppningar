@@ -35,7 +35,7 @@ function suspicious(before, after, played) {
   return free >= 3 && gain(played) < free;
 }
 
-function themeOf(before, played, best, scoreBefore, scoreAfter, ply) {
+export function themeOf(before, played, best, scoreBefore, scoreAfter, ply) {
   const me = before.turn();
   if (scoreAfter.mate > 0) return 'allowed-mate';           // scoreAfter is from the opponent's side
   if (scoreBefore.mate > 0) return 'missed-mate';

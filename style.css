@@ -3572,3 +3572,6 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
   .rating-ask { max-width: none; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 12px 28px; }
   .rating-ask > .or { align-self: center; margin: 0; }
 }
+.gm-tips { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.gm-tips li { padding: 8px 12px; border-left: 3px solid var(--good); background: var(--surface); border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.gm-tips b { color: var(--ink); }
