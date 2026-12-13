@@ -243,12 +243,22 @@ function kindOf(i) {
 // Who is who: the player of each colour beside the board, the one at the bottom below it.
 // The eval bar beside the board: White's winning chances after the move shown, filled from the side at the
 // bottom, with Stockfish's number (pawns, or M and the moves to mate) at the end of the side ahead.
+// Stockfish here on positions the game never had (Play from here): centipawns from White, by FEN.
+const evals = new Map();
+function tryEval(fen, bottom) {
+  if (evals.has(fen)) return evals.get(fen);
+  evals.set(fen, null);
+  engineEval(fen).then((r) => { evals.set(fen, r.cp); if (tryOut && tryBoard(tryOut).b.fen() === fen) evalBar(bottom); }).catch(() => {});
+  return null;
+}
 function evalBar(bottom) {
-  const el = $('#gm-eval'), i = idx - 1, a = g.analysis?.[i];
-  el.hidden = !g.analysis || tryOut;
+  const el = $('#gm-eval'), i = idx - 1, a = tryOut ? null : g.analysis?.[i];
+  el.hidden = !g.analysis;
   if (el.hidden) return;
-  const cp = i < 0 ? 0 : cpAt(i) ?? 0, white = winPct(cp), up = bottom === 'w' ? white : 100 - white;
-  const text = a?.mate !== undefined ? `M${Math.abs(a.mate)}` : (Math.abs(cp) / 100).toFixed(1);
+  let cp = i < 0 ? 0 : cpAt(i) ?? 0;
+  if (tryOut) { cp = tryEval(tryBoard(tryOut).b.fen(), bottom); if (cp === null) return; } // until Stockfish answers, the bar stays where it was
+  const white = winPct(cp), up = bottom === 'w' ? white : 100 - white;
+  const text = a?.mate !== undefined ? `M${Math.abs(a.mate)}` : Math.abs(cp) >= 1000 ? 'M' : (Math.abs(cp) / 100).toFixed(1);
   el.querySelector('i').style.height = `${up}%`;
   el.querySelector('span').textContent = text;
   el.classList.toggle('low', up >= 50); // the number sits at the end of the side ahead
@@ -450,6 +460,7 @@ function drawTry() {
   const best = showBest && !t.busy && !b.isGameOver() ? bestHere(b.fen()) : null;
   drawBoard($('#board'), b, { side: bottom, sel: t.sel, last, arrows: best ? [[best.from, best.to, GREEN]] : [] });
   $('#board').classList.toggle('looking-back', t.view !== null);
+  evalBar(bottom);
   const end = c.isCheckmate() ? (!t.maia ? 'Checkmate.' : c.turn() === t.me ? 'Checkmate: Maia wins.' : 'Checkmate! You win.') : c.isDraw() ? 'A draw.' : '';
   $('#here').innerHTML = `${end || (t.view < 0 ? 'Looking back at the game. A move here plays on from this position; → goes forward again.' : t.view !== null ? 'Looking back at your moves. A move here plays on from this position; → goes forward again.' : t.busy ? `Maia ${t.rating} is thinking…` : !t.maia ? `Trying a line: you move both sides. <b>Play from here</b> plays it on against Maia.` : `Your move. You play on from ${t.from ? `after ${moveNo(t.from - 1)} ${moves[t.from - 1].san}` : 'the start'} against Maia at ${t.rating}.`)}${best ? ` Best move: <b>${best.san}</b> (green).` : ''}
     <span class="gm-try-btns"><button type="button" class="ghost" id="try-undo"${c.history().length ? '' : ' disabled'}>Take back</button><button type="button" class="ghost" id="try-back">Back to the game</button></span>`;
