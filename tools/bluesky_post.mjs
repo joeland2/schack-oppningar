@@ -1,18 +1,22 @@
 import { readFileSync } from 'node:fs';
 // Posts the trap of the day to Bluesky: the same trap traps/daily.html shows today (read from the live page),
 // with its share picture as the link card. Run daily by .github/workflows/bluesky.yml.
+// EVENING=1: the evening post instead, another trap half the list away, linking to its own page.
 // Needs BSKY_HANDLE and BSKY_APP_PASSWORD (an app password, not the account password). DRY_RUN=1 only prints.
 const SITE = 'https://chesslabs.gg', API = 'https://bsky.social/xrpc';
-const { BSKY_HANDLE: handle, BSKY_APP_PASSWORD: password, DRY_RUN } = process.env;
+const { BSKY_HANDLE: handle, BSKY_APP_PASSWORD: password, DRY_RUN, EVENING } = process.env;
 
 const html = await (await fetch(`${SITE}/traps/daily.html`)).text();
 const traps = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]);
-const t = traps[(+process.env.DAY || Math.floor(Date.now() / 864e5)) % traps.length], moves = t.moves.split(' ');
+const day = +process.env.DAY || Math.floor(Date.now() / 864e5), t = traps[(day + (EVENING ? Math.floor(traps.length / 2) : 0)) % traps.length], moves = t.moves.split(' ');
 const me = t.side === 'w' ? 'White' : 'Black', them = t.side === 'w' ? 'Black' : 'White';
 const prize = t.win.split(":")[0], goal = prize === "mate" ? "mate" : prize.startsWith("a winning") ? `get ${prize}` : `win ${prize}`;
 const slip = `${Math.floor(t.slip / 2) + 1}${t.slip % 2 ? '...' : '.'}${moves[t.slip]}??`;
-const link = `${SITE}/traps/daily`, short = 'chesslabs.gg/traps/daily', tags = ['chess', 'chesspuzzle'];
-const text = `Trap of the day: ${them} just played ${slip}\n\n${me} to move and ${goal}. Can you find it?\n\n${short}\n\n${tags.map((x) => '#' + x).join(' ')}`;
+const page = EVENING ? `traps/${t.slug}` : 'traps/daily', link = `${SITE}/${page}`, short = `chesslabs.gg/${page}`;
+const tags = EVENING ? ['chess', 'chessopenings'] : ['chess', 'chesspuzzle'];
+const text = (EVENING
+  ? `Do you know the ${t.name}? ${them} plays the natural-looking ${slip} and ${me} ${goal.startsWith('get ') ? `gets ${goal.slice(4)}` : `gets to ${goal}`}.\n\nPlay it yourself, move by move: ${short}`
+  : `Trap of the day: ${them} just played ${slip}\n\n${me} to move and ${goal}. Can you find it?\n\n${short}`) + `\n\n${tags.map((x) => '#' + x).join(' ')}`;
 
 // Facets point at UTF-8 byte offsets, not string indices.
 const bytes = (s) => Buffer.byteLength(s), at = (s) => { const i = text.indexOf(s); return { byteStart: bytes(text.slice(0, i)), byteEnd: bytes(text.slice(0, i)) + bytes(s) }; };
@@ -44,7 +48,7 @@ const img = await fetch(`${SITE}/img/og/traps-${t.slug}.png`);
 if (img.ok) thumb = (await xrpc('com.atproto.repo.uploadBlob', Buffer.from(await img.arrayBuffer()), s.accessJwt, 'image/png')).blob;
 const record = {
   $type: 'app.bsky.feed.post', text, facets, langs: ['en'], createdAt: new Date().toISOString(),
-  embed: { $type: 'app.bsky.embed.external', external: { uri: link, title: `Trap of the day: the ${t.name}`, description: `${me} to move. Play the punishing move on the board.`, ...(thumb && { thumb }) } },
+  embed: { $type: 'app.bsky.embed.external', external: { uri: link, title: EVENING ? `The ${t.name}` : `Trap of the day: the ${t.name}`, description: EVENING ? `How it works, and play it yourself on the board.` : `${me} to move. Play the punishing move on the board.`, ...(thumb && { thumb }) } },
 };
 const out = await xrpc('com.atproto.repo.createRecord', { repo: s.did, collection: 'app.bsky.feed.post', record }, s.accessJwt);
 console.log('Posted', out.uri);

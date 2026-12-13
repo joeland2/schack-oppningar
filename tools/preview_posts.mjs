@@ -10,12 +10,13 @@ const html = await (await fetch('https://chesslabs.gg/traps/daily.html')).text()
 const traps = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]), rows = [];
 for (let d = today; d < today + days; d++) {
   const date = new Date(d * 864e5).toISOString().slice(0, 10);
-  const bsky = run('bluesky', d), ig = run('instagram', d), [file, ...cap] = run('video', d).split('\n');
+  const bsky = run('bluesky', d), bskyEve = execFileSync('node', ['tools/bluesky_post.mjs'], { cwd: root, env: { ...process.env, DRY_RUN: '1', DAY: String(d), EVENING: '1' } }).toString().trim(), ig = run('instagram', d), [file, ...cap] = run('video', d).split('\n');
   const t = traps[d % traps.length];
-  rows.push(`<section><h2>${date} <small>kl 10 svensk tid</small></h2><div class="cols">
-  <div><h3>Bluesky</h3><img src="https://chesslabs.gg/img/og/traps-${t.slug}.png" alt=""><pre>${esc(bsky)}</pre></div>
-  <div><h3>Instagram, bild</h3><img src="https://chesslabs.gg/img/og/traps-${t.slug}.png" alt=""><pre>${esc(ig)}</pre></div>
-  <div><h3>Reels + TikTok</h3><video src="videos/${file}" controls preload="none" muted></video><pre>${esc(cap.join('\n').trim())}</pre></div>
+  rows.push(`<section><h2>${date} </h2><div class="cols">
+  <div><h3>Morgon kl 10: Bluesky</h3><img src="https://chesslabs.gg/img/og/traps-${t.slug}.png" alt=""><pre>${esc(bsky)}</pre></div>
+  <div><h3>Morgon kl 10: Instagram</h3><img src="https://chesslabs.gg/img/og/traps-${t.slug}.png" alt=""><pre>${esc(ig)}</pre></div>
+  <div><h3>Kväll kl 18: Bluesky</h3><img src="https://chesslabs.gg/img/og/traps-${traps[(d + Math.floor(traps.length / 2)) % traps.length].slug}.png" alt=""><pre>${esc(bskyEve)}</pre></div>
+  <div><h3>Kväll kl 18: Reels + TikTok</h3><video src="videos/${file}" controls preload="none" muted></video><pre>${esc(cap.join('\n').trim())}</pre></div>
 </div></section>`);
 }
 writeFileSync(root + 'marketing-preview.html', `<!doctype html><meta charset="utf-8"><title>Kommande inlägg</title>

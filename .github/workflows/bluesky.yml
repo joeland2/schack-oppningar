@@ -1,16 +1,24 @@
-# Daily marketing posts, 09:00 UTC: the trap of the day (picture) to Bluesky and Instagram, and one trap
-# video as an Instagram Reel and a TikTok. Setup and every secret it needs: MARKETING-SETUP.md.
-# A platform whose secrets are missing is skipped; one that fails does not stop the others.
+# Marketing posts, twice a day. Morning (09:00 UTC): the trap of the day (picture) to Bluesky and Instagram.
+# Evening (17:00 UTC): another trap to Bluesky, and one trap video as an Instagram Reel and a TikTok.
+# Setup and every secret it needs: MARKETING-SETUP.md. A platform whose secrets are missing is skipped;
+# one that fails does not stop the others. By hand: pick the slot, and optionally one platform.
 name: Daily posts (Bluesky, Instagram, TikTok)
 on:
   schedule:
     - cron: '0 9 * * *'
+    - cron: '0 17 * * *'
   workflow_dispatch:
     inputs:
+      slot:
+        description: 'Which post'
+        type: choice
+        options: [morning, evening]
       only:
         description: 'Only this platform (empty: all)'
         type: choice
         options: ['', bluesky, instagram, tiktok]
+env:
+  EVENING: ${{ (github.event.schedule == '0 17 * * *' || inputs.slot == 'evening') && '1' || '' }}
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -19,20 +27,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Bluesky, trap of the day
+      - name: Bluesky
         if: always() && (!inputs.only || inputs.only == 'bluesky')
         run: node tools/bluesky_post.mjs
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
-      - name: Instagram, trap of the day
-        if: always() && (!inputs.only || inputs.only == 'instagram')
+      - name: Instagram, trap of the day (morning)
+        if: always() && !env.EVENING && (!inputs.only || inputs.only == 'instagram')
         run: node tools/instagram_post.mjs
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-      - name: Instagram Reel and TikTok, trap video
-        if: always() && (!inputs.only || inputs.only == 'instagram' || inputs.only == 'tiktok')
+      - name: Instagram Reel and TikTok, trap video (evening)
+        if: always() && env.EVENING && (!inputs.only || inputs.only == 'instagram' || inputs.only == 'tiktok')
         run: node tools/video_post.mjs
         env:
           IG_USER_ID: ${{ inputs.only != 'tiktok' && secrets.IG_USER_ID || '' }}
