@@ -6,11 +6,12 @@ const { BSKY_HANDLE: handle, BSKY_APP_PASSWORD: password, DRY_RUN } = process.en
 
 const html = await (await fetch(`${SITE}/traps/daily.html`)).text();
 const traps = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]);
-const t = traps[Math.floor(Date.now() / 864e5) % traps.length], moves = t.moves.split(' ');
+const t = traps[(+process.env.DAY || Math.floor(Date.now() / 864e5)) % traps.length], moves = t.moves.split(' ');
 const me = t.side === 'w' ? 'White' : 'Black', them = t.side === 'w' ? 'Black' : 'White';
+const prize = t.win.split(":")[0], goal = prize === "mate" ? "mate" : prize.startsWith("a winning") ? `get ${prize}` : `win ${prize}`;
 const slip = `${Math.floor(t.slip / 2) + 1}${t.slip % 2 ? '...' : '.'}${moves[t.slip]}??`;
 const link = `${SITE}/traps/daily`, short = 'chesslabs.gg/traps/daily', tags = ['chess', 'chesspuzzle'];
-const text = `Trap of the day: ${them} just played ${slip}\n\n${me} to move and win ${t.win.split(':')[0]}. Can you find it?\n\n${short}\n\n${tags.map((x) => '#' + x).join(' ')}`;
+const text = `Trap of the day: ${them} just played ${slip}\n\n${me} to move and ${goal}. Can you find it?\n\n${short}\n\n${tags.map((x) => '#' + x).join(' ')}`;
 
 // Facets point at UTF-8 byte offsets, not string indices.
 const bytes = (s) => Buffer.byteLength(s), at = (s) => { const i = text.indexOf(s); return { byteStart: bytes(text.slice(0, i)), byteEnd: bytes(text.slice(0, i)) + bytes(s) }; };

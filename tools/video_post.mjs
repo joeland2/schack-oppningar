@@ -6,7 +6,7 @@ const SITE = 'https://chesslabs.gg';
 const { IG_USER_ID, IG_TOKEN, TIKTOK_CLIENT_KEY, TIKTOK_CLIENT_SECRET, TIKTOK_REFRESH_TOKEN, DRY_RUN } = process.env;
 
 const files = readdirSync(new URL('../videos/', import.meta.url)).filter((f) => f.endsWith('.mp4')).sort();
-const file = files[Math.floor(Date.now() / 864e5) % files.length], slug = file.replace(/\.mp4$/, '');
+const file = files[(+process.env.DAY || Math.floor(Date.now() / 864e5)) % files.length], slug = file.replace(/\.mp4$/, '');
 const html = await (await fetch(`${SITE}/traps/daily.html`)).text();
 const t = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]).find((x) => x.slug === slug || x.slug === `${slug}-trap`); // make_trap_videos names files after the trap, pages add -trap
 if (!t) throw new Error(`videos/${file} has no trap called ${slug} on the site`);

@@ -6,11 +6,12 @@ const { IG_USER_ID: user, IG_TOKEN: token, DRY_RUN } = process.env;
 
 const html = await (await fetch(`${SITE}/traps/daily.html`)).text();
 const traps = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]);
-const t = traps[Math.floor(Date.now() / 864e5) % traps.length], moves = t.moves.split(' ');
+const t = traps[(+process.env.DAY || Math.floor(Date.now() / 864e5)) % traps.length], moves = t.moves.split(' ');
 const me = t.side === 'w' ? 'White' : 'Black', them = t.side === 'w' ? 'Black' : 'White';
+const prize = t.win.split(":")[0], goal = prize === "mate" ? "mate" : prize.startsWith("a winning") ? `get ${prize}` : `win ${prize}`;
 const slip = `${Math.floor(t.slip / 2) + 1}${t.slip % 2 ? '...' : '.'}${moves[t.slip]}??`;
 const image_url = `${SITE}/img/og/traps-${t.slug}.png`;
-const caption = `Trap of the day: the ${t.name}. ${them} just played ${slip}\n\n${me} to move and win ${t.win.split(':')[0]}. Can you find it? Answer in the comments, then play it on the board: link in bio (chesslabs.gg/traps/daily).\n\n#chess #chesspuzzle #chesstraps #chessopenings #chesstactics #schack`;
+const caption = `Trap of the day: the ${t.name}. ${them} just played ${slip}\n\n${me} to move and ${goal}. Can you find it? Answer in the comments, then play it on the board: link in bio (chesslabs.gg/traps/daily).\n\n#chess #chesspuzzle #chesstraps #chessopenings #chesstactics #schack`;
 console.log(caption);
 if (DRY_RUN) process.exit(0);
 if (!user || !token) { console.log('No IG_USER_ID / IG_TOKEN secret yet: nothing posted (MARKETING-SETUP.md, step 2).'); process.exit(0); }
