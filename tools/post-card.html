@@ -83,7 +83,7 @@ document.body.className = `${d.kind} ${d.look || d.tone || ''}`;
 const best = d.best ? `${esc(d.name)} scores <em>${esc(d.best[2])}</em> with the ${esc(d.best[0])}.` : `${esc(d.name)} plays like a <em>${esc(d.style)}</em>.`;
 document.getElementById('c').innerHTML = d.kind === 'style' ? `${head(`Chess styles · ${d.n} of ${d.of}`)}
   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(d.icon)}"/></svg>
-  <p class="kick">Are you a</p>
+  <p class="kick">Are you ${esc(d.a || 'a')}</p>
   <h1 id="h">${esc(d.name)}?</h1>
   <p class="ab">${esc(d.about)}</p>
   <div class="gw"><p><b>Strong at</b>${esc(d.good)}</p><p><b>Watch out for</b>${esc(d.watch)}</p></div>

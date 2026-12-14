@@ -17,11 +17,11 @@ console.assert(STYLES.length === 9 && SIDES.Striker && ABOUT.Striker, 'style_pac
 const first1 = (t) => t.split(/(?<=\.)\s/)[0];
 const TONES = ['dark', 'cream', 'orange', 'green'];
 const posts = STYLES.map(([name, how, icon], n) => {
-  const [good, watch, vs] = SIDES[name], slug = name.toLowerCase().replace(/\W+/g, '-'), file = `style-${slug}.png`;
-  const d = { kind: 'style', tone: TONES[n % 4], n: n + 1, of: STYLES.length, name, icon, about: ABOUT[name], good: first1(good), watch: first1(watch) };
+  const [good, watch, vs] = SIDES[name], a = /^[aeiou]/i.test(name) ? 'an' : 'a', slug = name.toLowerCase().replace(/\W+/g, '-'), file = `style-${slug}.png`;
+  const d = { kind: 'style', a, tone: TONES[n % 4], n: n + 1, of: STYLES.length, name, icon, about: ABOUT[name], good: first1(good), watch: first1(watch) };
   execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=8000', '--allow-file-access-from-files', `--screenshot=${out}${file}`, `file://${root}tools/post-card.html?${new URLSearchParams({ d: JSON.stringify(d) })}`], { stdio: 'ignore' });
   return { date: new Date((first + n) * 864e5).toISOString().slice(0, 10), kind: 'style', file: out + file,
-    caption: `Are you a ${name}? ${ABOUT[name]}\n\nStrong at: ${good}\nWatch out for: ${watch}\nHardest time against: ${vs} players.\n\nHow we spot it in your games: ${how}\n\nFind your chess style from your own Lichess or Chess.com games, free: link in bio (chesslabs.gg/playstyles).\n\n#chess #chesstok #chessplayer #chesstips #chessgame #schack #${slug.replace(/-/g, '')}` };
+    caption: `Are you ${a} ${name}? ${ABOUT[name]}\n\nStrong at: ${good}\nWatch out for: ${watch}\nHardest time against: ${vs} players.\n\nHow we spot it in your games: ${how}\n\nFind your chess style from your own Lichess or Chess.com games, free: link in bio (chesslabs.gg/playstyles).\n\n#chess #chesstok #chessplayer #chesstips #chessgame #schack #${slug.replace(/-/g, '')}` };
 });
 writeFileSync(out + 'styles.json', JSON.stringify(posts, null, 1));
 console.log(posts.map((p) => `${p.date} ${p.file.split('/').pop()}`).join('\n'));
