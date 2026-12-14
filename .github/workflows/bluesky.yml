@@ -1,8 +1,8 @@
-# Marketing posts, twice a day. Morning (09:00 UTC): the trap of the day (picture) to Bluesky and Instagram.
-# Evening (17:00 UTC): another trap to Bluesky, and one trap video as an Instagram Reel and a TikTok.
+# Bluesky posts, twice a day: the trap of the day (09:00 UTC) and another trap (17:00 UTC).
+# Instagram and TikTok are scheduled in Later instead (tools/later_pack.mjs), so the bot no longer posts there.
 # Setup and every secret it needs: MARKETING-SETUP.md. A platform whose secrets are missing is skipped;
 # one that fails does not stop the others. By hand: pick the slot, and optionally one platform.
-name: Daily posts (Bluesky, Instagram, TikTok)
+name: Daily posts (Bluesky)
 on:
   schedule:
     - cron: '0 9 * * *'
@@ -16,7 +16,7 @@ on:
       only:
         description: 'Only this platform (empty: all)'
         type: choice
-        options: ['', bluesky, instagram, tiktok]
+        options: ['', bluesky]
 env:
   EVENING: ${{ (github.event.schedule == '0 17 * * *' || inputs.slot == 'evening') && '1' || '' }}
 jobs:
@@ -33,15 +33,3 @@ jobs:
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
-      - name: Instagram, trap of the day (morning)
-        if: always() && !env.EVENING && (!inputs.only || inputs.only == 'instagram')
-        run: node tools/instagram_post.mjs
-        env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
-      - name: Instagram Reel and TikTok, trap video (evening)
-        if: always() && env.EVENING && (!inputs.only || inputs.only == 'instagram' || inputs.only == 'tiktok')
-        run: node tools/video_post.mjs
-        env:
-          IG_USER_ID: ${{ inputs.only != 'tiktok' && secrets.IG_USER_ID || '' }}
-          IG_TOKEN: ${{ inputs.only != 'tiktok' && secrets.IG_TOKEN || '' }}

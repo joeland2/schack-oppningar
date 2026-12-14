@@ -62,14 +62,33 @@
   .piece h1 em { color: var(--ac); }
   .piece .cta { background: #12100e; color: #f4efe6; }
   .feature .kn { position: absolute; right: -120px; top: 150px; width: 640px; opacity: .07; filter: invert(1); }
+  /* style: one chess style, in one of four colours (d.tone), its icon big in the corner */
+  body.style.cream { --bg: #f4efe6; --fg: #12100e; --mu: #6b6358; --ac: #e8541a; --ln: #ddd4c4; }
+  body.style.orange { --bg: #ff6a2f; --fg: #12100e; --mu: #4a2414; --ac: #f4efe6; --ln: #12100e33; }
+  body.style.green { --bg: #1d3b2e; --fg: #f4efe6; --mu: #a9bfb0; --ac: #ff8a57; --ln: #ffffff22; }
+  .style .ic { position: absolute; right: 64px; top: 120px; width: 260px; height: 260px; fill: none; stroke: var(--ac); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .style .kick { font: 500 26px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mu); margin-top: 300px; }
+  .style h1 { font-size: 190px; margin-top: 14px; color: var(--fg); }
+  .style .ab { font: 400 50px/1.28 Geist, sans-serif; margin-top: 34px; max-width: 18em; }
+  .style .gw { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: auto; padding-top: 34px; border-top: 2px solid var(--ln); }
+  .style .gw b { display: block; font: 500 22px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--ac); margin-bottom: 12px; }
+  .style .gw p { font: 400 34px/1.3 Geist, sans-serif; }
+  .style .foot { margin-top: 52px; }
 </style></head><body>
 <div id="c" style="display:contents"></div>
 <script>
 const d = JSON.parse(new URLSearchParams(location.search).get('d')), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const head = (k) => `<div class="top">${esc(k)}<b>chesslabs<i>.gg</i></b></div>`;
-document.body.className = `${d.kind} ${d.look || ''}`;
+document.body.className = `${d.kind} ${d.look || d.tone || ''}`;
 const best = d.best ? `${esc(d.name)} scores <em>${esc(d.best[2])}</em> with the ${esc(d.best[0])}.` : `${esc(d.name)} plays like a <em>${esc(d.style)}</em>.`;
-document.getElementById('c').innerHTML = d.look === 'bars' ? `${head('How the pros play')}
+document.getElementById('c').innerHTML = d.kind === 'style' ? `${head(`Chess styles · ${d.n} of ${d.of}`)}
+  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(d.icon)}"/></svg>
+  <p class="kick">Are you a</p>
+  <h1 id="h">${esc(d.name)}?</h1>
+  <p class="ab">${esc(d.about)}</p>
+  <div class="gw"><p><b>Strong at</b>${esc(d.good)}</p><p><b>Watch out for</b>${esc(d.watch)}</p></div>
+  <div class="foot">Which one are you?<small>Free at chesslabs.gg</small></div>`
+  : d.look === 'bars' ? `${head('How the pros play')}
   <h1 id="h">${esc(d.name)}</h1>
   <p class="st">${esc(d.style)} · overall ${esc(d.overall)}</p>
   <ul class="bl">${d.skills.map(([l, v]) => `<li>${esc(l)}<i style="width:${parseInt(v) || 0}%"></i><b>${esc(v)}</b></li>`).join('')}</ul>
@@ -102,7 +121,7 @@ document.getElementById('c').innerHTML = d.look === 'bars' ? `${head('How the pr
   <h1 id="h">${esc(d.head)} <em>${esc(d.accent)}</em></h1>
   <p class="sub">${esc(d.sub)}</p>
   <div class="foot"><span class="cta">${esc(d.cta)}</span></div>`;
-const fit = () => { const h = document.getElementById('h'), max = d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
+const fit = () => { const h = document.getElementById('h'), max = d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
 fit(); document.fonts.ready.then(fit); // long names shrink to fit
 </script>
 </body></html>
