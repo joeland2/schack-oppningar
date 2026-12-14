@@ -93,15 +93,15 @@ function wrap(text, x, y, max, lh) {
   for (const w of text.split(' ')) { if (ctx.measureText(line + w).width > max && line) { ctx.fillText(line.trim(), x, y); y += lh; line = ''; } line += w + ' '; }
   ctx.fillText(line.trim(), x, y); return y;
 }
-function stamp(text, y, color, font, s) {
+function stamp(text, y, color, font, s = 1) {
+  s = 1; // plain text: no popping stamps, they read as template video
   ctx.save(); ctx.translate(W / 2, y); ctx.scale(s, s); ctx.fillStyle = color; ctx.font = font; ctx.textAlign = 'center'; wrap(text, 0, 0, 1000 / s, parseInt(font.match(/(\d+)px/)[1]) * 1.05); ctx.restore();
 }
 const shakeOf = (n, k, amp) => (k < 10 ? [Math.sin(n * 2.1) * amp * (1 - k / 10), Math.cos(n * 2.7) * amp * (1 - k / 10)] : [0, 0]);
 function outro() {
-  stamp('LEARN EVERY OPENING TRAP', 700, C.hot, '130px Anton', 1);
-  ctx.fillStyle = C.ink; ctx.font = '700 70px Geist'; ctx.textAlign = 'center'; ctx.fillText('chesslabs.gg', W / 2, 1180);
-  ctx.fillStyle = C.muted; ctx.font = '500 42px Geist'; wrap('Free. Practise against the moves real players at your rating make.', W / 2, 1290, 860, 56);
-  ctx.fillStyle = C.ink; ctx.font = '700 46px Geist'; ctx.fillText('Follow for a new trap every day', W / 2, 1600);
+  stamp('PLAY IT YOURSELF', 820, C.ink, '130px Anton');
+  ctx.fillStyle = C.hot; ctx.font = '700 70px Geist'; ctx.textAlign = 'center'; ctx.fillText('chesslabs.gg', W / 2, 1000);
+  ctx.fillStyle = C.muted; ctx.font = '500 44px Geist'; ctx.fillText('A new trap every day', W / 2, 1100);
 }
 
 window.frame = (n) => {
@@ -113,26 +113,24 @@ window.frame = (n) => {
   if (p.kind === 'outro') { outro(); return cv.toDataURL('image/jpeg', 0.92); }
   // The board shakes when the slip lands, on a capture or check in the punishment, and at the end.
   const hit = (p.kind === 'slip' && k >= SLIDE) || ((p.kind === 'punish' || p.kind === 'reply') && k >= SLIDE && /[x+#]/.test(m.san));
-  const [dx, dy] = hit ? shakeOf(n, k - SLIDE, p.kind === 'slip' ? 22 : 12) : p.kind === 'end' ? shakeOf(n, k, 16) : [0, 0];
+  const [dx, dy] = [0, 0]; // no shake: a calm board reads as a person showing a line, not a template
   ctx.textAlign = 'center';
   ctx.fillStyle = C.ink; ctx.font = '108px Anton'; if (ctx.measureText(T.name.toUpperCase()).width > 1000) ctx.font = '84px Anton'; const y = wrap(T.name.toUpperCase(), W / 2, 150, 1000, 92);
   ctx.fillStyle = C.muted; ctx.font = '500 42px Geist'; ctx.fillText(`A trap for ${T.me}`, W / 2, Math.min(y + 72, 440));
   ctx.save(); ctx.translate(dx, dy); board(p, k); ctx.restore();
   // A red flash as the slip lands, a gold one at the end.
   const flash = p.kind === 'slip' && k >= SLIDE ? [C.bad, 0.45 * Math.max(0, 1 - (k - SLIDE) / 9)] : p.kind === 'end' ? [C.gold, 0.35 * Math.max(0, 1 - k / 9)] : null;
-  if (flash) { ctx.globalAlpha = flash[1]; ctx.fillStyle = flash[0]; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+  if (flash && false) { ctx.globalAlpha = flash[1]; ctx.fillStyle = flash[0]; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   const cy = BY + B + 120;
-  if (p.kind === 'intro') stamp('CAN YOU SPOT THE TRAP?', cy + 20, C.hot, '96px Anton', pop(k, 1.5));
+  if (p.kind === 'intro') { ctx.fillStyle = C.ink; ctx.font = '700 60px Geist'; ctx.fillText('Watch for the mistake', W / 2, cy); }
   else if (p.kind === 'move') { ctx.fillStyle = C.ink; ctx.font = '700 64px Geist'; ctx.fillText(num(T.moves, p.ply - 1), W / 2, cy); }
-  else if (p.kind === 'slip') { stamp(`${num(T.moves, p.ply - 1)}??`, cy + 10, C.bad, '120px Anton', k >= SLIDE ? pop(k - SLIDE, 1.8) : 1); if (k >= SLIDE + 6) { ctx.fillStyle = C.ink; ctx.font = '700 48px Geist'; ctx.fillText('Looks natural. It loses.', W / 2, cy + 110); } }
+  else if (p.kind === 'slip') { stamp(`${num(T.moves, p.ply - 1)}??`, cy + 10, C.bad, '120px Anton', k >= SLIDE ? pop(k - SLIDE, 1.8) : 1); }
   else if (p.kind === 'quiz') {
-    stamp(`${T.me.toUpperCase()} TO PLAY: FIND THE WIN`, cy, C.ink, '76px Anton', 1);
-    // The countdown sits on the board, dimmed, so the eye stays on the position.
-    const left = 3 - Math.floor(k / (0.8 * FPS));
-    ctx.globalAlpha = 0.45; ctx.fillStyle = '#000'; ctx.fillRect(BX, BY, B, B); ctx.globalAlpha = 1;
-    stamp(String(Math.max(1, left)), BY + B / 2 + 120, C.hot, '340px Anton', pop(k % Math.round(0.8 * FPS), 1.7));
+    ctx.fillStyle = C.ink; ctx.font = '700 60px Geist'; ctx.fillText(`${T.me} to move. What wins?`, W / 2, cy);
+    // A thin bar under the board runs down while you look: time to think, without a countdown.
+    ctx.fillStyle = C.muted; ctx.fillRect(BX, BY + B + 24, B * (1 - k / (p.s * FPS)), 8);
   } else if (p.kind === 'punish' || p.kind === 'reply') stamp(`${num(T.moves, p.ply - 1)}${p.kind === 'punish' && !/[#]/.test(m.san) ? '!' : ''}`, cy + 10, p.kind === 'punish' ? C.good : C.ink, '112px Anton', p.kind === 'punish' && k >= SLIDE ? pop(k - SLIDE, 1.5) : 1);
-  else if (p.kind === 'end') stamp(T.win === 'mate' ? 'CHECKMATE!' : (/attack/.test(T.win) ? `${T.me.toUpperCase()} CRASHES THROUGH!` : `${T.me.toUpperCase()} WINS ${T.win.split(/[,:]/)[0].toUpperCase()}!`), cy + 20, C.gold, '104px Anton', pop(k, 1.9));
+  else if (p.kind === 'end') stamp(T.win === 'mate' ? 'CHECKMATE' : (/attack/.test(T.win) ? `${T.me.toUpperCase()} BREAKS THROUGH` : `${T.me.toUpperCase()} WINS ${T.win.split(/[,:]/)[0].toUpperCase()}`), cy + 20, C.hot, '104px Anton');
   ctx.fillStyle = C.hot; ctx.font = '700 42px Geist'; ctx.fillText('chesslabs.gg', W / 2, 1860);
   return cv.toDataURL('image/jpeg', 0.92);
 };
