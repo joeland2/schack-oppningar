@@ -5,7 +5,7 @@
 import { THEMES, themeOf } from './mistakes.js?v=20261213184709';
 import { banner, confetti } from './celebrate.js?v=20261213184709';
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-import { drawBoard, enableDrag } from './board.js?v=20261213184709';
+import { drawBoard, enableDrag, GLYPH } from './board.js?v=20261213184709';
 import { account, lichessAuth } from './lichess.js?v=20261213184709';
 import { isCC, nick, ccGameUrl } from './chesscom.js?v=20261213184709';
 import { gamesReady, storedGames, keepGame, engineEval, applyEvals, winPct, profileFromRaw, skillsOf, fineSkillsOf } from './profile.js?v=20261213184709';
@@ -18,7 +18,7 @@ const isMe = account()?.name?.toLowerCase() === name.toLowerCase(), who1 = esc(n
 const P = isMe ? { You: 'You', you: 'you', your: 'your', Your: 'Your', were: 'were', they: 'you', their: 'your' } : { You: who1, you: who1, your: `${who1}'s`, Your: `${who1}'s`, were: 'was', they: 'they', their: 'their' };
 const oppName = (cap) => (isMe ? `${cap ? 'Your' : 'your'} opponent` : esc(nick(g.players[side === 'white' ? 'black' : 'white'].user?.id || '') || `${cap ? 'Their' : 'their'} opponent`));
 const RED = 'var(--bad)', GREEN = 'var(--good)';
-const GLYPHS = { Inaccuracy: '?!', Mistake: '?', Blunder: '??' };
+const GLYPHS = { Inaccuracy: '?!', Mistake: '?', Blunder: '??', Miss: '✕' };
 const HOW = { mate: 'by mate', resign: 'by resignation', outoftime: 'on time', timeout: 'on time', draw: 'by agreement', stalemate: 'by stalemate', insufficientMaterialClaim: 'by insufficient material', repetition: 'by repetition' };
 
 let g = null, moves = [], fens = [], side = 'white', idx = 0, flip = false, focus = null, showBest = false;
@@ -167,10 +167,17 @@ function praiseOf(i) {
   return (prev === 'Mistake' || prev === 'Blunder') && lossAt(i) <= 2 ? 'Great' : null;
 }
 const PRAISE = { Brilliant: '!!', Great: '!' };
-const KINDS = [['Brilliant', '!!'], ['Great', '!'], ['Inaccuracy', '?!'], ['Mistake', '?'], ['Blunder', '??']];
+// The move's kind as in Chess.com's review: Lichess's slip, except that a slip right after the opponent's
+// mistake or blunder is a Miss (the chance was there and went), or the praise.
+function kindName(i) {
+  const j = g.analysis?.[i]?.judgment?.name, prev = g.analysis?.[i - 1]?.judgment?.name;
+  if (j && j !== 'Blunder' && (prev === 'Mistake' || prev === 'Blunder')) return 'Miss';
+  return j || praiseOf(i);
+}
+const KINDS = [['Brilliant', '!!'], ['Great', '!'], ['Inaccuracy', '?!'], ['Mistake', '?'], ['Miss', '✕'], ['Blunder', '??']];
 function tally() {
   const t = { me: {}, them: {} };
-  moves.forEach((_, i) => { const k = g.analysis[i]?.judgment?.name || praiseOf(i); if (k) { const s = t[mine(i) ? 'me' : 'them']; s[k] = (s[k] || 0) + 1; } });
+  moves.forEach((_, i) => { const k = kindName(i); if (k) { const s = t[mine(i) ? 'me' : 'them']; s[k] = (s[k] || 0) + 1; } });
   return t;
 }
 // The moves where the game swung most (20% or more), up to four, in the order they came.
@@ -234,12 +241,16 @@ function recap(s) {
 // The badge on the moved piece, as in the trainer: blunder, mistake, inaccuracy from the analysis,
 // best when it was the engine's own move, good otherwise; none without analysis.
 function kindOf(i) {
-  const j = g.analysis?.[i]?.judgment?.name;
+  const j = kindName(i);
   if (j) return j.toLowerCase();
   if (!g.analysis?.[i]) return null;
   const b = i > 0 ? g.analysis[i]?.best : null, m = moves[i];
-  return b && b.slice(0, 4) === m.from + m.to ? 'best' : 'good';
+  if (b && b.slice(0, 4) === m.from + m.to) return 'best';
+  // shortcut: Lichess has the best move only at slips, so elsewhere the chances lost stand in for it
+  const loss = lossAt(i);
+  return loss <= 1 ? 'best' : loss <= 3 ? 'excellent' : 'good';
 }
+const WORDS = { brilliant: 'Brilliant', great: 'Great move', best: 'Best move', excellent: 'Excellent', good: 'Good', inaccuracy: 'Inaccuracy', mistake: 'Mistake', miss: 'Miss', blunder: 'Blunder' };
 // Who is who: the player of each colour beside the board, the one at the bottom below it.
 // The eval bar beside the board: White's winning chances after the move shown, filled from the side at the
 // bottom, with Stockfish's number (pawns, or M and the moves to mate) at the end of the side ahead.
@@ -299,12 +310,12 @@ function drawPosition() {
   const bottom = (side === 'white') !== flip ? 'w' : 'b';
   drawBoard($('#board'), c, { side: bottom, last, arrows, mark: focus === null && idx && kindOf(idx - 1) ? { sq: moves[idx - 1].to, kind: kindOf(idx - 1) } : null });
   evalBar(bottom);
-  const i = idx - 1, j = g.analysis?.[i]?.judgment?.name;
+  const i = idx - 1, k = idx ? kindOf(i) : null;
   const fb = focus !== null && idx === focus ? bestMove(focus) : null;
   $('#here').innerHTML = focus !== null && idx === focus
     ? (fb && fb.san === moves[focus].san ? `${moveNo(focus)} <b>${fb.san}</b> was played here (green), the best move.` : `${moveNo(focus)} <b>${moves[focus].san}</b> was played here (red)${fb ? `; <b>${fb.san}</b> (green) was better` : ''}.`)
     : showBest ? (best ? `Best move here: <b>${best.san}</b> (green).${idx < moves.length ? ` ${moveNo(idx)} <b>${moves[idx].san}</b> was played.` : ''}` : c.isGameOver() ? 'The game ended here.' : 'Stockfish is looking…')
-    : idx ? `${moveNo(i)} <b>${moves[i].san}</b>${j ? ` <span class="gm-j j-${j}">${GLYPHS[j]} ${j.toLowerCase()}</span>` : ''}${g.analysis ? ` · ${P.your} chances ${Math.round(chanceAt(i))}%` : ''}` : 'The start position.';
+    : idx ? `${moveNo(i)} <b>${moves[i].san}</b>${k ? ` <span class="gm-kindnow k-${k}"><span class="mark k-${k} legend-badge">${GLYPH[k]}</span>${WORDS[k]}</span>` : ''}${g.analysis ? ` · ${P.your} chances ${Math.round(chanceAt(i))}%` : ''}` : 'The start position.';
   document.querySelectorAll('.gm-move').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === idx - 1));
   const cur = document.querySelector('.gm-move.on');
   // Keep the current move in view inside the move list only, never scrolling the page
@@ -349,7 +360,7 @@ function render() {
   $('#gm-strip').innerHTML = `<h1 class="gm-title">${king('w')}${who('white', 'White')} <small>${g.players.white.rating || ''}</small> <span>vs</span> ${king('b')}${who('black', 'Black')} <small>${g.players.black.rating || ''}</small></h1>
     <p class="gm-line">${g.opening?.name ? `<b>${esc(g.opening.name)}</b> · ` : ''}${g.speed} · ${new Date(g.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · <span class="${g.winner === side ? 'pf-good' : g.winner ? 'pf-bad' : ''}">${s.head}</span> · <a href="${isCC(name) ? ccGameUrl(g.id) : `https://lichess.org/${g.id}${side === 'black' ? '/black' : ''}`}" target="_blank" rel="noopener">On ${isCC(name) ? 'Chess.com' : 'Lichess'}</a></p>`;
   $('#gm-left').innerHTML = `<section class="gm-moves"><h2>Moves</h2><ol>${pairs.map((i) => `<li><span class="n">${i / 2 + 1}.</span>${[i, i + 1].filter((k) => k < moves.length).map((k) => {
-      const j = g.analysis?.[k]?.judgment?.name || praiseOf(k);
+      const j = kindName(k);
       return `<button type="button" class="gm-move${j ? ` j-${j}` : ''}" data-i="${k}">${moves[k].san}${j ? GLYPHS[j] || PRAISE[j] : ''}</button>`;
     }).join('')}</li>${notes(i)}`).join('')}</ol></section>`;
   $('#game').innerHTML = `

@@ -532,10 +532,12 @@ button:disabled { opacity: .4; cursor: not-allowed; }
 
 /* Move badges: on the square of the last move and after moves in the list */
 .mark[class*="k-"] { font: 700 11px/1 var(--font-body); color: #fff; letter-spacing: -0.04em; width: 30%; height: 30%; }
-.mark[class*="k-"] { font-size: clamp(9px, 2.2vw, 15px); }
-.mark.k-book svg { stroke: #fff; stroke-width: 2.2; }
-.k-brilliant { --k: #1baca6; } .k-best { --k: #5c9e3a; } .k-good { --k: #7d9f5f; } .k-book { --k: #a88865; }
-.k-inaccuracy { --k: #d6a21b; } .k-mistake { --k: #e07b24; } .k-blunder { --k: #ca3431; }
+.mark[class*="k-"] { font-size: clamp(10px, 2.6vw, 17px); width: 36%; height: 36%; top: 0; right: 0; }
+.mark.k-book svg, .mark.k-excellent svg { stroke: #fff; stroke-width: 2.2; }
+.nag svg { width: 1em; height: 1em; vertical-align: -.15em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* Chess.com's game review colours */
+.k-brilliant { --k: #26c2a3; } .k-great { --k: #749bbf; } .k-best { --k: #81b64c; } .k-excellent { --k: #96bc4b; } .k-good { --k: #95b776; } .k-book { --k: #d5a47d; }
+.k-inaccuracy { --k: #f7c631; } .k-mistake { --k: #ffa459; } .k-miss { --k: #ff7769; } .k-blunder { --k: #fa412d; }
 .mark[class*="k-"] { background: var(--k); }
 .nag { margin-left: 2px; font: 700 .75em var(--font-body); color: var(--k); }
 .why .verdict { background: color-mix(in srgb, var(--k) 12%, transparent); padding: 6px 10px !important; border-radius: 2px; }
@@ -3546,7 +3548,7 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .gm-j.j-Great, .gm-move.j-Great { color: var(--good); }
 .gm-recap p { margin: 0; line-height: 1.55; max-width: 65ch; }
 .gm-recap .gm-sum { font-size: 15px; }
-.gm-kinds { display: grid; grid-template-columns: auto repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center; text-align: center; }
+.gm-kinds { display: grid; grid-template-columns: auto repeat(6, minmax(0, 1fr)); gap: 4px; align-items: center; text-align: center; }
 .gm-kinds-who { text-align: left; padding-right: 6px; font: 600 11px var(--font-body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .gm-kind-h { display: grid; font: 700 14px var(--font-mono); }
 .gm-kind-h small { font: 500 9.5px var(--font-body); letter-spacing: .04em; color: var(--muted); }
@@ -3629,3 +3631,12 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .legal h2 { font-size: 1.15rem; margin: 32px 0 8px; }
 .legal p, .legal li { line-height: 1.6; }
 .legal ul { padding-left: 1.2em; display: grid; gap: 8px; }
+
+/* Game review: Miss in the move list, the kind of the move shown under the board, and the buttons the board's width */
+.gm-j.j-Miss, .gm-move.j-Miss, .gm-kind-h.j-Miss { color: var(--bad); } .gm-kind.j-Miss { background: var(--bad); }
+.gm-kindnow { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; font-weight: 700; vertical-align: middle; }
+.gm-kindnow .legend-badge { position: static; flex: none; width: 20px; height: 20px; font-size: 10px; animation: none; }
+.game-layout .controls { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.game-layout .controls button { min-width: 0; grid-column: span 2; }
+.game-layout .controls #best, .game-layout .controls #try { grid-column: span 5; white-space: nowrap; }
+.game-layout .controls #best[hidden] + #try { grid-column: span 10; }
