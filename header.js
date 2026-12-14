@@ -13,6 +13,8 @@
   const source = (() => { try {
     if (sessionStorage.getItem('chess-trainer-source')) return null;
     sessionStorage.setItem('chess-trainer-source', '1');
+    const ref = new URLSearchParams(location.search).get('ref'); // our own links say where they were posted (apps send no referrer)
+    if (ref) return ref.slice(0, 40);
     const host = document.referrer && new URL(document.referrer).hostname;
     return host && host !== location.hostname ? host.replace(/^www\./, '') : 'Direct';
   } catch { return null; } })();

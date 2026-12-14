@@ -6,7 +6,7 @@ const dir = new URL('../img/memes/', import.meta.url), memes = JSON.parse(readFi
 const m = memes[(+process.env.DAY || Math.floor(Date.now() / 864e5)) % memes.length];
 const tags = ['chess', 'chessmemes'], text = `${m.text}\n\nchesslabs.gg\n\n${tags.map((x) => '#' + x).join(' ')}`;
 const bytes = (s) => Buffer.byteLength(s), at = (s) => { const i = text.lastIndexOf(s); return { byteStart: bytes(text.slice(0, i)), byteEnd: bytes(text.slice(0, i)) + bytes(s) }; };
-const facets = [{ index: at('chesslabs.gg'), features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://chesslabs.gg' }] },
+const facets = [{ index: at('chesslabs.gg'), features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://chesslabs.gg/?ref=bsky' }] },
   ...tags.map((x) => ({ index: at('#' + x), features: [{ $type: 'app.bsky.richtext.facet#tag', tag: x }] }))];
 console.assert(text.length <= 300, 'Bluesky posts are at most 300 characters');
 console.log(m.file, '\n' + text);

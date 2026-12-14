@@ -12,7 +12,7 @@ const day = +process.env.DAY || Math.floor(Date.now() / 864e5), t = traps[(day +
 const me = t.side === 'w' ? 'White' : 'Black', them = t.side === 'w' ? 'Black' : 'White';
 const prize = t.win.split(":")[0], goal = prize === "mate" ? "mate" : prize.startsWith("a winning") ? `get ${prize}` : `win ${prize}`;
 const slip = `${Math.floor(t.slip / 2) + 1}${t.slip % 2 ? '...' : '.'}${moves[t.slip]}??`;
-const page = EVENING ? `traps/${t.slug}` : 'traps/daily', link = `${SITE}/${page}`, short = `chesslabs.gg/${page}`;
+const page = EVENING ? `traps/${t.slug}` : 'traps/daily', link = `${SITE}/${page}?ref=bsky`, short = `chesslabs.gg/${page}`;
 const tags = EVENING ? ['chess', 'chessopenings'] : ['chess', 'chesspuzzle'];
 const text = (EVENING
   ? `Do you know the ${t.name}? ${them} plays the natural-looking ${slip} and ${me} ${goal.startsWith('get ') ? `gets ${goal.slice(4)}` : `gets to ${goal}`}.\n\nPlay it yourself, move by move: ${short}`

@@ -18,7 +18,7 @@ execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080
 const link = 'chesslabs.gg/stars', tags = ['chess'];
 const text = `This week in pro chess (${dates})\n\nPlayer of the week: ${p.who}, ${sign(p.change)} in ${p.speed} over ${p.speedGames} games.${v ? `\nStreamer of the week: ${v.who}, ${sign(v.change)} in ${v.speed}.` : ''}\n\nTop blitz: ${top.slice(0, 3).map((r) => `${short(r.who)} ${r.blitz}`).join(', ')}\n\n${link} ${tags.map((x) => '#' + x).join(' ')}`;
 const bytes = (s) => Buffer.byteLength(s), at = (s) => { const i = text.lastIndexOf(s); return { byteStart: bytes(text.slice(0, i)), byteEnd: bytes(text.slice(0, i)) + bytes(s) }; };
-const facets = [{ index: at(link), features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://' + link }] },
+const facets = [{ index: at(link), features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://' + link + '?ref=bsky' }] },
   ...tags.map((x) => ({ index: at('#' + x), features: [{ $type: 'app.bsky.richtext.facet#tag', tag: x }] }))];
 console.assert(text.length <= 300, 'Bluesky posts are at most 300 characters');
 console.log(text);
