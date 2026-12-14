@@ -40,14 +40,53 @@
   .feature .sub { font: 400 44px/1.3 Geist, sans-serif; color: var(--mu); margin-top: 36px; max-width: 18em; }
   .feature .cta { display: inline-block; background: var(--ac); color: #12100e; padding: 22px 36px; border-radius: 999px; font: 600 36px Geist, sans-serif; }
   .feature .foot { margin-top: 64px; align-items: center; }
+  /* second looks, so one kind does not repeat one picture */
+  body.bars, body.dark { --bg: #12100e; --fg: #f4efe6; --mu: #a8a093; --ac: #ff6a2f; --ln: #2c2722; }
+  .bars .bl { list-style: none; padding: 0; margin-top: auto; display: grid; gap: 34px; }
+  .bars .bl li { display: grid; grid-template-columns: 250px 1fr 110px; align-items: center; gap: 28px; font-size: 34px; color: var(--mu); }
+  .bars .bl i { height: 34px; border-radius: 0 6px 6px 0; background: var(--ac); }
+  .bars .bl b { font: 400 64px Anton, sans-serif; color: var(--fg); text-align: right; }
+  .bars .foot { margin-top: 70px; }
+  body.say { --bg: #1d3b2e; --fg: #f4efe6; --mu: #a9bfb0; --ac: #ff8a57; }
+  .say .q { font: 400 150px/0.95 Anton, Impact, sans-serif; text-transform: uppercase; margin-top: auto; text-wrap: balance; }
+  .say .q em { font-style: normal; color: var(--ac); }
+  .say .lbl { margin-top: 40px; }
+  .say .foot { margin-top: 70px; }
+  .moves h1 { font-size: 96px; color: var(--ac); margin-top: 40px; }
+  body.moves { --bg: #f4efe6; --fg: #12100e; --mu: #6b6358; --ac: #e8541a; }
+  .moves ol { list-style: none; padding: 0; margin-top: auto; }
+  .moves ol li { font: 400 230px/1 Anton, Impact, sans-serif; white-space: nowrap; }
+  .moves ol li span { color: var(--mu); opacity: .45; font-size: .6em; margin-right: .15em; }
+  body.piece { --bg: #ff6a2f; --fg: #12100e; --mu: #4a2414; --ac: #f4efe6; }
+  .piece .kn { position: absolute; right: -60px; top: 60px; width: 860px; opacity: 1; filter: none; }
+  .piece h1 em { color: var(--ac); }
+  .piece .cta { background: #12100e; color: #f4efe6; }
   .feature .kn { position: absolute; right: -120px; top: 150px; width: 640px; opacity: .07; filter: invert(1); }
 </style></head><body>
 <div id="c" style="display:contents"></div>
 <script>
 const d = JSON.parse(new URLSearchParams(location.search).get('d')), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const head = (k) => `<div class="top">${esc(k)}<b>chesslabs<i>.gg</i></b></div>`;
-document.body.className = d.kind;
-document.getElementById('c').innerHTML = d.kind === 'pro' ? `${head('How the pros play')}
+document.body.className = `${d.kind} ${d.look || ''}`;
+const best = d.best ? `${esc(d.name)} scores <em>${esc(d.best[2])}</em> with the ${esc(d.best[0])}.` : `${esc(d.name)} plays like a <em>${esc(d.style)}</em>.`;
+document.getElementById('c').innerHTML = d.look === 'bars' ? `${head('How the pros play')}
+  <h1 id="h">${esc(d.name)}</h1>
+  <p class="st">${esc(d.style)} · overall ${esc(d.overall)}</p>
+  <ul class="bl">${d.skills.map(([l, v]) => `<li>${esc(l)}<i style="width:${parseInt(v) || 0}%"></i><b>${esc(v)}</b></li>`).join('')}</ul>
+  <div class="foot">What's your style?<small>Free at chesslabs.gg</small></div>`
+  : d.look === 'say' ? `${head('How the pros play')}
+  <p class="q" id="h">${best}</p>
+  <p class="lbl">${d.best ? `${esc(d.best[1])} games · ` : ''}${esc(d.acct)}</p>
+  <div class="foot">What's your style?<small>Free at chesslabs.gg</small></div>`
+  : d.look === 'moves' ? `${head('Learn it in 4 moves')}
+  <h1 id="h">${esc(d.name)}</h1>
+  <ol>${d.pairs.slice(0, 4).map((p, i) => `<li><span>${i + 1}.</span>${esc(p)}</li>`).join('')}</ol>
+  <div class="foot">Know the replies<small>chesslabs.gg</small></div>`
+  : d.look === 'piece' ? `<img class="kn" src="../pieces/b${esc(d.piece || 'N')}.svg" alt="">${head(d.kicker)}
+  <h1 id="h">${esc(d.head)} <em>${esc(d.accent)}</em></h1>
+  <p class="sub">${esc(d.sub)}</p>
+  <div class="foot"><span class="cta">${esc(d.cta)}</span></div>`
+  : d.kind === 'pro' ? `${head('How the pros play')}
   <h1 id="h">${esc(d.name)}</h1>
   <p class="st">${esc(d.style)}</p>
   <div class="ov"><span class="big">${esc(d.overall)}</span><span class="lbl">overall<br>${esc(d.title)}<br>${esc(d.acct)}</span></div>
@@ -63,7 +102,7 @@ document.getElementById('c').innerHTML = d.kind === 'pro' ? `${head('How the pro
   <h1 id="h">${esc(d.head)} <em>${esc(d.accent)}</em></h1>
   <p class="sub">${esc(d.sub)}</p>
   <div class="foot"><span class="cta">${esc(d.cta)}</span></div>`;
-const fit = () => { const h = document.getElementById('h'), max = d.kind === 'feature' ? 560 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
+const fit = () => { const h = document.getElementById('h'), max = d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
 fit(); document.fonts.ready.then(fit); // long names shrink to fit
 </script>
 </body></html>
