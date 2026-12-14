@@ -74,6 +74,14 @@
   .style .gw b { display: block; font: 500 22px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--ac); margin-bottom: 12px; }
   .style .gw p { font: 400 34px/1.3 Geist, sans-serif; }
   .style .foot { margin-top: 52px; }
+  /* meme: a setup line and a big punchline, made to be shared; d.tone as for style */
+  body.meme.cream { --bg: #f4efe6; --fg: #12100e; --mu: #6b6358; --ac: #e8541a; }
+  body.meme.orange { --bg: #ff6a2f; --fg: #12100e; --mu: #4a2414; --ac: #f4efe6; }
+  body.meme.green { --bg: #1d3b2e; --fg: #f4efe6; --mu: #a9bfb0; --ac: #ff8a57; }
+  .meme .set { font: 600 62px/1.2 Geist, sans-serif; margin-top: 120px; max-width: 15em; text-wrap: balance; }
+  .meme h1 { font-size: 150px; margin-top: auto; color: var(--ac); text-transform: none; }
+  .meme .kn { position: absolute; right: -40px; bottom: 260px; width: 520px; opacity: .1; }
+  .meme .foot { margin-top: 70px; }
 </style></head><body>
 <div id="c" style="display:contents"></div>
 <script>
@@ -81,7 +89,11 @@ const d = JSON.parse(new URLSearchParams(location.search).get('d')), esc = (s) =
 const head = (k) => `<div class="top">${esc(k)}<b>chesslabs<i>.gg</i></b></div>`;
 document.body.className = `${d.kind} ${d.look || d.tone || ''}`;
 const best = d.best ? `${esc(d.name)} scores <em>${esc(d.best[2])}</em> with the ${esc(d.best[0])}.` : `${esc(d.name)} plays like a <em>${esc(d.style)}</em>.`;
-document.getElementById('c').innerHTML = d.kind === 'style' ? `${head(`Chess styles · ${d.n} of ${d.of}`)}
+document.getElementById('c').innerHTML = d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">${head('Chess memes')}
+  <p class="set">${esc(d.top)}</p>
+  <h1 id="h">${esc(d.bot)}</h1>
+  <div class="foot">Send it to your chess friend<small>chesslabs.gg</small></div>`
+  : d.kind === 'style' ? `${head(`Chess styles · ${d.n} of ${d.of}`)}
   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(d.icon)}"/></svg>
   <p class="kick">Are you ${esc(d.a || 'a')}</p>
   <h1 id="h">${esc(d.name)}?</h1>
@@ -121,7 +133,7 @@ document.getElementById('c').innerHTML = d.kind === 'style' ? `${head(`Chess sty
   <h1 id="h">${esc(d.head)} <em>${esc(d.accent)}</em></h1>
   <p class="sub">${esc(d.sub)}</p>
   <div class="foot"><span class="cta">${esc(d.cta)}</span></div>`;
-const fit = () => { const h = document.getElementById('h'), max = d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
+const fit = () => { const h = document.getElementById('h'), max = d.kind === 'meme' ? 640 : d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
 fit(); document.fonts.ready.then(fit); // long names shrink to fit
 </script>
 </body></html>
