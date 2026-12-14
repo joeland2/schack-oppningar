@@ -2,13 +2,13 @@
 // decided it (yours and your opponent's mistakes, with the better move), and a short read of what
 // went well and what went badly. The game comes from the games kept for the profile, or straight
 // from Lichess. A game without analysis can be analysed here with Stockfish in a few seconds.
-import { THEMES, themeOf } from './mistakes.js?v=20261213184709';
-import { banner, confetti } from './celebrate.js?v=20261213184709';
+import { THEMES, themeOf } from './mistakes.js?v=20261214085002';
+import { banner, confetti } from './celebrate.js?v=20261214085002';
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.0.0/+esm';
-import { drawBoard, enableDrag, GLYPH } from './board.js?v=20261213184709';
-import { account, lichessAuth } from './lichess.js?v=20261213184709';
-import { isCC, nick, ccGameUrl } from './chesscom.js?v=20261213184709';
-import { gamesReady, storedGames, keepGame, engineEval, applyEvals, winPct, profileFromRaw, skillsOf, fineSkillsOf } from './profile.js?v=20261213184709';
+import { drawBoard, enableDrag, GLYPH } from './board.js?v=20261214085002';
+import { account, lichessAuth } from './lichess.js?v=20261214085002';
+import { isCC, nick, ccGameUrl } from './chesscom.js?v=20261214085002';
+import { gamesReady, storedGames, keepGame, engineEval, applyEvals, winPct, profileFromRaw, skillsOf, fineSkillsOf } from './profile.js?v=20261214085002';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -498,7 +498,7 @@ async function tryMove(from, to) {
 async function maiaReply(t) {
   t.busy = true; drawTry();
   const legal = t.c.moves({ verbose: true });
-  const { maia3Move } = await import('./maia3.js?v=20261213184709'), { maiaMove, MAIA_MAX } = await import('./maia.js?v=20261213184709'); // loaded on the first move only: the nets are big
+  const { maia3Move } = await import('./maia3.js?v=20261214085002'), { maiaMove, MAIA_MAX } = await import('./maia.js?v=20261214085002'); // loaded on the first move only: the nets are big
   let r = null;
   try { r = (await within(20000, maia3Move(t.c.fen(), legal, t.rating, t.rating))).move; } catch (e) { console.warn(e); }
   if (!r && t.rating < MAIA_MAX + 100) try { r = (await within(15000, maiaMove(t.rating, [t.c.fen()], legal))).move; } catch (e) { console.warn(e); }
