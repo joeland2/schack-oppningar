@@ -82,6 +82,18 @@
   .meme h1 { font-size: 150px; margin-top: auto; color: var(--ac); text-transform: none; }
   .meme .kn { position: absolute; right: -40px; bottom: 260px; width: 520px; opacity: .1; }
   .meme .foot { margin-top: 70px; }
+  /* week: the pros' week, from week.json: the player of the week, then the top blitz ratings and their change */
+  body.week { --bg: #f4efe6; --fg: #12100e; --mu: #6b6358; --ac: #e8541a; --ln: #ddd4c4; }
+  .week .kick { font: 500 26px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mu); margin-top: 70px; }
+  .week h1 { font-size: 150px; margin-top: 12px; }
+  .week .st { font: 600 44px/1.2 Geist, sans-serif; color: var(--ac); margin-top: 18px; }
+  .week .rk { list-style: none; padding: 30px 0 0; margin-top: auto; border-top: 2px solid var(--ln); display: grid; gap: 14px; }
+  .week .rk li { display: grid; grid-template-columns: 60px 1fr 150px 120px; align-items: baseline; font: 600 44px Geist, sans-serif; }
+  .week .rk span { font: 500 28px 'Geist Mono', monospace; color: var(--mu); }
+  .week .rk b { font: 400 60px Anton, sans-serif; text-align: right; }
+  .week .rk i { font: 500 30px 'Geist Mono', monospace; font-style: normal; text-align: right; color: var(--mu); }
+  .week .rk i.up { color: #1d7a45; } .week .rk i.dn { color: #c2410c; }
+  .week .foot { margin-top: 56px; }
 </style></head><body>
 <div id="c" style="display:contents"></div>
 <script>
@@ -89,7 +101,13 @@ const d = JSON.parse(new URLSearchParams(location.search).get('d')), esc = (s) =
 const head = (k) => `<div class="top">${esc(k)}<b>chesslabs<i>.gg</i></b></div>`;
 document.body.className = `${d.kind} ${d.look || d.tone || ''}`;
 const best = d.best ? `${esc(d.name)} scores <em>${esc(d.best[2])}</em> with the ${esc(d.best[0])}.` : `${esc(d.name)} plays like a <em>${esc(d.style)}</em>.`;
-document.getElementById('c').innerHTML = d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">${head('Chess memes')}
+document.getElementById('c').innerHTML = d.kind === 'week' ? `${head(d.dates)}
+  <p class="kick">${esc(d.title)}</p>
+  <h1 id="h">${esc(d.who)}</h1>
+  <p class="st">${esc(d.why)}</p>
+  <ul class="rk">${d.rows.map(([n, r, c], i) => `<li><span>${i + 1}</span>${esc(n)}<b>${esc(r)}</b><i class="${c > 0 ? 'up' : c < 0 ? 'dn' : ''}">${c > 0 ? '+' : ''}${esc(c)}</i></li>`).join('')}</ul>
+  <div class="foot">Top blitz of the pros we follow<small>chesslabs.gg/stars</small></div>`
+  : d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">${head('Chess memes')}
   <p class="set">${esc(d.top)}</p>
   <h1 id="h">${esc(d.bot)}</h1>
   <div class="foot">Send it to your chess friend<small>chesslabs.gg</small></div>`
@@ -133,7 +151,7 @@ document.getElementById('c').innerHTML = d.kind === 'meme' ? `<img class="kn" sr
   <h1 id="h">${esc(d.head)} <em>${esc(d.accent)}</em></h1>
   <p class="sub">${esc(d.sub)}</p>
   <div class="foot"><span class="cta">${esc(d.cta)}</span></div>`;
-const fit = () => { const h = document.getElementById('h'), max = d.kind === 'meme' ? 640 : d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
+const fit = () => { const h = document.getElementById('h'), max = d.kind === 'week' ? 300 : d.kind === 'meme' ? 640 : d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
 fit(); document.fonts.ready.then(fit); // long names shrink to fit
 </script>
 </body></html>
