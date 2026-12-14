@@ -17,7 +17,7 @@ const TAGS = '#chess #chesstok #chessopenings #chesstips #chessgame #schack';
 // Trap videos: the bot's own caption (video_post.mjs, DRY_RUN), with the link pointed at the bio.
 const videos = readdirSync(root + 'videos').filter((f) => f.endsWith('.mp4')).sort().map((f) => ['trap', () => {
   const slug = f.replace('.mp4', ''), day = readdirSync(root + 'videos').filter((x) => x.endsWith('.mp4')).sort().indexOf(f);
-  const [, ...cap] = execFileSync('node', ['tools/video_post.mjs'], { cwd: root, env: { ...process.env, DRY_RUN: '1', DAY: String(day) } }).toString().trim().split('\n');
+  const [, ...cap] = execFileSync('node', ['tools/video_post.mjs'], { cwd: root, env: { ...process.env, DRY_RUN: '1', DAY: String(day || 10) } // DAY=0 is falsy there and means today }).toString().trim().split('\n');
   // Reel cover: the trap picture centred on 9:16, so Instagram's 3:4 grid crop keeps all of it.
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', `${root}img/ig/traps-${slug}.png`, '-vf', 'pad=1080:1920:0:285:0x12100e', `${out}${slug}-cover.png`]);
   // TikTok shows a video's first frame on the profile grid: open on the cover for 0.2 s.
