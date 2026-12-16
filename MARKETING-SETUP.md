@@ -1,13 +1,14 @@
 # Automatisk marknadsföring: det du gör en gång
 
-Varje dag kl 10 svensk tid (09:00 UTC) postar GitHub Actions följande:
+Varje dag postar GitHub Actions följande (svensk vintertid):
 
-| Var | Vad |
-|---|---|
-| Bluesky | Dagens fälla: bild, text och länk till chesslabs.gg/traps/daily |
-| Instagram (bildinlägg) | Dagens fälla, samma bild |
-| Instagram Reels | En fällvideo från `videos/`, en ny varje dag |
-| TikTok | Samma fällvideo |
+| När | Var | Vad |
+|---|---|---|
+| 10 | Bluesky | Dagens fälla: bild, text och länk till chesslabs.gg/traps/daily |
+| 14 | Bluesky, Instagram-story och Instagram-inlägg | En tecknad meme |
+| 18 | Bluesky och Instagram-story | En textmeme |
+
+Övriga Instagram-inlägg och TikTok ligger schemalagda i Later.
 
 En plattform som saknar nycklar hoppas över. Bara det du har satt upp postas.
 
@@ -104,7 +105,7 @@ TikTok tillåter automatiska inlägg via sitt Content Posting API. **Tills TikTo
 
 ## Steg 4: provkör
 
-1. Gå till github.com/joeland2/schack-oppningar → **Actions** → "Daily posts (Bluesky, Instagram, TikTok)" → **Run workflow**.
+1. Gå till github.com/joeland2/schack-oppningar → **Actions** → "Daily posts (Bluesky, Instagram memes)" → **Run workflow**.
 2. Öppna körningen. Varje steg visar en av följande:
    - **"posted"**: det fungerade.
    - **"skipped (MARKETING-SETUP.md, step N)"**: nycklar saknas. Gör steg N.

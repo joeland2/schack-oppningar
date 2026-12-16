@@ -1,12 +1,13 @@
-// Chess memes to share, one picture and caption each: node tools/meme_pack.mjs (needs Chrome; only the pictures not made yet, ALL=1 for every one) -> img/memes/meme-NN.png + memes.json (the Bluesky bot's list) and later-pack/memes.json (captions for Later)
+// Chess memes to share, one picture and caption each: node tools/meme_pack.mjs (needs Chrome; only the pictures not made yet, ALL=1 for every one) -> img/memes/meme-NN.png, the same as a story in img/memes/story/ + memes.json (the Bluesky bot's list) and later-pack/memes.json (captions for Later)
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { root } from './page-shell.mjs';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', out = root + 'img/memes/';
-mkdirSync(out, { recursive: true });
+mkdirSync(out + 'story/', { recursive: true });
 // [setup, punchline, piece], or { top, rows: [[tag, text]], piece } for levels, nope/yes and starter packs,
-// or a drawing from meme-scenes.js: { scene: 'distracted', top, labels: [the other queen, the king, his own queen] } or { scene: 'pain', top, bot }
+// or a drawing from meme-scenes.js: { scene: 'distracted', top, labels: [the other queen, the king, his own queen] } or { scene: 'pain', top, bot },
+// { scene: 'buttons', top, labels: [left button, right button] } or { scene: 'mind', top, labels: ['a claim.\nChange my mind.'] }, at most 3 lines of about 18 letters
 const MEMES = [
   ['Me: I\'ll play solid today.', 'Move 6: sacrifices a knight for vibes', 'N'],
   ['Me: hangs my queen.', 'Also me: "it\'s a gambit"', 'Q'],
@@ -106,14 +107,31 @@ const MEMES = [
   { scene: 'pain', top: 'When you\'re a rook up', bot: 'and it\'s stalemate' },
   { scene: 'distracted', top: 'This one will fix my rating', labels: ['A new\nopening course', 'Me', 'The 6 I\nnever opened'] },
   { scene: 'pain', top: '"Want to see my best game?"', bot: 'Blunders on move 5' },
+  { scene: 'buttons', top: 'Me at 1 AM', labels: ['Go to bed', 'Rematch'] },
+  { scene: 'mind', top: 'I will not be taking questions', labels: ['Stalemate should\ncount as a win.\nChange my mind.'] },
+  { scene: 'distracted', top: 'I saw it one second too late', labels: ['A check', 'Me', 'Mate in one'] },
+  { scene: 'buttons', top: 'Down a queen and a rook', labels: ['Resign', 'Hope for\nstalemate'] },
+  { scene: 'mind', top: 'Ask anyone who plays it', labels: ['The London is\na personality.\nChange my mind.'] },
+  { scene: 'pain', top: 'When you premove the recapture', bot: 'and they didn\'t take' },
+  { scene: 'buttons', top: 'Nothing good ever came from that pawn', labels: ['Take the\nfree pawn', 'Ask why\nit\'s free'] },
+  { scene: 'mind', top: 'My whole training plan', labels: ['"One more game"\nis studying.\nChange my mind.'] },
+  { scene: 'distracted', top: 'Preparation is for other people', labels: ['1. g4', 'Me', '30 hours\nof prep'] },
+  { scene: 'buttons', top: 'After losing to a 900', labels: ['"Good game"', 'What I\nreally think'] },
+  { scene: 'mind', top: 'I had a better position', labels: ['Losing on time\nis not losing.\nChange my mind.'] },
+  { scene: 'pain', top: 'When your friend learns chess in a week', bot: 'and beats you' },
+  { scene: 'buttons', top: 'Move 6, every game', labels: ['Castle', 'Sacrifice\nthe knight'] },
+  { scene: 'mind', top: 'Said by someone who just lost a bishop', labels: ['Knights beat\nbishops.\nChange my mind.'] },
+  { scene: 'distracted', top: 'Up a full rook, by the way', labels: ['A trick that\nloses my rook', 'Me', 'Just trading\npieces'] },
+  { scene: 'pain', top: 'When you blunder', bot: 'and they blunder back, and you miss it' },
 ];
 const TONES = ['dark', 'cream', 'orange', 'green'];
 const norm = (m) => (Array.isArray(m) ? { top: m[0], bot: m[1], piece: m[2] } : m), say = ({ top, bot, rows }) => (rows ? `${top}\n${rows.map(([t, x]) => `${t}: ${x}`).join('\n')}` : [top, bot].filter(Boolean).join('\n'));
-const one = (s) => s.replace('\n', ' '), alt = (m) => (m.labels ? `${m.top}. A chess king, "${one(m.labels[1])}", turns to look at another queen, "${one(m.labels[0])}", while his own queen, "${one(m.labels[2])}", stares at him.` : m.scene ? `${say(m)}\nA chess king with a mug at his laptop, smiling through the pain.` : undefined);
+const one = (s) => s.replaceAll('\n', ' ');
+const alt = (m) => (m.scene === 'mind' ? `A smug chess king behind a table. His sign says: "${one(m.labels[0])}"` : m.scene === 'buttons' ? `${m.top}. A sweating chess king has to pick one of two red buttons: "${one(m.labels[0])}" or "${one(m.labels[1])}".` : m.labels ? `${m.top}. A chess king, "${one(m.labels[1])}", turns to look at another queen, "${one(m.labels[0])}", while his own queen, "${one(m.labels[2])}", stares at him.` : m.scene ? `${say(m)}\nA chess king with a mug at his laptop, smiling through the pain.` : undefined);
 const name = (m, n) => `meme-${String(n + 1).padStart(2, '0')}.png`;
 const posts = MEMES.map(norm).map((m, n) => {
   const file = name(m, n), d = { kind: 'meme', tone: TONES[n % 4], ...m }, top = say(m), bot = '';
-  if (process.env.ALL || !existsSync(out + file)) execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=8000', '--allow-file-access-from-files', `--screenshot=${out}${file}`, `file://${root}tools/post-card.html?${new URLSearchParams({ d: JSON.stringify(d) })}`], { stdio: 'ignore' });
+  for (const [f, height, story] of [[file, 1350], ['story/' + file, 1920, 1]]) if (process.env.ALL || !existsSync(out + f)) execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', `--window-size=1080,${height}`, '--virtual-time-budget=8000', '--allow-file-access-from-files', `--screenshot=${out}${f}`, `file://${root}tools/post-card.html?${new URLSearchParams({ d: JSON.stringify({ ...d, story }) })}`], { stdio: 'ignore' });
   return { file: out + file, caption: `${top} 😅\n\nTag the chess friend who does this.\n\nSee your own habits from your Lichess or Chess.com games, free: chesslabs.gg\n\n#chess #chessmemes #chesstok #chessplayer #chesshumor #schack` };
 });
 writeFileSync(root + 'later-pack/memes.json', JSON.stringify(posts, null, 1));

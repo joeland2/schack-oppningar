@@ -1,10 +1,8 @@
 import { readFileSync } from 'node:fs';
-// Posts one chess meme a day to Bluesky, in turn, from img/memes (made by tools/meme_pack.mjs). Run by .github/workflows/bluesky.yml.
+import { meme as m, dir } from './meme_of_day.mjs';
+// Posts the meme of the moment (meme_of_day.mjs) to Bluesky, from img/memes (made by tools/meme_pack.mjs). Run by .github/workflows/bluesky.yml.
 // Needs BSKY_HANDLE and BSKY_APP_PASSWORD. DRY_RUN=1 only prints.
 const API = 'https://bsky.social/xrpc', { BSKY_HANDLE: handle, BSKY_APP_PASSWORD: password, DRY_RUN } = process.env;
-const dir = new URL('../img/memes/', import.meta.url), memes = JSON.parse(readFileSync(new URL('memes.json', dir)));
-// Every other day a meme with a drawing, the days between one with only text.
-const day = +process.env.DAY || Math.floor(Date.now() / 864e5), list = memes.filter((m) => !!m.scene === (day % 2 === 0)), m = list[Math.floor(day / 2) % list.length];
 const tags = ['chess', 'chessmemes'], text = `${m.text}\n\nchesslabs.gg\n\n${tags.map((x) => '#' + x).join(' ')}`;
 const bytes = (s) => Buffer.byteLength(s), at = (s) => { const i = text.lastIndexOf(s); return { byteStart: bytes(text.slice(0, i)), byteEnd: bytes(text.slice(0, i)) + bytes(s) }; };
 const facets = [{ index: at('chesslabs.gg'), features: [{ $type: 'app.bsky.richtext.facet#link', uri: 'https://chesslabs.gg/?ref=bsky' }] },

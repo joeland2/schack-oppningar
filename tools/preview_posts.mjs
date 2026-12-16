@@ -10,12 +10,12 @@ const html = await (await fetch('https://chesslabs.gg/traps/daily.html')).text()
 const traps = JSON.parse(html.match(/id="daily-data">([\s\S]*?)<\/script>/)[1]), rows = [];
 for (let d = today; d < today + days; d++) {
   const date = new Date(d * 864e5).toISOString().slice(0, 10);
-  const bsky = run('bluesky', d), bskyEve = execFileSync('node', ['tools/bluesky_post.mjs'], { cwd: root, env: { ...process.env, DRY_RUN: '1', DAY: String(d), EVENING: '1' } }).toString().trim(), ig = run('instagram', d), [file, ...cap] = run('video', d).split('\n');
+  const bsky = run('bluesky', d), memes = ['', '1'].map((EVENING) => execFileSync('node', ['tools/instagram_meme.mjs'], { cwd: root, env: { ...process.env, DRY_RUN: '1', DAY: String(d), EVENING } }).toString().trim().split('\n')), ig = run('instagram', d), [file, ...cap] = run('video', d).split('\n');
   const t = traps[d % traps.length];
   rows.push(`<section><h2>${date} </h2><div class="cols">
   <div><h3>Morgon kl 10: Bluesky</h3><img src="https://chesslabs.gg/img/og/traps-${t.slug}.png" alt=""><pre>${esc(bsky)}</pre></div>
   <div><h3>Morgon kl 10: Instagram</h3><img src="https://chesslabs.gg/img/og/traps-${t.slug}.png" alt=""><pre>${esc(ig)}</pre></div>
-  <div><h3>Kväll kl 18: Bluesky</h3><img src="https://chesslabs.gg/img/og/traps-${traps[(d + Math.floor(traps.length / 2)) % traps.length].slug}.png" alt=""><pre>${esc(bskyEve)}</pre></div>
+  ${memes.map(([file, ...cap], i) => `<div><h3>${i ? 'Kväll kl 18' : 'Eftermiddag kl 14'}: meme, Bluesky + story${i ? '' : ' + Instagram'}</h3><img src="img/memes/${file.trim()}" alt=""><pre>${esc(cap.join('\n').trim())}</pre></div>`).join('')}
   <div><h3>Kväll kl 18: Reels + TikTok</h3><video src="videos/${file}" controls preload="none" muted></video><pre>${esc(cap.join('\n').trim())}</pre></div>
 </div></section>`);
 }

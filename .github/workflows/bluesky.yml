@@ -1,9 +1,9 @@
-# Bluesky posts, three a day: the trap of the day (09:00 UTC), a chess meme (13:00 UTC, tools/bluesky_meme.mjs) and another trap (17:00 UTC),
-# and on Mondays the pros' week (11:00 UTC, tools/bluesky_week.mjs).
-# Instagram and TikTok are scheduled in Later instead (tools/later_pack.mjs), so the bot no longer posts there.
+# Three posts a day: the trap of the day (09:00 UTC, Bluesky) and two chess memes (13:00 and 17:00 UTC, Bluesky and Instagram stories;
+# the 13:00 one is also an Instagram post), and on Mondays the pros' week (11:00 UTC, tools/bluesky_week.mjs, Bluesky).
+# The other Instagram posts and TikTok are scheduled in Later instead (tools/later_pack.mjs).
 # Setup and every secret it needs: MARKETING-SETUP.md. A platform whose secrets are missing is skipped;
 # one that fails does not stop the others. By hand: pick the slot, and optionally one platform.
-name: Daily posts (Bluesky)
+name: Daily posts (Bluesky, Instagram memes)
 on:
   schedule:
     - cron: '0 9 * * *'
@@ -19,12 +19,12 @@ on:
       only:
         description: 'Only this platform (empty: all)'
         type: choice
-        options: ['', bluesky]
+        options: ['', bluesky, instagram]
 env:
   EVENING: ${{ (github.event.schedule == '0 17 * * *' || inputs.slot == 'evening') && '1' || '' }}
   WEEK: ${{ (github.event.schedule == '0 11 * * 1' || inputs.slot == 'week') && '1' || '' }}
   CHROME: google-chrome
-  MEME: ${{ (github.event.schedule == '0 13 * * *' || inputs.slot == 'meme') && '1' || '' }}
+  MEME: ${{ (github.event.schedule == '0 13 * * *' || github.event.schedule == '0 17 * * *' || inputs.slot == 'meme' || inputs.slot == 'evening') && '1' || '' }}
 jobs:
   post:
     runs-on: ubuntu-latest
@@ -39,3 +39,9 @@ jobs:
         env:
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+      - name: Instagram
+        if: always() && env.MEME && (!inputs.only || inputs.only == 'instagram')
+        run: node tools/instagram_meme.mjs
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}

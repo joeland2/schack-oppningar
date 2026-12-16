@@ -104,6 +104,13 @@
   .meme.scene .set { margin: 52px 0 44px; }
   .wm { font: 600 28px Geist, sans-serif; text-anchor: end; fill: #12100e; opacity: .6; }
   .lb { font: 800 54px Geist, sans-serif; text-anchor: middle; fill: #fff; stroke: #12100e; stroke-width: 14px; stroke-linejoin: round; paint-order: stroke fill; }
+  .sg { font: 800 76px Geist, sans-serif; text-anchor: middle; fill: #12100e; }
+  /* d.story: the same meme as a 1080x1920 story, words clear of Instagram's own bars at the top and bottom */
+  html.story, html.story body { height: 1920px; }
+  html.story body.meme { padding-block: 270px 350px; }
+  html.story body.meme.scene { padding-block: 200px 0; justify-content: start; }
+  html.story .meme.scene .ph { flex: none; height: auto; }
+  html.story .meme.scene .set { margin: 40px 0 44px; }
   .meme .rows b { font: 400 1em/1 Anton, Impact, sans-serif; }
 </style></head><body>
 <div id="c" style="display:contents"></div>
@@ -111,6 +118,7 @@
 <script>
 const d = JSON.parse(new URLSearchParams(location.search).get('d')), esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const head = (k) => `<div class="top">${esc(k)}<b>chesslabs<i>.gg</i></b></div>`;
+document.documentElement.classList.toggle('story', !!d.story);
 document.body.className = `${d.kind} ${d.look || d.tone || ''}${d.scene ? ' scene' : ''}`;
 const best = d.best ? `${esc(d.name)} scores <em>${esc(d.best[2])}</em> with the ${esc(d.best[0])}.` : `${esc(d.name)} plays like a <em>${esc(d.style)}</em>.`;
 document.getElementById('c').innerHTML = d.kind === 'week' ? `${head(d.dates)}
@@ -119,7 +127,7 @@ document.getElementById('c').innerHTML = d.kind === 'week' ? `${head(d.dates)}
   <p class="st">${esc(d.why)}</p>
   <ul class="rk">${d.rows.map(([n, r, c], i) => `<li><span>${i + 1}</span>${esc(n)}<b>${esc(r)}</b><i class="${c > 0 ? 'up' : c < 0 ? 'dn' : ''}">${c > 0 ? '+' : ''}${esc(c)}</i></li>`).join('')}</ul>
   <div class="foot">Top blitz of the pros we follow<small>chesslabs.gg/stars</small></div>`
-  : d.scene ? `${d.labels ? '' : `<p class="set" id="h">${esc(d.top)}<br>${esc(d.bot)}</p>`}
+  : d.scene ? `${d.labels && !d.story ? '' : `<p class="set" id="h">${esc(d.top)}${d.bot ? `<br>${esc(d.bot)}` : ''}</p>`}
   ${memeScene(d.scene, d.labels)}`
   : d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">
   <p class="set">${esc(d.top)}</p>
