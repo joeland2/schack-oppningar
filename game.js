@@ -232,7 +232,7 @@ function recap(s) {
       <p>${whoDid(x.i, true)} ${say(x.i)}${j ? whatHappened(x.i) : ''}.${best ? ` <span class="gm-tp-best">Better: ${say(x.i, best, true)}.</span>` : ''}</p></div></li>`;
   };
   return `<section class="gm-story gm-recap"><p class="gm-sum">${summary(s)}</p>
-    <div class="gm-kinds" role="table" aria-label="Moves by kind"><span></span>${KINDS.map(([k, glyph]) => `<span class="gm-kind-h j-${k}" title="${k}">${glyph}<small>${{ Brilliant: 'Brill.', Inaccuracy: 'Inacc.' }[k] || k}</small></span>`).join('')}${cells(isMe ? 'You' : who1, t.me)}${cells(isMe ? 'Opponent' : 'Other', t.them)}</div>
+    <div class="gm-kinds" role="table" aria-label="Moves by kind"><span></span>${KINDS.map(([k, glyph]) => `<span class="gm-kind-h j-${k}" title="${k}">${glyph}<small>${{ Brilliant: 'Brill.', Inaccuracy: 'Inacc.', Mistake: 'Mist.', Blunder: 'Blun.' }[k] || k}</small></span>`).join('')}${cells(isMe ? 'You' : who1, t.me)}${cells(isMe ? 'Opponent' : 'Other', t.them)}</div>
     ${tp.length ? `<h2>Turning points</h2><ol class="gm-tps">${tp.map(card).join('')}</ol>` : ''}
     ${isMe ? `<h2>Tips for next game</h2><ul class="gm-tips">${tips(s).map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}</section>`;
 }

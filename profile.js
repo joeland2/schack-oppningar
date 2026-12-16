@@ -1369,6 +1369,7 @@ function shareHtml(name, t) {
   const url = encodeURIComponent(cardUrl(name)), text = encodeURIComponent(shareText(t));
   return `<details class="pf-dl pf-share"><summary title="Share your card" aria-label="Share your card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>Share</summary>
     <div class="pf-dl-menu" role="group" aria-label="Share">
+      ${window.earlyAccess?.() ? '<button type="button" data-share="story" title="Your style and card, sized for Instagram, TikTok and Snapchat stories">Story image</button>' : ''}
       <button type="button" data-share="friend">Compare with a friend</button>
       <a data-share="x" href="https://twitter.com/intent/tweet?text=${text}&url=${url}" target="_blank" rel="noopener">Share on X</a>
       <a data-share="reddit" href="https://www.reddit.com/submit?url=${url}&title=${text}" target="_blank" rel="noopener">Share on Reddit</a>
@@ -1379,7 +1380,7 @@ function shareHtml(name, t) {
       <p class="pf-share-note" aria-live="polite"></p>
     </div></details>`;
 }
-function bindShare(name, t) {
+function bindShare(name, p, t, skills) {
   const box = document.querySelector('.pf-share'); if (!box) return;
   const note = box.querySelector('.pf-share-note');
   const copy = async (url, say) => { try { await navigator.clipboard.writeText(url); note.textContent = say; } catch { prompt('Copy the link', url); } };
@@ -1387,6 +1388,7 @@ function bindShare(name, t) {
     const b = e.target.closest('[data-share]'); if (!b) return;
     const k = b.dataset.share; window.track?.('card', `${nick(name)} · share ${k}`);
     if (['x', 'reddit', 'more'].includes(k)) box.open = false;
+    if (k === 'story') return storyPng(name, p, t, skills, b);
     if (k === 'wanted') { const r = RIVALS.get(name)?.find((x) => x.n >= NEMESIS_MIN && x.score < 0.5); return r ? wantedPng(name, r, b) : (note.textContent = 'No nemesis yet: nobody you met 5 times or more does better than you.'); }
     if (k === 'embed') copy(`<a href="${cardUrl(name)}"><img src="https://chesslabs.gg/card/${nick(name)}.png" alt="${nick(name)}'s chess card on Chess Labs" width="600"></a>`, 'Embed code copied. Paste it in your blog, forum post or profile.');
     if (k === 'discord') copy(cardUrl(name), 'Link copied. Paste it in Discord and it shows your card.');
@@ -1621,6 +1623,24 @@ async function cardPng(name, p, t, skills, detail, btn) {
     const canvas = await cardImage(cardLook(), name, p, t, skills, detail, plain(portrait(name, p, skills, false)));
     const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/png')), file = new File([blob], `${nick(name)}-chess-${detail ? 'profile' : 'card'}-${cardLook()}.png`, { type: 'image/png' });
     await saveImage(blob, file, `${nick(name)}'s chess card`);
+  } catch (err) { $('#profile-msg').textContent = `The image could not be made: ${err.message}`; }
+  btn.disabled = false; btn.textContent = label;
+}
+// Your style as a story (1080×1920): the style in big letters, your card, and the question that sends friends
+// here. Text stays clear of the top and bottom 250px, where Instagram puts its own buttons.
+async function storyPng(name, p, t, skills, btn) {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Making the image…';
+  try {
+    const card = await cardImage(cardLook(), name, p, t, skills, false);
+    const W = 1080, H = 1920, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), x = c.getContext('2d');
+    x.fillStyle = CARD.paper; x.fillRect(0, 0, W, H); x.textAlign = 'center';
+    x.fillStyle = CARD.paperMuted; x.font = '600 40px Geist'; x.fillText('My chess style', W / 2, 300);
+    x.fillStyle = CARD.paperInk; fit(x, t[0].name.toUpperCase(), '400 #px Anton', 170, W - 140); x.fillText(t[0].name.toUpperCase(), W / 2, 480);
+    x.drawImage(card, (W - 791) / 2, 520, 791, 1000); // 680×860, on the same paper colour
+    x.fillStyle = CARD.paperInk; x.font = '400 64px Anton'; x.fillText("WHAT'S YOURS?", W / 2, 1600);
+    x.font = '600 38px Geist'; x.fillText('Free at chesslabs.gg', W / 2, 1660);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/png')), file = new File([blob], `${nick(name)}-chess-story.png`, { type: 'image/png' });
+    await saveImage(blob, file, 'My chess style');
   } catch (err) { $('#profile-msg').textContent = `The image could not be made: ${err.message}`; }
   btn.disabled = false; btn.textContent = label;
 }
@@ -1950,7 +1970,7 @@ function render(name, at, full) {
     try { localStorage.setItem('chess-trainer-card-look', b.dataset.cardLook); } catch {}
     document.querySelectorAll('[data-card-look]').forEach((x) => x.setAttribute('aria-pressed', x === b));
   }));
-  bindShare(name, t);
+  bindShare(name, p, t, skills);
   // The link to share: on Discord, Reddit or X it shows the card (functions/_middleware.js), once the player has saved it.
   document.querySelector('[data-card-link]')?.addEventListener('click', async (e) => {
     const url = `https://chesslabs.gg/profile?u=${encodeURIComponent(name)}`, b = e.currentTarget;

@@ -3544,8 +3544,9 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 @media (max-width: 560px) { .op-table th, .op-table td { padding: 8px 8px; font-size: 13px; } .op-table th { font-size: 10px; letter-spacing: .04em; } .trap-page h1 { font-size: clamp(2.2rem, 11vw, 3rem); } }
 
 /* Game review, early access: the summary, turning points and the moves by kind. */
-.gm-j.j-Brilliant, .gm-move.j-Brilliant { color: var(--data); }
-.gm-j.j-Great, .gm-move.j-Great { color: var(--good); }
+/* Praise in the board badge's own colours (.k-brilliant, .k-great), so the same move looks the same in both places. */
+.gm-j.j-Brilliant, .gm-move.j-Brilliant, .gm-kind-h.j-Brilliant { color: color-mix(in srgb, #26c2a3 75%, var(--ink)); }
+.gm-j.j-Great, .gm-move.j-Great, .gm-kind-h.j-Great { color: color-mix(in srgb, #749bbf 75%, var(--ink)); }
 .gm-recap p { margin: 0; line-height: 1.55; max-width: 65ch; }
 .gm-recap .gm-sum { font-size: 15px; }
 .gm-kinds { display: grid; grid-template-columns: auto repeat(6, minmax(0, 1fr)); gap: 4px; align-items: center; text-align: center; }
@@ -3553,8 +3554,8 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .gm-kind-h { display: grid; font: 700 14px var(--font-mono); }
 .gm-kind-h small { font: 500 9.5px var(--font-body); letter-spacing: .04em; color: var(--muted); }
 .gm-kind { padding: 4px 0; border-radius: 6px; font: 700 14px var(--font-mono); color: var(--bg); font-variant-numeric: tabular-nums; }
-.gm-kind-h.j-Brilliant { color: var(--data); } .gm-kind-h.j-Great { color: var(--good); } .gm-kind-h.j-Inaccuracy { color: var(--hint); } .gm-kind-h.j-Mistake { color: var(--hot); } .gm-kind-h.j-Blunder { color: var(--bad); }
-.gm-kind.j-Brilliant { background: var(--data); } .gm-kind.j-Great { background: var(--good); } .gm-kind.j-Inaccuracy { background: var(--hint); } .gm-kind.j-Mistake { background: var(--hot); } .gm-kind.j-Blunder { background: var(--bad); }
+.gm-kind-h.j-Inaccuracy { color: var(--hint); } .gm-kind-h.j-Mistake { color: var(--hot); } .gm-kind-h.j-Blunder { color: var(--bad); }
+.gm-kind.j-Brilliant { background: #26c2a3; } .gm-kind.j-Great { background: #749bbf; } .gm-kind.j-Inaccuracy { background: var(--hint); } .gm-kind.j-Mistake { background: var(--hot); } .gm-kind.j-Blunder, .gm-kind.j-Miss { background: var(--bad); }
 .gm-kind.none { background: var(--surface); color: var(--muted); opacity: .6; }
 .gm-tps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .gm-tp { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -3633,7 +3634,7 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .legal ul { padding-left: 1.2em; display: grid; gap: 8px; }
 
 /* Game review: Miss in the move list, the kind of the move shown under the board, and the buttons the board's width */
-.gm-j.j-Miss, .gm-move.j-Miss, .gm-kind-h.j-Miss { color: var(--bad); } .gm-kind.j-Miss { background: var(--bad); }
+.gm-j.j-Miss, .gm-move.j-Miss, .gm-kind-h.j-Miss { color: var(--bad); }
 .gm-kindnow { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; font-weight: 700; vertical-align: middle; }
 .gm-kindnow .legend-badge { position: static; flex: none; width: 20px; height: 20px; font-size: 10px; animation: none; }
 .game-layout .controls { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); }
