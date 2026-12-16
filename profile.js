@@ -1369,7 +1369,7 @@ function shareHtml(name, t) {
   const url = encodeURIComponent(cardUrl(name)), text = encodeURIComponent(shareText(t));
   return `<details class="pf-dl pf-share"><summary title="Share your card" aria-label="Share your card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 14v5h14v-5"/></svg>Share</summary>
     <div class="pf-dl-menu" role="group" aria-label="Share">
-      ${window.earlyAccess?.() ? '<button type="button" data-share="story" title="Your style and card, sized for Instagram, TikTok and Snapchat stories">Story image</button>' : ''}
+      <button type="button" data-share="story" title="Your style and card, sized for Instagram, TikTok and Snapchat stories">Story image</button>
       <button type="button" data-share="friend">Compare with a friend</button>
       <a data-share="x" href="https://twitter.com/intent/tweet?text=${text}&url=${url}" target="_blank" rel="noopener">Share on X</a>
       <a data-share="reddit" href="https://www.reddit.com/submit?url=${url}&title=${text}" target="_blank" rel="noopener">Share on Reddit</a>
