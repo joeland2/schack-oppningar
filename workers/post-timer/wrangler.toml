@@ -1,0 +1,10 @@
+name = "chesslabs-post-timer"
+main = "index.js"
+compatibility_date = "2026-12-01"
+account_id = "4f1ad4316e1a91a0eab01300addfc952"
+workers_dev = false
+# UTC. Cloudflare counts weekdays from Sunday = 1, so Monday is written out.
+[triggers]
+crons = ["0 9 * * *", "0 11 * * MON", "0 13 * * *", "0 17 * * *"]
+[observability]
+enabled = true
