@@ -78,10 +78,10 @@
   body.meme.cream { --bg: #f4efe6; --fg: #12100e; --mu: #6b6358; --ac: #e8541a; }
   body.meme.orange { --bg: #ff6a2f; --fg: #12100e; --mu: #4a2414; --ac: #f4efe6; }
   body.meme.green { --bg: #1d3b2e; --fg: #f4efe6; --mu: #a9bfb0; --ac: #ff8a57; }
-  .meme .set { font: 600 62px/1.2 Geist, sans-serif; margin-top: 120px; max-width: 15em; text-wrap: balance; }
+  .meme .set { font: 600 62px/1.2 Geist, sans-serif; margin-top: 60px; max-width: 15em; text-wrap: balance; }
   .meme h1 { font-size: 150px; margin-top: auto; color: var(--ac); text-transform: none; }
   .meme .kn { position: absolute; right: -40px; bottom: 260px; width: 520px; opacity: .1; }
-  .meme .foot { margin-top: 70px; }
+  .meme .foot { margin-top: 70px; justify-content: end; }
   /* week: the pros' week, from week.json: the player of the week, then the top blitz ratings and their change */
   body.week { --bg: #f4efe6; --fg: #12100e; --mu: #6b6358; --ac: #e8541a; --ln: #ddd4c4; }
   .week .kick { font: 500 26px 'Geist Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mu); margin-top: 70px; }
@@ -99,9 +99,10 @@
   .meme .rows li { display: grid; grid-template-columns: 210px 1fr; gap: 24px; align-items: baseline; border-top: 2px solid color-mix(in srgb, var(--fg) 15%, transparent); padding-top: .34em; }
   .meme .rows span { font: 500 32px 'Geist Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ac); }
   /* meme with one of our drawings (d.scene in meme-scenes.js): words on the pieces (d.labels), or a line above */
-  .meme .ph { flex: 1; min-height: 0; width: 1080px; margin: 36px -72px 0; }
-  .meme.scene .set { margin-top: 40px; }
-  .meme.scene .foot { margin-top: 34px; }
+  body.meme.scene { padding-block: 0; }
+  .meme .ph { flex: 1; min-height: 0; width: 1080px; margin: 0 -72px; }
+  .meme.scene .set { margin: 52px 0 44px; }
+  .wm { font: 600 28px Geist, sans-serif; text-anchor: end; fill: #12100e; opacity: .6; }
   .lb { font: 800 54px Geist, sans-serif; text-anchor: middle; fill: #fff; stroke: #12100e; stroke-width: 14px; stroke-linejoin: round; paint-order: stroke fill; }
   .meme .rows b { font: 400 1em/1 Anton, Impact, sans-serif; }
 </style></head><body>
@@ -118,14 +119,12 @@ document.getElementById('c').innerHTML = d.kind === 'week' ? `${head(d.dates)}
   <p class="st">${esc(d.why)}</p>
   <ul class="rk">${d.rows.map(([n, r, c], i) => `<li><span>${i + 1}</span>${esc(n)}<b>${esc(r)}</b><i class="${c > 0 ? 'up' : c < 0 ? 'dn' : ''}">${c > 0 ? '+' : ''}${esc(c)}</i></li>`).join('')}</ul>
   <div class="foot">Top blitz of the pros we follow<small>chesslabs.gg/stars</small></div>`
-  : d.scene ? `${head('Chess memes')}
-  ${d.labels ? '' : `<p class="set" id="h">${esc(d.top)}<br>${esc(d.bot)}</p>`}
-  ${memeScene(d.scene, d.labels)}
-  <div class="foot">Send it to your chess friend<small>chesslabs.gg</small></div>`
-  : d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">${head('Chess memes')}
+  : d.scene ? `${d.labels ? '' : `<p class="set" id="h">${esc(d.top)}<br>${esc(d.bot)}</p>`}
+  ${memeScene(d.scene, d.labels)}`
+  : d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">
   <p class="set">${esc(d.top)}</p>
   ${d.rows ? `<ul class="rows" id="h">${d.rows.map(([t, x]) => `<li><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul>` : `<h1 id="h">${esc(d.bot)}</h1>`}
-  <div class="foot">Send it to your chess friend<small>chesslabs.gg</small></div>`
+  <div class="foot"><small>chesslabs.gg</small></div>`
   : d.kind === 'style' ? `${head(`Chess styles · ${d.n} of ${d.of}`)}
   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(d.icon)}"/></svg>
   <p class="kick">Are you ${esc(d.a || 'a')}</p>

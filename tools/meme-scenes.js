@@ -29,17 +29,17 @@
     pain: `${[-42, 42].map((a) => `<path d="M${a - 24}-6Q${a}-26 ${a + 24}-6Q${a} 8 ${a - 24}-6Z" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="${a}" cy="-8" r="9" fill="${INK}"/>`).join('')}${line('M-72-32L-24-54M72-32L24-54', 10)}${line('M-62 16Q-44 24-26 16M62 16Q44 24 26 16', 5)}<path d="M-54 32Q0 46 54 32Q44 76 0 76Q-44 76-54 32Z" fill="#fff" ${L}/>${line('M-26 42V68M0 42V74M26 42V68M-46 56H46', 4)}`,
   };
   const CREAM = { fill: '#f4efe6', dark: '#d3c8b4' }, RED = { fill: '#ff6a5a', dark: '#d1402f' }, BLUE = { fill: '#8fb8d8', dark: '#5f8db2' };
-  const floor = (a, b) => Array.from({ length: 4 }, (_, r) => { const y = [700, 750, 830, 950, 1130], w = (v) => 130 + (v - 700) * .55;
+  const floor = (a, b) => Array.from({ length: 4 }, (_, r) => { const y = [700, 750, 830, 950, 1200], w = (v) => 130 + (v - 700) * .55;
     return Array.from({ length: 14 }, (_, c) => { const k = c - 7, p = (v, n) => `${540 + n * w(v)},${v}`; return `<polygon points="${p(y[r], k)} ${p(y[r], k + 1)} ${p(y[r + 1], k + 1)} ${p(y[r + 1], k)}" fill="${(r + c) % 2 ? a : b}"/>`; }).join(''); }).join('');
   // A street of rooks, so it still reads as a street
-  const street = (wall, far) => `<rect width="1080" height="710" fill="${far}"/>${[[-70, 330, 120], [215, 210, 250], [500, 190, 300], [790, 340, 90]].map(([x, w, t]) => `<path d="M${x} 710V${t}h${w * .2}v46h${w * .2}v-46h${w * .2}v46h${w * .2}v-46h${w * .2}V710Z" fill="${wall}"/>${[0, 1, 2].map((i) => `<rect x="${x + w * .2}" y="${t + 110 + i * 130}" width="${w * .2}" height="62" rx="20" fill="${far}"/><rect x="${x + w * .6}" y="${t + 110 + i * 130}" width="${w * .2}" height="62" rx="20" fill="${far}"/>`).join('')}`).join('')}`;
+  const street = (wall, far) => `<rect y="-200" width="1080" height="910" fill="${far}"/>${[[-70, 330, 120], [215, 210, 250], [500, 190, 300], [790, 340, 90]].map(([x, w, t]) => `<path d="M${x} 710V${t}h${w * .2}v46h${w * .2}v-46h${w * .2}v46h${w * .2}v-46h${w * .2}V710Z" fill="${wall}"/>${[0, 1, 2].map((i) => `<rect x="${x + w * .2}" y="${t + 110 + i * 130}" width="${w * .2}" height="62" rx="20" fill="${far}"/><rect x="${x + w * .6}" y="${t + 110 + i * 130}" width="${w * .2}" height="62" rx="20" fill="${far}"/>`).join('')}`).join('')}`;
   const SCENE = {
-    distracted: { at: [[246, 800], [585, 640], [868, 800]], svg: `${street('#e3c9a8', '#f6e7cf')}${floor('#b98d63', '#f0dcbd')}
+    distracted: { box: '0 -170 1080 1350', at: [[262, 800], [585, 640], [845, 800]], svg: `${street('#e3c9a8', '#f6e7cf')}${floor('#b98d63', '#f0dcbd')}
       ${piece({ x: 868, y: 930, s: .98, tilt: 2, head: -5, look: -1, face: FACE.shock, ...BLUE })}
       ${piece({ x: 585, y: 920, s: 1.1, tilt: 5, head: -14, look: -.85, king: 1, face: FACE.whistle, ...CREAM })}
       <path d="M655 620Q735 735 808 628" fill="none" stroke="${INK}" stroke-width="44" stroke-linecap="round"/><path d="M655 620Q735 735 808 628" fill="none" stroke="#f4efe6" stroke-width="26" stroke-linecap="round"/>
       ${piece({ x: 246, y: 1020, s: 1.14, tilt: -1, head: 3, look: -.35, face: FACE.charm, ...RED })}` },
-    pain: { at: [], svg: `<rect width="1080" height="1100" fill="#dfe6e2"/><rect x="90" y="70" width="300" height="330" rx="10" fill="#fff" stroke="#b9c6bf" stroke-width="14"/><path d="M240 70V400M90 235H390" stroke="#b9c6bf" stroke-width="12"/>
+    pain: { box: '0 0 1080 1080', at: [], svg: `<rect width="1080" height="1100" fill="#dfe6e2"/><rect x="90" y="70" width="300" height="330" rx="10" fill="#fff" stroke="#b9c6bf" stroke-width="14"/><path d="M240 70V400M90 235H390" stroke="#b9c6bf" stroke-width="12"/>
       <rect x="0" y="520" width="1080" height="580" fill="#c3cfc8"/>
       ${piece({ x: 640, y: 1010, s: 1.14, head: 4, look: -.15, king: 1, face: FACE.pain, ...CREAM })}
       <rect x="-20" y="850" width="1120" height="260" fill="#8a5a3a" ${L}/>
@@ -47,5 +47,5 @@
       <path d="M690 690Q800 690 872 790" fill="none" stroke="${INK}" stroke-width="50" stroke-linecap="round"/><path d="M690 690Q800 690 872 790" fill="none" stroke="#f4efe6" stroke-width="32" stroke-linecap="round"/>
       <path d="M930 735h34q34 0 34 38t-34 38h-34" fill="none" ${L} stroke-width="16"/><path d="M810 705H935L922 850H823Z" fill="#ff6a2f" ${L}/>` },
   };
-  window.memeScene = (name, labels = []) => `<svg class="ph" viewBox="0 0 1080 1080" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENE[name].svg}${labels.map((t, i) => { const [x, y] = SCENE[name].at[i], rows = t.split('\n'); return `<text x="${x}" y="${y}" class="lb">${rows.map((r, k) => `<tspan x="${x}" dy="${k ? 58 : 0}">${r.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</tspan>`).join('')}</text>`; }).join('')}</svg>`;
+  window.memeScene = (name, labels = []) => `<svg class="ph" viewBox="${SCENE[name].box}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${SCENE[name].svg}${labels.map((t, i) => { const [x, y] = SCENE[name].at[i], rows = t.split('\n'); return `<text x="${x}" y="${y}" class="lb">${rows.map((r, k) => `<tspan x="${x}" dy="${k ? 58 : 0}">${r.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</tspan>`).join('')}</text>`; }).join('')}<text x="1044" y="${name === 'pain' ? 1040 : 1140}" class="wm"${name === 'pain' ? ' style="fill:#f4efe6"' : ''}>chesslabs.gg</text></svg>`;
 })();
