@@ -1,11 +1,11 @@
-// Chess memes to share, one picture and caption each: node tools/meme_pack.mjs (needs Chrome) -> img/memes/meme-NN.png + memes.json (the Bluesky bot's list) and later-pack/memes.json (captions for Later)
+// Chess memes to share, one picture and caption each: node tools/meme_pack.mjs (needs Chrome; only the pictures not made yet, ALL=1 for every one) -> img/memes/meme-NN.png + memes.json (the Bluesky bot's list) and later-pack/memes.json (captions for Later)
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { root } from './page-shell.mjs';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', out = root + 'img/memes/';
 mkdirSync(out, { recursive: true });
-// [setup, punchline, piece]
+// [setup, punchline, piece], or { top, rows: [[tag, text]], piece } for levels, nope/yes and starter packs
 const MEMES = [
   ['Me: I\'ll play solid today.', 'Move 6: sacrifices a knight for vibes', 'N'],
   ['Me: hangs my queen.', 'Also me: "it\'s a gambit"', 'Q'],
@@ -31,13 +31,76 @@ const MEMES = [
   ['Me after one good game:', 'Maybe I should go pro', 'K'],
   ['Me: touches a piece.', 'Realises it hangs. Plays it anyway. With confidence.', 'B'],
   ['Opponent\'s rating: 400 points below mine.', 'Me, 25 moves later: resigns', 'K'],
+  ['Opponent has 3 seconds left. I have 2 minutes.', 'I still lose on time', 'K'],
+  ['Me after one video on the Stafford Gambit:', 'Ready for 2000s', 'N'],
+  ['Me: knows 30 moves of the Najdorf.', 'Opponent, move 3: something new', 'P'],
+  ['Calculates a sacrifice for ten minutes.', 'Plays the safe move', 'N'],
+  ['"Good game" in the chat.', 'It was not a good game', 'K'],
+  ['Wins with a seven-move trap.', 'Learned nothing. Very happy.', 'Q'],
+  ['Puzzle rating: 2400.', 'Game rating: please don\'t ask', 'P'],
+  ['Opponent plays the Bongcloud.', 'I still lose. Respect.', 'K'],
+  ['Me playing the Caro-Kann:', 'I don\'t want to attack. I want to be left alone.', 'P'],
+  ['"One quick game before bed."', '2 AM. Game 23.', 'K'],
+  ['The engine: +0.3', 'Me: completely winning', 'Q'],
+  ['The engine: -4.2', 'Me: it\'s complicated', 'R'],
+  ['Me after learning the Fried Liver:', 'Every game is now about f7', 'N'],
+  ['My king at move 35:', 'Still on e1. Living dangerously.', 'K'],
+  ['Opponent\'s rating: provisional.', 'Could be 800. Could be a GM. Nobody knows.', 'P'],
+  ['"I\'ll analyse this loss later."', 'Never analyses it', 'B'],
+  ['Pawn reaches the last rank.', 'Promotes to a queen. Stalemate.', 'P'],
+  ['Opponent offers a draw. I\'m losing.', 'Thinks about it for 90 seconds anyway', 'K'],
+  ['Me watching a GM stream:', '"Obviously." Did not see it.', 'B'],
+  ['Mate in one on the board.', 'Lost on time', 'Q'],
+  ['Two knights against a lone king.', 'Can\'t mate. Tries for 50 moves.', 'N'],
+  ['"Chess is just a game."', 'Me after losing 30 rating: it\'s not', 'K'],
+  ['Teaches a friend chess. Wins once.', 'Never plays them again', 'Q'],
+  ['Studies endgames for a week.', 'Trades into a lost pawn ending', 'P'],
+  ['Finds the winning move.', 'Plays the other one. By accident.', 'B'],
+  ['Opponent thinks for five minutes.', 'Me: they found it. They found it. They didn\'t.', 'N'],
+  ['Me: 10+0 is too slow.', 'Also me: thinks 4 minutes on move 12', 'K'],
+  ['Me after a 10-game win streak:', 'Plays 3+0 at midnight. Loses it all.', 'R'],
+  ['Sees "Brilliant" in the game review.', 'Screenshots it. Tells nobody why.', 'Q'],
+  ['My bishop pair:', 'Traded for two knights by move 12', 'B'],
+  { top: 'Ways to start a game:', rows: [['Normal', '1. e4'], ['Smart', '1. d4'], ['Galaxy brain', '1. f4'], ['Ascended', '1. g4']], piece: 'P' },
+  { top: 'How players react to a blunder:', rows: [['800', 'Doesn\'t notice'], ['1500', 'Resigns'], ['2200', 'Calls it a sacrifice'], ['GM', 'Planned it 12 moves ago']], piece: 'Q' },
+  { top: 'Before a game:', rows: [['Nope', 'Study the endgame'], ['Yes', 'Learn one more gambit']], piece: 'N' },
+  { top: 'After a loss:', rows: [['Nope', 'Take a break'], ['Yes', 'Play again right now to win it back']], piece: 'K' },
+  { top: 'In the opening:', rows: [['Nope', 'Castle early'], ['Yes', 'Walk the king to e3 for fun']], piece: 'K' },
+  { top: 'Development:', rows: [['Nope', 'Knights and bishops out'], ['Yes', 'Move the queen five times']], piece: 'Q' },
+  { top: 'Chess books:', rows: [['Nope', 'Read it'], ['Yes', 'Buy it and put it on a shelf']], piece: 'R' },
+  { top: 'Lost position:', rows: [['Nope', 'Resign'], ['Yes', 'Play on for the stalemate']], piece: 'K' },
+  { top: 'London player starter pack:', rows: [['Move 1', 'd4'], ['Move 2', 'Bf4'], ['Move 3', 'e3'], ['Plan', 'The same, every game']], piece: 'B' },
+  { top: 'Blitz player starter pack:', rows: [['Skill', 'Premoves'], ['Win by', 'Flagging'], ['Chat', '"gg"'], ['Opening', 'No idea what it was']], piece: 'N' },
+  { top: 'Levels of chess anger:', rows: [['1', 'Sighs'], ['2', 'Closes the laptop'], ['3', 'Deletes the app'], ['4', 'Gets it back 5 min later']], piece: 'K' },
+  { top: 'Every chess club has:', rows: [['One', 'The engine checker'], ['One', 'The "I was winning" guy'], ['One', 'The 2. Qh5 guy'], ['One', 'The silent resigner']], piece: 'R' },
+  { top: 'My opening repertoire:', rows: [['White', '1. e4 and hope'], ['Black vs e4', 'Whatever I remember'], ['Black vs d4', 'Panic']], piece: 'P' },
+  { top: 'Phases of my games:', rows: [['Opening', 'Theory'], ['Middlegame', 'Hope'], ['Endgame', 'Time trouble']], piece: 'Q' },
+  { top: 'What I\'m doing:', rows: [['In my head', 'A positional squeeze'], ['On the board', 'Moving rooks back and forth']], piece: 'R' },
+  { top: 'The same move:', rows: [['Engine', 'Blunder'], ['Me', 'Positional sacrifice']], piece: 'N' },
+  { top: 'Studying openings:', rows: [['Nope', 'Learn why the moves work'], ['Yes', 'Memorise 20 moves of theory']], piece: 'B' },
+  { top: 'My rating, according to:', rows: [['Me', '1600'], ['My account', '1210'], ['My friends', '"You\'re good"']], piece: 'K' },
+  { top: 'Things I say during one game:', rows: [['Move 5', '"I\'m fine"'], ['Move 18', '"Wait, what"'], ['Move 19', '"No no no"'], ['Move 20', '"gg"']], piece: 'Q' },
+  { top: 'Opponent\'s best move:', rows: [['Nope', 'Stop it'], ['Yes', 'Hope they don\'t see it']], piece: 'P' },
+  ['POV: you see a fork.', 'It\'s your opponent\'s move', 'N'],
+  ['When the opponent moves instantly', 'and you start doubting everything', 'K'],
+  ['POV: you just hung your queen', 'and they haven\'t noticed yet', 'Q'],
+  ['When you win a game', 'and immediately check the engine to see if you deserved it', 'B'],
+  ['When your opponent has 2 seconds', 'and you have a winning position and 4 seconds', 'K'],
+  ['POV: your friend asks "who\'s winning?"', 'Neither of us knows', 'P'],
+  ['When you find a great move', 'and your hand shakes playing it', 'N'],
+  ['When you resign', 'and the engine says it was a draw', 'K'],
+  ['POV: it\'s move 4', 'and you\'re already out of theory', 'P'],
+  ['When the "Rematch?" button', 'is stronger than your willpower', 'R'],
+  ['When you lose to a 2. Qh5', 'and pretend it didn\'t happen', 'Q'],
+  ['When you play the right move', 'for the wrong reason', 'B'],
 ];
 const TONES = ['dark', 'cream', 'orange', 'green'];
-const posts = MEMES.map(([top, bot, piece], n) => {
-  const file = `meme-${String(n + 1).padStart(2, '0')}.png`, d = { kind: 'meme', tone: TONES[n % 4], top, bot, piece };
-  execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=8000', '--allow-file-access-from-files', `--screenshot=${out}${file}`, `file://${root}tools/post-card.html?${new URLSearchParams({ d: JSON.stringify(d) })}`], { stdio: 'ignore' });
-  return { file: out + file, caption: `${top} ${bot} 😅\n\nTag the chess friend who does this.\n\nSee your own habits from your Lichess or Chess.com games, free: chesslabs.gg\n\n#chess #chessmemes #chesstok #chessplayer #chesshumor #schack` };
+const norm = (m) => (Array.isArray(m) ? { top: m[0], bot: m[1], piece: m[2] } : m), say = ({ top, bot, rows }) => (rows ? `${top}\n${rows.map(([t, x]) => `${t}: ${x}`).join('\n')}` : `${top}\n${bot}`);
+const posts = MEMES.map(norm).map((m, n) => {
+  const file = `meme-${String(n + 1).padStart(2, '0')}.png`, d = { kind: 'meme', tone: TONES[n % 4], ...m }, top = say(m), bot = '';
+  if (process.env.ALL || !existsSync(out + file)) execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=8000', '--allow-file-access-from-files', `--screenshot=${out}${file}`, `file://${root}tools/post-card.html?${new URLSearchParams({ d: JSON.stringify(d) })}`], { stdio: 'ignore' });
+  return { file: out + file, caption: `${top} 😅\n\nTag the chess friend who does this.\n\nSee your own habits from your Lichess or Chess.com games, free: chesslabs.gg\n\n#chess #chessmemes #chesstok #chessplayer #chesshumor #schack` };
 });
 writeFileSync(root + 'later-pack/memes.json', JSON.stringify(posts, null, 1));
-writeFileSync(out + 'memes.json', JSON.stringify(MEMES.map(([top, bot], n) => ({ file: `meme-${String(n + 1).padStart(2, '0')}.png`, text: `${top}\n${bot}` })), null, 1));
+writeFileSync(out + 'memes.json', JSON.stringify(MEMES.map(norm).map((m, n) => ({ file: `meme-${String(n + 1).padStart(2, '0')}.png`, text: say(m) })), null, 1));
 console.log(posts.length, 'memes in', out);

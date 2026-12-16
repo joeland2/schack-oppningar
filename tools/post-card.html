@@ -94,6 +94,11 @@
   .week .rk i { font: 500 30px 'Geist Mono', monospace; font-style: normal; text-align: right; color: var(--mu); }
   .week .rk i.up { color: #1d7a45; } .week .rk i.dn { color: #c2410c; }
   .week .foot { margin-top: 56px; }
+  /* meme with rows (d.rows [[tag, text]]): levels, nope/yes, starter packs */
+  .meme .rows { list-style: none; padding: 0; margin-top: auto; display: grid; gap: .3em; font-size: 120px; }
+  .meme .rows li { display: grid; grid-template-columns: 210px 1fr; gap: 24px; align-items: baseline; border-top: 2px solid color-mix(in srgb, var(--fg) 15%, transparent); padding-top: .34em; }
+  .meme .rows span { font: 500 32px 'Geist Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ac); }
+  .meme .rows b { font: 400 1em/1 Anton, Impact, sans-serif; }
 </style></head><body>
 <div id="c" style="display:contents"></div>
 <script>
@@ -109,7 +114,7 @@ document.getElementById('c').innerHTML = d.kind === 'week' ? `${head(d.dates)}
   <div class="foot">Top blitz of the pros we follow<small>chesslabs.gg/stars</small></div>`
   : d.kind === 'meme' ? `<img class="kn" src="../pieces/${d.tone === 'dark' || d.tone === 'green' ? 'w' : 'b'}${esc(d.piece || 'N')}.svg" alt="">${head('Chess memes')}
   <p class="set">${esc(d.top)}</p>
-  <h1 id="h">${esc(d.bot)}</h1>
+  ${d.rows ? `<ul class="rows" id="h">${d.rows.map(([t, x]) => `<li><span>${esc(t)}</span><b>${esc(x)}</b></li>`).join('')}</ul>` : `<h1 id="h">${esc(d.bot)}</h1>`}
   <div class="foot">Send it to your chess friend<small>chesslabs.gg</small></div>`
   : d.kind === 'style' ? `${head(`Chess styles · ${d.n} of ${d.of}`)}
   <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${esc(d.icon)}"/></svg>
@@ -151,7 +156,7 @@ document.getElementById('c').innerHTML = d.kind === 'week' ? `${head(d.dates)}
   <h1 id="h">${esc(d.head)} <em>${esc(d.accent)}</em></h1>
   <p class="sub">${esc(d.sub)}</p>
   <div class="foot"><span class="cta">${esc(d.cta)}</span></div>`;
-const fit = () => { const h = document.getElementById('h'), max = d.kind === 'week' ? 300 : d.kind === 'meme' ? 640 : d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
+const fit = () => { const h = document.getElementById('h'), max = d.kind === 'week' ? 300 : d.kind === 'meme' ? (d.rows ? 820 : 640) : d.kind === 'style' ? 200 : d.kind === 'feature' ? 560 : d.look === 'say' ? 820 : 250; for (let px = parseInt(getComputedStyle(h).fontSize); h.scrollHeight > max && px > 60; px -= 6) h.style.fontSize = px + 'px'; };
 fit(); document.fonts.ready.then(fit); // long names shrink to fit
 </script>
 </body></html>
