@@ -1,4 +1,4 @@
-// Chess memes to share, one picture and caption each: node tools/meme_pack.mjs (needs Chrome; only the pictures not made yet, ALL=1 for every one) -> img/memes/meme-NN.png (.jpg with a picture) + memes.json (the Bluesky bot's list) and later-pack/memes.json (captions for Later)
+// Chess memes to share, one picture and caption each: node tools/meme_pack.mjs (needs Chrome; only the pictures not made yet, ALL=1 for every one) -> img/memes/meme-NN.png + memes.json (the Bluesky bot's list) and later-pack/memes.json (captions for Later)
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { root } from './page-shell.mjs';
@@ -6,7 +6,7 @@ import { root } from './page-shell.mjs';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', out = root + 'img/memes/';
 mkdirSync(out, { recursive: true });
 // [setup, punchline, piece], or { top, rows: [[tag, text]], piece } for levels, nope/yes and starter packs,
-// or { top, bot, photo, pos } with a picture from img/memes/photos (free to use: where each is from is in SOURCES.txt there)
+// or a drawing from meme-scenes.js: { scene: 'distracted', top, labels: [the other queen, the king, his own queen] } or { scene: 'pain', top, bot }
 const MEMES = [
   ['Me: I\'ll play solid today.', 'Move 6: sacrifices a knight for vibes', 'N'],
   ['Me: hangs my queen.', 'Also me: "it\'s a gambit"', 'Q'],
@@ -94,32 +94,28 @@ const MEMES = [
   ['When the "Rematch?" button', 'is stronger than your willpower', 'R'],
   ['When you lose to a 2. Qh5', 'and pretend it didn\'t happen', 'Q'],
   ['When you play the right move', 'for the wrong reason', 'B'],
-  { top: 'When they play 2. Qh5', bot: 'and you know exactly what to do', photo: 'mocker', pos: '50% 12%' },
-  { top: 'When a friend explains the London System', bot: 'for the third time', photo: 'yawn', pos: '50% 30%' },
-  { top: 'When they take the poisoned pawn', bot: 'Stay calm. Say nothing.', photo: 'cavalier', pos: '50% 12%' },
-  { top: 'When you\'re 1200', bot: 'and a 1100 asks for advice', photo: 'proud-dog', pos: '50% 40%' },
-  { top: 'When you see the fork', bot: 'one move too late', photo: 'shocked-dog' },
-  { top: '"I barely know the rules"', bot: 'Plays 18 moves of theory', photo: 'disguise-dog' },
-  { top: '"One last game"', bot: 'Seven games later', photo: 'tired-dog' },
-  { top: 'When they hang their queen', bot: 'and you try to act normal', photo: 'orangutan' },
-  { top: 'When they\'re losing badly', bot: 'and offer a draw', photo: 'annoyed-cat', pos: '50% 60%' },
-  { top: 'When your hand leaves the piece', bot: 'and then you see it', photo: 'bitten', pos: '50% 22%' },
-  { top: 'Looking at my games', bot: 'from one year ago', photo: 'bitter', pos: '50% 18%' },
-  { top: '"Rating is just a number"', bot: 'The number: -87 today', photo: 'sad-pug' },
-  { top: 'Me at 2 AM', bot: 'looking for one more game', photo: 'owl' },
-  { top: 'When they take a move back', bot: 'and say "I was just adjusting"', photo: 'angry-owl' },
-  { top: 'Me: sacrifices a rook', bot: 'Also me: no idea what\'s next', photo: 'grin', pos: '50% 22%' },
-  { top: 'When the engine says', bot: 'you were winning', photo: 'vexed', pos: '50% 35%' },
-  { top: 'When you\'re down a queen', bot: 'and win on time', photo: 'llama' },
+  { scene: 'distracted', top: 'One TikTok and it\'s over', labels: ['A gambit I saw\non TikTok', 'Me', 'The opening I\nactually know'] },
+  { scene: 'pain', top: 'When you hang your queen on move 9', bot: 'and they write "good game"' },
+  { scene: 'distracted', top: 'It\'s 2 AM', labels: ['One more\nblitz game', 'Me', 'Sleep'] },
+  { scene: 'pain', top: '"It\'s just a game, I don\'t mind losing"', bot: '-143 rating today' },
+  { scene: 'distracted', top: 'There\'s always a free pawn', labels: ['A free pawn', 'Me', 'My king\'s\nsafety'] },
+  { scene: 'pain', top: 'When the engine says', bot: 'you had mate in 1' },
+  { scene: 'distracted', top: 'It was probably not sound', labels: ['A queen sac\nthat looks cool', 'Me', 'The simple\nwinning move'] },
+  { scene: 'pain', top: 'When you write "well played"', bot: 'and mean none of it' },
+  { scene: 'distracted', top: 'Tomorrow. For sure.', labels: ['Bullet', 'Me', 'Endgame\npractice'] },
+  { scene: 'pain', top: 'When you\'re a rook up', bot: 'and it\'s stalemate' },
+  { scene: 'distracted', top: 'This one will fix my rating', labels: ['A new\nopening course', 'Me', 'The 6 I\nnever opened'] },
+  { scene: 'pain', top: '"Want to see my best game?"', bot: 'Blunders on move 5' },
 ];
 const TONES = ['dark', 'cream', 'orange', 'green'];
-const norm = (m) => (Array.isArray(m) ? { top: m[0], bot: m[1], piece: m[2] } : m), say = ({ top, bot, rows }) => (rows ? `${top}\n${rows.map(([t, x]) => `${t}: ${x}`).join('\n')}` : `${top}\n${bot}`);
-const name = (m, n) => `meme-${String(n + 1).padStart(2, '0')}.${m.photo ? 'jpg' : 'png'}`; // pictures as jpg: Bluesky takes at most 1 MB
+const norm = (m) => (Array.isArray(m) ? { top: m[0], bot: m[1], piece: m[2] } : m), say = ({ top, bot, rows }) => (rows ? `${top}\n${rows.map(([t, x]) => `${t}: ${x}`).join('\n')}` : [top, bot].filter(Boolean).join('\n'));
+const one = (s) => s.replace('\n', ' '), alt = (m) => (m.labels ? `${m.top}. A chess king, "${one(m.labels[1])}", turns to look at another queen, "${one(m.labels[0])}", while his own queen, "${one(m.labels[2])}", stares at him.` : m.scene ? `${say(m)}\nA chess king with a mug at his laptop, smiling through the pain.` : undefined);
+const name = (m, n) => `meme-${String(n + 1).padStart(2, '0')}.png`;
 const posts = MEMES.map(norm).map((m, n) => {
   const file = name(m, n), d = { kind: 'meme', tone: TONES[n % 4], ...m }, top = say(m), bot = '';
   if (process.env.ALL || !existsSync(out + file)) execFileSync(CHROME, ['--headless=new', '--hide-scrollbars', '--window-size=1080,1350', '--virtual-time-budget=8000', '--allow-file-access-from-files', `--screenshot=${out}${file}`, `file://${root}tools/post-card.html?${new URLSearchParams({ d: JSON.stringify(d) })}`], { stdio: 'ignore' });
   return { file: out + file, caption: `${top} 😅\n\nTag the chess friend who does this.\n\nSee your own habits from your Lichess or Chess.com games, free: chesslabs.gg\n\n#chess #chessmemes #chesstok #chessplayer #chesshumor #schack` };
 });
 writeFileSync(root + 'later-pack/memes.json', JSON.stringify(posts, null, 1));
-writeFileSync(out + 'memes.json', JSON.stringify(MEMES.map(norm).map((m, n) => ({ file: name(m, n), text: say(m), photo: m.photo })), null, 1));
+writeFileSync(out + 'memes.json', JSON.stringify(MEMES.map(norm).map((m, n) => ({ file: name(m, n), text: say(m), scene: m.scene, alt: alt(m) })), null, 1));
 console.log(posts.length, 'memes in', out);
