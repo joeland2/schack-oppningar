@@ -26,6 +26,14 @@ console.assert(new Set(list.map((p) => p.slug)).size === list.length, 'player pa
 const site = (a) => (a.name.startsWith('cc:') ? 'Chess.com' : 'Lichess');
 const nick = (a) => a.name.replace(/^cc:/, '');
 const style = (a) => `${a.style || 'All-rounder'}${a.strength ? ` + ${a.strength}` : ''}`;
+// Interviews worth hearing, linked under the player's intro: show, YouTube id, what it is about.
+const INTERVIEWS = {
+  'Anish Giri': ['Chess with Mustreader', 'ZUsx0utL2MU', 'Hikaru, Daniel and Sindarov (in Russian, November 2026)'],
+  'Daniil Dubov': ['Chess with Mustreader', 'A8NyPSBPpi8', 'his 100 games against an amateur (September 2026)'],
+  'Oleksandr Bortnyk': ['Chess with Mustreader', 'l7P7NVSlAkY', 'is becoming a GM worth the sacrifice? (October 2026)'],
+};
+for (const n of Object.keys(INTERVIEWS)) console.assert(list.some((p) => p.name === n), `player pages: no page for the interview with ${n}`);
+const talk = (n) => { const [show, id, about] = INTERVIEWS[n] || []; return id ? `\n    <p class="pl-talk">Interview: <a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${esc(n)} on ${esc(show)}</a>: ${esc(about)}</p>` : ''; };
 const pct = (x) => `${Math.round(x * 100)}%`;
 
 function acctHtml(a) {
@@ -60,7 +68,7 @@ function playerPage(p) {
   return head(title, desc, `players/${p.slug}.html`, PUBLISH) + `  <main class="wrap trap-page pl-page">
     <p class="trap-crumbs"><a href="players/">Players</a></p>
     <h1>${esc(p.name)}'s chess style</h1>
-    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>
+    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>${talk(p.name)}
     ${p.accts.map(acctHtml).join('\n    ')}
     <section class="pl-you"><h2>What is your chess style?</h2><p>Chess Labs reads your last games on Lichess or Chess.com and draws your card: your style, your skills and the openings you choose. It takes a minute.</p><p><a class="cta" href="profile.html">Get your own card</a></p></section>
     <script type="application/ld+json">${JSON.stringify(ld)}</script>
