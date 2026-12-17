@@ -902,8 +902,8 @@ async function quickLook(name) {
 // sp: analyse the games the card of that time control reads (its own last 500 when fetched), so the
 // panel's counts and the card agree; an analysis is kept in both the player's games and the time control's.
 async function analyse(name, target, sp = null) {
-  const el = $('#pf-analyse');
-  await build(name); // the games played since are fetched first, so they are analysed too
+  // The games played since are fetched first, so they are analysed too; if the site is busy, the ones here will do.
+  await build(name).catch((err) => { if (RAW_NAME !== name || !RAW?.length) throw err; });
   if (sp) await fetchSpeed(name, sp).catch(() => {});
   const own = sp && storedGames(speedKey(name, sp)), list = own || (sp ? RAW.filter((g) => g.speed === sp) : RAW);
   const have = list.filter((g) => g.analysis).length;
@@ -924,7 +924,8 @@ async function analyse(name, target, sp = null) {
           cps.push(r.cp);
           best[cps.length] = r.best; // the best move here is the best instead of the next move
           done++;
-          if (done % 10 === 0 && el) {
+          const el = done % 10 === 0 && $('#pf-analyse.running'); // looked up each time: the page may have been drawn again
+          if (el) {
             const left = ((Date.now() - t0) / done) * (total - done) / 1000;
             el.querySelector('.pf-an-progress').textContent = `Analysing game ${Math.min(todo.length, finished + 1)} of ${todo.length} · ${minutes(left)} left`;
             el.querySelector('.pf-an-bar i').style.width = `${(done / total) * 100}%`;
@@ -946,10 +947,8 @@ async function analyse(name, target, sp = null) {
   const p = await readAll(name, RAW);
   if (mine === runs) render(name, Date.now(), p); // unless another player was looked up meanwhile
 }
-// A slim bar at the top: how many games are analysed, and analysing the newest 100, 250 or 500
-// in all. New games are fetched first; games already analysed are always skipped.
-// Stat accuracy: how many games are analysed, as three steps (Fair, Good, Best), with the button that
-// reaches the next step first. A player with fewer games than a step reaches it by analysing them all.
+// Under the card, below the locked skills: analysing the newest 100, 250 or 500 games in all. New games are fetched first; games already analysed are always skipped.
+// The button reaches the next step; folded under it, Stat accuracy: the three steps (Fair, Good, Best) and the bigger batches. A player with fewer games than a step reaches it by analysing them all.
 function analysePanel(name, p, shown = p, sp = null) {
   if (analysing) return `<div id="pf-analyse" class="pf-analyse running"><span class="pf-an-progress">Analysing…</span><div class="pf-an-bar"><i></i></div><button type="button" class="link" data-stop>Stop</button></div>`;
   if (!p.todo || p.n < MIN_GAMES) return '';
@@ -971,26 +970,27 @@ function analysePanel(name, p, shown = p, sp = null) {
   const say = !reached ? `Analyse ${next[0]} games to unlock ${locked.length ? `${locked.join(' and ')}, and ` : ''}the parts of Attack and Defense that need analysis (mistakes and advantages).`
     : next ? `Skills can still move a few points. ${next[1]} at ${next[0]} analysed games.${lockedNote}`
     : `Every skill rests on all the games there are.${lockedNote}`;
-  return `<div id="pf-analyse" class="pf-analyse pf-acc${reached ? '' : ' few'}">
-    <div class="pf-acc-head"><span class="pf-acc-k">Stat accuracy</span><b class="pf-acc-v">${reached ? reached[1] : 'Locked'}</b>
-      <span class="pf-acc-n">${p.analysed} of ${shown !== p ? 'all ' : ''}${p.n}${sp ? ` ${sp}` : ''} games analysed${shown !== p && shown.speeds?.[0] ? ` (${shown.analysed} in ${shown.speeds[0].speed})` : ''}</span>
-      <details class="pf-help"><summary title="${WHY_ANALYSE}" aria-label="Why analyse?">?</summary><p>${WHY_ANALYSE}</p></details></div>
-    <ol class="pf-acc-steps" aria-label="Stat accuracy: ${reached ? reached[1] : 'locked'}">${steps}</ol>
-    <p class="pf-acc-src">${isCC(name) ? `Counts the games analysed here (${p.ours || 0}). The buttons analyse more of the games` : `Counts the games analysed on lichess.org (${p.analysed - (p.ours || 0)}) and here (${p.ours || 0}). The buttons analyse more of the Lichess games`} with Stockfish in your browser; each game is done once and kept.</p>
-    <div class="pf-acc-foot"><p class="pf-acc-say">${say}</p>
-    ${main ? `<div class="pf-an-row">${btn(main, 'cta pf-an-go')}${rest.map((o) => btn(o, 'pf-an-opt')).join('')}</div>` : ''}</div>
+  return `<div id="pf-analyse" class="pf-analyse">
+    ${main ? btn(main, 'cta pf-an-go') : ''}
+    <details class="pf-acc"><summary>Stat accuracy: <b>${reached ? reached[1] : 'Locked'}</b> · ${p.analysed} of ${shown !== p ? 'all ' : ''}${p.n}${sp ? ` ${sp}` : ''} games analysed${shown !== p && shown.speeds?.[0] ? ` (${shown.analysed} in ${shown.speeds[0].speed})` : ''}</summary>
+      <ol class="pf-acc-steps" aria-label="Stat accuracy: ${reached ? reached[1] : 'locked'}">${steps}</ol>
+      <p>${say}</p>
+      ${rest.length ? `<div class="pf-an-row">${rest.map((o) => btn(o, 'pf-an-opt')).join('')}</div>` : ''}
+      <p>${WHY_ANALYSE} ${isCC(name) ? `Analysed here: ${p.ours || 0}.` : `Analysed on lichess.org: ${p.analysed - (p.ours || 0)}, here: ${p.ours || 0}.`}</p></details>
   </div>`;
 }
+
 function bindAnalyse(name) {
   const el = $('#pf-analyse');
   if (!el) return;
+  el.querySelector('[data-stop]')?.addEventListener('click', () => { if (analysing) analysing.stop = true; });
   el.querySelectorAll('[data-analyse]').forEach((b) => b.addEventListener('click', async () => {
     const n = Number(b.dataset.analyse), sp = b.dataset.sp || null; // the time control the panel counts, also the main one nobody picked
     window.track?.('analyse', `${name}: until ${n}${sp ? ` ${sp}` : ''}`);
     analysing = { stop: false };
     el.outerHTML = analysePanel(name, {});
-    $('#pf-analyse').querySelector('[data-stop]').addEventListener('click', () => { if (analysing) analysing.stop = true; });
-    try { await analyse(name, n, sp); } catch (err) { analysing = null; $('#profile-msg').textContent = err.message; }
+    bindAnalyse(name); // its Stop button
+    try { await analyse(name, n, sp); } catch (err) { analysing = null; if (shown?.[0] === name) render(...shown); $('#profile-msg').textContent = err.message; }
   }));
 }
 
@@ -1718,15 +1718,15 @@ async function cardImage(look, name, p, t, skills, detail, lead) {
 // With Share (supporters for now) the card bar is one wide Share button and a ⋯ menu holding the rest
 const more = (share, rest) => share ? `${share}<details class="pf-dl pf-etc"><summary title="More" aria-label="More">⋯</summary><div class="pf-etc-menu">${rest}</div></details>` : rest;
 // Under the card: which skills are still locked and what unlocks them, so a missing EARLY or ACC is not a mystery.
-function lockNote(skills, p, me, panel) {
+function lockNote(skills, p, me) {
   const early = skills.find((x) => x.label === 'Early game' && x.v === null), an = skills.filter((x) => x.needs && x.v === null);
   if (p.n < MIN_GAMES || (!early && !an.length)) return '';
   const near = `near ${me ? 'your' : 'their'} rating`;
-  const row = (label, have, need, what, link = '') => `<div class="pf-lock-row">${LOCK}<b>${label}</b><span>${Math.min(have, need)} of ${need} ${what}${link}</span><i class="pf-lock-bar"><i style="width:${(Math.min(have, need) / need) * 100}%"></i></i></div>`;
-  const rows = [], go = (say) => (panel ? ` <a href="#pf-analyse">${say} →</a>` : '');
+  const row = (label, have, need, what) => `<div class="pf-lock-row">${LOCK}<b>${label}</b><span>${Math.min(have, need)} of ${need} ${what}</span><i class="pf-lock-bar"><i style="width:${(Math.min(have, need) / need) * 100}%"></i></i></div>`;
+  const rows = [];
   if (an.length) {
     const label = an.map((x) => ABBR[x.label]).join(' · ');
-    rows.push(p.analysed < an[0].unlockAt ? row(label, p.analysed, an[0].unlockAt, 'analysed games', go('Analyse')) : row(label, an[0].have, ENOUGH, `analysed games ${near}`, go('Analyse more')));
+    rows.push(p.analysed < an[0].unlockAt ? row(label, p.analysed, an[0].unlockAt, 'analysed games') : row(label, an[0].have, ENOUGH, `analysed games ${near}`));
   }
   if (early) rows.push(row('EARLY', p.peer?.n12 ?? 0, EARLY_MIN, `games ${near} that reach move 12`, quick ? ' · Stockfish is reading them' : ''));
   return `<div class="pf-lock-note">${rows.join('')}</div>`;
@@ -1830,7 +1830,7 @@ function speedBar(name, full, sp, avail) {
   const total = sum(avail, ([, , all = 0]) => all);
   return `<div class="pf-seg pf-speeds" role="group" aria-label="Time control">${[['all', full.n, total], ...avail].map(([k, n, all = 0]) => {
     const read = k === sp ? n : Math.max(n, Math.min(MAX, all)), played = Math.max(all, read);
-    return `<button type="button" data-pf-speed="${k}" aria-pressed="${k === sp}" title="${played.toLocaleString('en')} ${k === 'all' ? '' : `${k} `}games played${played > read ? `; the card reads the last ${read}` : ''}${k === full.speeds[0]?.speed ? ' · played most' : ''}">${k === full.speeds[0]?.speed ? '<i class="pf-speed-star" aria-label="played most">★</i>' : ''}<span>${k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</span><small>${compact.format(played)}</small></button>`;
+    return `<button type="button" data-pf-speed="${k}" aria-pressed="${k === sp}" title="${played.toLocaleString('en')} ${k === 'all' ? '' : `${k} `}games played${played > read ? `; the card reads the last ${read}` : ''}${k === full.speeds[0]?.speed ? ' · played most lately' : ''}">${k === full.speeds[0]?.speed ? '<i class="pf-speed-star" aria-label="played most">★</i>' : ''}<span>${k === 'all' ? 'All' : k[0].toUpperCase() + k.slice(1)}</span><small>${compact.format(played)}</small></button>`;
   }).join('')}</div>`;
 }
 let shownCode = ''; // render: the card on screen as a short code (cardCode)
@@ -1901,7 +1901,7 @@ function render(name, at, full) {
     ${accountsRow(name)}${combo && comboOwn ? comboRow() : ''}${nameRow(name)}${proLine(name)}${proBio(name, p)}
     <section class="pf-hero">
       <div class="pf-card-col">${playerCard(name, p, t, skills)}<div class="pf-cardbar">${combo ? '' : speedBar(name, full, sp, avail)}<div class="pf-tools">${more(me && shareHtml(name, t), `<details class="pf-dl"><summary title="Download the card" aria-label="Download the card"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg><span>Download</span></summary>
-        <div class="pf-dl-menu" role="group" aria-label="Download"><div class="pf-dl-look" role="group" aria-label="Look">${['dark', 'light'].map((k) => `<button type="button" data-card-look="${k}" aria-pressed="${cardLook() === k}">${k === 'dark' ? 'Dark' : 'Light'}</button>`).join('')}</div><button type="button" data-card-png="card">Card</button><button type="button" data-card-png="style">Card + style</button><button type="button" data-card-png="both">Both</button><button type="button" data-card-link title="A link that shows this card when it is shared">Copy link</button>${me && window.supporterOf?.(name) ? '<button type="button" data-card-video title="The card counting up, about four seconds">Video</button>' : ''}</div></details>${cardNote(name, p, me)}`)}</div></div>${combo ? '' : lockNote(skills, p, me, !!(p.todo || full.todo))}</div>
+        <div class="pf-dl-menu" role="group" aria-label="Download"><div class="pf-dl-look" role="group" aria-label="Look">${['dark', 'light'].map((k) => `<button type="button" data-card-look="${k}" aria-pressed="${cardLook() === k}">${k === 'dark' ? 'Dark' : 'Light'}</button>`).join('')}</div><button type="button" data-card-png="card">Card</button><button type="button" data-card-png="style">Card + style</button><button type="button" data-card-png="both">Both</button><button type="button" data-card-link title="A link that shows this card when it is shared">Copy link</button>${me && window.supporterOf?.(name) ? '<button type="button" data-card-video title="The card counting up, about four seconds">Video</button>' : ''}</div></details>${cardNote(name, p, me)}`)}</div></div>${combo ? '' : `${lockNote(skills, p, me)}${sp === 'all' ? analysePanel(name, full, p) : analysePanel(name, p, p, sp)}`}</div>
       <div class="pf-hero-text">
         <div class="pf-type-row"><div><h2 class="pf-h1">${esc(t[0].name)}</h2>
         ${t.length > 1 ? `<p class="pf-sub">+ ${t.slice(1).map((x) => esc(x.name)).join(' + ')}</p>` : ''}<a class="pf-all-styles" href="playstyles.html?s=${encodeURIComponent(t[0].name)}${t[1] ? `&t=${encodeURIComponent(t[1].name)}` : ''}">See all styles →</a></div>${tasteLine(p.styleMix, me)}</div>
@@ -1925,14 +1925,13 @@ function render(name, at, full) {
       <p class="pf-skill-scale">All against opponents within ${PEER} of ${me ? 'your' : 'their'} rating; the mark on each bar is as good as them.</p>
     </section>
     <section class="pf-card pf-trend" id="pf-trend"></section>
-    ${combo ? '' : sp === 'all' ? analysePanel(name, full, p) : analysePanel(name, p, p, sp)}
     <section class="pf-card pf-more"><div class="pf-more-head"><h2>Results and openings</h2><span>From ${sp === 'all' ? `all ${p.n} games` : `${p.n} ${sp} games`}</span></div>
       <div class="pf-res-band">
         <dl class="pf-stats">
           <div><dt>Wins as White</dt><dd>${p.winW == null ? '–' : pct(p.winW)}</dd></div>
           <div><dt>Wins as Black</dt><dd>${p.winB == null ? '–' : pct(p.winB)}</dd></div>
           <div><dt>Moves a game</dt><dd>${p.moves}</dd></div>
-          ${p.speeds.map((x) => `<div><dt>${x.speed}</dt><dd>${x.rating} <span class="${x.change >= 0 ? 'up' : 'down'}">${x.change >= 0 ? '+' : '−'}${Math.abs(x.change)}</span></dd><small>${games(x.n)} · ${pct(x.win ?? x.score)} wins</small></div>`).join('')}
+          ${p.speeds.map((x) => `<div><dt>${x.speed} rating</dt><dd>${x.rating} <span class="${x.change >= 0 ? 'up' : 'down'}">${x.change >= 0 ? '+' : '−'}${Math.abs(x.change)}</span></dd><small>change over ${games(x.n)} · ${pct(x.win ?? x.score)} wins</small></div>`).join('')}
         </dl>
       </div>
       <div class="pf-two pf-more-body">
@@ -1952,7 +1951,7 @@ function render(name, at, full) {
       <p class="info">Read from ${me ? 'your' : `${esc(nick(name))}'s`} last ${p.n} rated Lichess games, ${ago(at)}. <button id="refresh" class="link" type="button">Read them again</button></p>
       <p class="info">Results, openings, opening style, the clock, endgames and the rating graph use all ${p.n} games.
         Early game uses Stockfish's verdict on the position after move 12 in every game (looked at here once). Accuracy, blunders and the Defense and Accuracy skills (and part of Attack) need a computer's verdict on every move, so they use only the
-        ${p.analysed} analysed game${p.analysed === 1 ? '' : 's'} among the ${p.n} shown${p.ours ? ` (${p.ours} analysed here with Stockfish, the rest by Lichess)` : ''}. ${p.todo ? 'Analyse more with the Analyse button under Skills.' : ''}</p>
+        ${p.analysed} analysed game${p.analysed === 1 ? '' : 's'} among the ${p.n} shown${p.ours ? ` (${p.ours} analysed here with Stockfish, the rest by Lichess)` : ''}. ${p.todo ? 'Analyse more with the Analyse button under the card.' : ''}</p>
       <p class="info">Player types, skills and thresholds are rules of thumb read from the games, not a rating. Win rate counts wins out of all games; an endgame score counts a draw as half.</p>
     </section>`;
   applyHidden(name, me);
@@ -1987,7 +1986,6 @@ function render(name, at, full) {
   if (!combo) { bindAnalyse(name); quickLook(name); }
   if (rise && !$('#profile .pf-skeleton')) { rise = false; const el = $('#profile'); el.classList.remove('pf-rise'); void el.offsetWidth; el.classList.add('pf-rise'); }
   setTimeout(() => trendCard(full));
-  $('.pf-lock-note a[href="#pf-analyse"]')?.addEventListener('click', (e) => { e.preventDefault(); $('#pf-analyse')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   $('.pf-card-help a[href="#pf-skills"]')?.addEventListener('click', (e) => { e.preventDefault(); $('#pf-skills').scrollIntoView({ behavior: 'smooth' }); });
   document.querySelectorAll('[data-pf-speed]').forEach((b) => b.addEventListener('click', async () => {
     const sp = b.dataset.pfSpeed, redraw = () => { const y = scrollY; render(...shown); scrollTo(0, y); };
