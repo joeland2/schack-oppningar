@@ -19,7 +19,7 @@ function anonymise(ip: string | null) {
 console.assert(anonymise('83.250.12.147') === '83.250.12.0' && anonymise('2a02:aa1:1234:5678::1') === '2a02:aa1:1234::', 'anonymise');
 
 // Automated browsers run in the big clouds (link previews, crawlers): a visit from one is not a person.
-const CLOUD = /amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|linode|akamai|oracle|alibaba|tencent|scaleway|vultr/i;
+const CLOUD = /facebook|amazon|aws|google|microsoft|azure|digitalocean|ovh|hetzner|linode|akamai|oracle|alibaba|tencent|scaleway|vultr/i;
 async function placeOf(ip: string | null) {
   if (!ip) return { country: null, city: null, cloud: false };
   try {

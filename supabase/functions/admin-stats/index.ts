@@ -12,6 +12,9 @@ const TZ = 'Europe/Stockholm'; // hours and weekdays are the admin's
 // (Santa Clara, a fresh id every time) seen before the track function started dropping cloud visits.
 const HIDDEN_VISITORS = ['claude-setup-test', 'dee060a2-46e4-4e44-b494-db238f21c17a'];
 const BOT_IPS = ['13.57.148.0', '54.183.149.0'];
+// Facebook's own servers (its crawler, about 600 'visitors' on 5 Dec 2026): 69.171.224/19, 173.252.64/18, 69.63.176/20, 66.220.144/20, 31.13.24/21 and 64/18, 57.141/16.
+const META = /^(69\.171\.2[2-5]\d|173\.252\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])|69\.63\.1(7[6-9]|8\d|9[01])|66\.220\.1(4[4-9]|5\d)|31\.13\.(2[4-9]|3[01]|6[4-9]|[7-9]\d|1[01]\d|12[0-7])|57\.141\.\d+)\.|^2a03:2880:/;
+console.assert(META.test('173.252.82.0') && META.test('69.63.189.0') && !META.test('173.252.200.0') && !META.test('69.17.1.0'), 'META');
 // The site went public with a Reddit post at 20:49 Swedish time on 29 Oct 2026. Every browser seen before
 // that was a bot, the owner or the assistant testing, so visitors whose first visit is earlier are left out.
 const LAUNCH = '2026-10-29T19:45:00Z';
@@ -145,7 +148,7 @@ Deno.serve(async (req) => {
   }
   // The admins' own visits stay out (every browser that was ever logged in as one), and so do the hidden ones.
   const own = new Set(rows.filter((r) => ADMINS.includes(r.user_name?.toLowerCase() ?? '')).map((r) => r.visitor).concat(HIDDEN_VISITORS));
-  rows = rows.filter((r) => !own.has(r.visitor) && !BOT_IPS.includes(r.ip ?? ''));
+  rows = rows.filter((r) => !own.has(r.visitor) && !BOT_IPS.includes(r.ip ?? '') && !META.test(r.ip ?? ''));
   // Only people: a visitor never seen with a country, device or IP is no browser a person used (the
   // first tests, before those were recorded).
   const seen = new Set(rows.filter((r) => r.country || r.device || r.ip).map((r) => r.visitor));
