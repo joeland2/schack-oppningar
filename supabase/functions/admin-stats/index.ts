@@ -155,6 +155,10 @@ Deno.serve(async (req) => {
   const n = new Map<string, number>(), placed = new Set(rows.filter((r) => r.country).map((r) => r.visitor));
   for (const r of rows) n.set(r.visitor, (n.get(r.visitor) || 0) + 1);
   rows = rows.filter((r) => n.get(r.visitor)! > 1 || placed.has(r.visitor) || r.user_name);
+  // Crawlers that name no system ("Other · Chrome", a new visitor on every hit, 824 from one network in Brooklyn
+  // in Dec 2026): out, unless they logged in or did more than open pages. A Chromebook said Other too until then.
+  const human = new Set(rows.filter((r) => r.user_name || !['view', 'profile', 'error'].includes(r.kind) || (r.device && !r.device.startsWith('Other ·'))).map((r) => r.visitor));
+  rows = rows.filter((r) => human.has(r.visitor));
   const early = new Set(rows.filter((r) => r.at < LAUNCH).map((r) => r.visitor));
   rows = rows.filter((r) => !early.has(r.visitor));
 
