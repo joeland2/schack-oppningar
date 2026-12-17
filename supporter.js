@@ -95,6 +95,9 @@ document.addEventListener('click', (e) => {
 // The dialog: support for $5 a month (logged in with Lichess), or, as a supporter, pick your frame and
 // manage the subscription.
 let dlg = null;
+// A gift code from a link (?gift=NAME) is kept through the login, until it is used or the dialog is closed.
+const CODE = 'chesslabs-code';
+const codeKept = (v) => { try { if (v === undefined) return localStorage.getItem(CODE) || ''; v ? localStorage.setItem(CODE, v) : localStorage.removeItem(CODE); } catch {} return ''; };
 export async function openSupport() {
   dlg?.remove();
   const me = login();
@@ -103,7 +106,7 @@ export async function openSupport() {
   dlg.innerHTML = `<header class="chat-head"><h2>Support Chess Labs</h2><button type="button" class="chat-x" aria-label="Close">×</button></header><div class="sup-body"><p class="chat-note">Loading…</p></div>`;
   document.body.append(dlg);
   dlg.showModal();
-  const close = () => { dlg.close(); dlg.remove(); dlg = null; };
+  const close = () => { if (me) codeKept(''); dlg.close(); dlg.remove(); dlg = null; };
   dlg.querySelector('.chat-x').addEventListener('click', close);
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
   const body = dlg.querySelector('.sup-body');
@@ -115,14 +118,22 @@ export async function openSupport() {
     <ul class="sup-perks"><li>A heart by your name, everywhere on the site: your profile, the leaderboard, comparisons</li><li>A frame of your choice around your player card</li><li>Your name on the Supporters page</li><li>A vote on what gets built next</li><li>New features before everyone else</li><li>Your card as a video, to share</li></ul>
     <p class="sup-k">The frames</p>${grid(false)}
     <div class="sup-idea"><p><b>Chess Labs is made by the community, for the community.</b> What should supporters get? Tell us your ideas.</p><button type="button" class="ghost" data-sup-idea>Suggest a perk</button></div>`;
-  if (!me) { body.innerHTML = `${pitch}<p><a class="cta" href="profile.html?login">Log in with Lichess</a></p><p class="info">Supporting is tied to your Lichess name, so log in first.</p>`; return; }
+  if (!me) { body.innerHTML = `${pitch}<p><a class="cta" href="profile.html?login">Log in with Lichess</a></p><p class="info">Supporting is tied to your Lichess name, so log in first.${codeKept() ? ` Your code <b>${esc(codeKept())}</b> is kept for when you are back.` : ''}</p>`; return; }
   let st;
   try { st = await api('?me'); } catch (e) { body.innerHTML = `<p class="chat-err">${esc(e.message)}</p>`; return; }
   const err = '<p class="chat-err" role="alert" hidden></p>';
   const fail = (m) => { const p = body.querySelector('.chat-err'); p.textContent = m; p.hidden = false; };
   if (!st.active) {
     body.innerHTML = `${pitch}
-      <button type="button" class="cta sup-go">Support for ${PRICE} a month</button><p class="info">Paid through Stripe. Cancel any time.</p>${err}`;
+      <button type="button" class="cta sup-go">Support for ${PRICE} a month</button><p class="info">Paid through Stripe. Cancel any time.</p>
+      <form class="sup-code"><label>Have a code? <input name="code" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(codeKept())}"></label><button type="submit" class="ghost">Use code</button></form>${err}`;
+    if (codeKept()) body.querySelector('.sup-code').scrollIntoView({ block: 'nearest' }); // came with a code: show where it goes
+    body.querySelector('.sup-code').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const b = e.target.querySelector('button'); b.disabled = true;
+      try { await api('?code', { code: e.target.code.value }); codeKept(''); map.set(me.name.toLowerCase(), 'holo'); decorate(); openSupport(); }
+      catch (x) { fail(x.message); b.disabled = false; }
+    });
     body.querySelector('.sup-go').addEventListener('click', async (e) => {
       e.target.disabled = true;
       try { location.href = (await api('?checkout', {})).url; } catch (x) { console.warn(x.message); fail('Could not open the payment page. Try again in a minute, or message the admins.'); e.target.disabled = false; }
@@ -133,7 +144,7 @@ export async function openSupport() {
   dlg.querySelector('.chat-head h2').textContent = 'Supporter settings';
   const prefs = { badge: true, wall: true, early: false, ...st.prefs }, votes = new Set(st.votes || []);
   const toggle = (k, t, s) => `<label class="sup-opt"><input type="checkbox" data-pref="${k}"${prefs[k] ? ' checked' : ''}><span><b>${t}</b><small>${s}</small></span></label>`;
-  body.innerHTML = `<p><b>Thank you for supporting Chess Labs, ${esc(me.name)}.</b></p>
+  body.innerHTML = `<p><b>Thank you for supporting Chess Labs, ${esc(me.name)}.</b>${st.gift ? ` You are a supporter for free until ${new Date(st.gift.until).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Nothing is charged after that.` : ''}</p>
     <p class="sup-k">Your frame</p>${grid(true, st.frame)}
     <p class="sup-k">Show and try</p>
     ${toggle('badge', 'Show my heart and frame', 'By your name and around your card, on your profile, the leaderboard and in comparisons.')}
@@ -177,4 +188,16 @@ if (new URLSearchParams(location.search).has('supported')) {
     }
     openSupport();
   })();
+}
+
+{ // A link with a code opens the dialog; so does being back, logged in, with one kept.
+  const gift = new URLSearchParams(location.search).get('gift');
+  if (/^[a-z0-9]{3,30}$/i.test(gift || '')) {
+    codeKept(gift.toUpperCase());
+    const u = new URL(location.href); u.searchParams.delete('gift'); history.replaceState(null, '', u);
+    openSupport();
+  } else if (codeKept()) { // just back from Lichess, the login lands a moment after the page
+    const t = setInterval(() => { if (login()) { clearInterval(t); openSupport(); } }, 300);
+    setTimeout(() => clearInterval(t), 15_000);
+  }
 }

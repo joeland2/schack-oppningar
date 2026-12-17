@@ -2846,6 +2846,8 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .sup-lead { font-size: 16px; }
 .sup-idea { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--line); border-radius: 8px; }
 .sup-idea .ghost { justify-self: start; }
+.sup-code { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.sup-code input { width: 10em; max-width: 100%; margin-left: 6px; padding: 8px 10px; font: inherit; text-transform: uppercase; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; }
 /* The Log in dialog: Lichess, or a Chess Labs account with a Chess.com name. */
 .login-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
 .login-or::before, .login-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
@@ -3128,7 +3130,11 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .pl-ops { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .pl-ops li { display: grid; gap: 1px; }
 .pl-ops small { color: var(--muted); font-variant-numeric: tabular-nums; }
-.pl-talk a { text-decoration: underline; text-underline-offset: .15em; }
+/* Creators' videos and episodes on the opening and player pages (tools/creators.mjs). */
+.cr-h { margin: 22px 0 0; font-size: 1rem; }
+.cr-links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.cr-links a { text-decoration: underline; text-underline-offset: .15em; }
+.cr-links small { display: block; color: var(--muted); }
 .pl-you { margin: 36px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
 /* Under the card: the time controls with their game counts and the star on the one played most, and
    under them, centred, share, download and how the stats work */

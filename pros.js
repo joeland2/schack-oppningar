@@ -54,5 +54,12 @@ export const PEOPLE = [
   ["cc:DanielRensch","IM Danny Rensch","vip"],
   ["cc:gmcanty","FM James Canty","vip"],
   ["cc:JesseKraai","GM Jesse Kraai","vip"],
-  ["cc:samayraina","Samay Raina","vip"]
+  ["cc:samayraina","Samay Raina","vip"],
+  ["cc:mustreader","Greg Mustreader","vip"],
+  ["cc:ChessCoachAndras","IM András Tóth","vip"],
+  ["willtaylorchess","Will Taylor","vip"],
+  ["NoelStuder","GM Noël Studer","vip"],
+  ["PerpetualChess","NM Ben Johnson","vip"],
+  ["MattyDPerrine","FM Dalton Perrine","vip"],
+  ["SayChessClassical","Martin Justesen","vip"]
 ];

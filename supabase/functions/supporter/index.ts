@@ -7,6 +7,7 @@
 // The columns prefs (jsonb) and votes (jsonb) may be missing on an older table: read with select('*').
 // POST ?checkout: a Stripe Checkout page for the subscription, { url }. POST ?portal: Stripe's page to
 // change or cancel it, { url }. POST ?webhook: Stripe's events, which set who is active.
+// POST ?code { code }: free months from a gift code (CODES), no Stripe and no card.
 // Admins only: GET ?all lists every row; POST ?admin { player, active } marks a player a supporter by hand (no Stripe).
 // Secrets (Supabase, set by the owner): STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_PRICE_ID (used only when no
 // price has the lookup key chesslabs_supporter).
@@ -15,6 +16,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 const SITE = 'https://chesslabs.gg';
 const ADMINS = ['joelandersson', 'sicko88'];
 const FRAMES = ['holo', 'prism', 'chrome', 'gold', 'neon', 'ice', 'lava', 'galaxy', 'tilt', 'oil', 'glitch', 'none'];
+// Gift codes: how many players may use each and for how many months. A creator's code is a line here.
+const CODES: Record<string, { max: number; months: number }> = { FRIENDS: { max: 100, months: 3 } };
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'x-lichess-token, content-type, apikey, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { ...cors, 'content-type': 'application/json' } });
@@ -38,6 +41,13 @@ async function idOf(token: string | null) {
   who.set(token, { id, at: Date.now() });
   return id as string;
 }
+
+// A gift is kept where a Stripe customer would be, as gift:CODE:last day, so the table needs no new column.
+// shortcut: a player who later pays loses the note of which code they used; add a column if that matters.
+type Row = { active?: boolean; customer?: string | null } | null | undefined;
+const giftOf = (r: Row) => { const m = /^gift:([A-Z0-9]+):(\d{4}-\d\d-\d\d)$/.exec(r?.customer || ''); return m && { code: m[1], until: m[2] }; };
+const isLive = (r: Row) => { const g = giftOf(r); return !!r?.active && (!g || g.until >= new Date().toISOString().slice(0, 10)); };
+const stripeOf = (r: Row) => (giftOf(r) ? null : r?.customer || null);
 
 // Stripe's API takes form fields; nested ones as a[b][c].
 async function stripe(path: string, fields: Record<string, string> = {}, method = 'POST') {
@@ -85,14 +95,15 @@ Deno.serve(async (req) => {
     const { data, error } = await db.from('supporters').select('*').eq('active', true).limit(5000);
     if (error) return json({ error: 'error' }, 500);
     const counts: Record<string, number> = {};
-    for (const r of data) for (const v of Array.isArray(r.votes) ? r.votes : []) counts[v] = (counts[v] || 0) + 1;
-    return json({ counts, voters: data.filter((r) => Array.isArray(r.votes) && r.votes.length).length });
+    const live = data.filter(isLive);
+    for (const r of live) for (const v of Array.isArray(r.votes) ? r.votes : []) counts[v] = (counts[v] || 0) + 1;
+    return json({ counts, voters: live.filter((r) => Array.isArray(r.votes) && r.votes.length).length });
   }
   if (req.method === 'GET' && !q.has('me') && !q.has('all')) { // ?all is the admins' full list, below
     const { data, error } = await db.from('supporters').select('*').eq('active', true).limit(5000);
     if (error) return json({ error: 'error' }, 500);
     // Who chose to hide the heart and frame is left out; w: on the Supporters page.
-    const shown = data.filter((r) => r.prefs?.badge !== false).map((r) => ({ p: r.player, f: r.frame || 'holo', w: r.prefs?.wall === false ? 0 : 1, since: r.since }));
+    const shown = data.filter((r) => isLive(r) && r.prefs?.badge !== false).map((r) => ({ p: r.player, f: r.frame || 'holo', w: r.prefs?.wall === false ? 0 : 1, since: r.since }));
     return new Response(JSON.stringify(shown), { headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
   }
   const id = await idOf(req.headers.get('x-lichess-token'));
@@ -100,22 +111,22 @@ Deno.serve(async (req) => {
   if (!id) return json({ error: 'Log in first.' }, 401);
   if (ADMINS.includes(id) && req.method === 'GET' && q.has('all')) {
     const { data, error } = await db.from('supporters').select('player, active, frame, customer, since').order('since', { ascending: false }).limit(5000);
-    return error ? json({ error: 'error' }, 500) : json(data.map((r) => ({ ...r, customer: !!r.customer })));
+    return error ? json({ error: 'error' }, 500) : json(data.map((r) => ({ ...r, active: isLive(r), customer: !!stripeOf(r), gift: giftOf(r) })));
   }
   if (ADMINS.includes(id) && req.method === 'POST' && q.has('admin')) {
     let b: { player?: unknown; active?: unknown; remove?: unknown } = {};
     try { b = JSON.parse(await req.text()); } catch { return json({ error: 'bad' }, 400); }
     const player = String(b.player || '').toLowerCase();
     // remove: a row added by mistake goes; one paying through Stripe stays (untick it instead), so its customer is kept.
-    if (b.remove) { const { error } = await db.from('supporters').delete().eq('player', player).is('customer', null); return error ? json({ error: 'error' }, 500) : json({ ok: true }); }
+    if (b.remove) { const { error } = await db.from('supporters').delete().eq('player', player).or('customer.is.null,customer.like.gift:*'); return error ? json({ error: 'error' }, 500) : json({ ok: true }); }
     if (!/^[a-z0-9_-]{2,30}$/.test(player) || player === 'undefined' || player === 'null') return json({ error: 'Not a Lichess name.' }, 400);
-    const { data: had } = await db.from('supporters').select('player').eq('player', player).maybeSingle();
-    const row = { player, active: !!b.active, updated: new Date().toISOString() };
+    const { data: had } = await db.from('supporters').select('player, customer').eq('player', player).maybeSingle();
+    const row = { player, active: !!b.active, updated: new Date().toISOString(), ...(giftOf(had) ? { customer: null } : {}) }; // by hand has no end date
     const { error } = await (had ? db.from('supporters').update(row).eq('player', player) : db.from('supporters').insert(row));
     return error ? json({ error: 'error' }, 500) : json({ ok: true });
   }
   const { data: me } = await db.from('supporters').select('*').eq('player', id).maybeSingle();
-  if (req.method === 'GET') return json({ active: !!me?.active, frame: me?.frame || 'holo', customer: !!me?.customer, prefs: me?.prefs || {}, votes: Array.isArray(me?.votes) ? me.votes : [] });
+  if (req.method === 'GET') return json({ active: isLive(me), frame: me?.frame || 'holo', customer: !!stripeOf(me), gift: giftOf(me), prefs: me?.prefs || {}, votes: Array.isArray(me?.votes) ? me.votes : [] });
   if (req.method !== 'POST') return json({ error: 'bad' }, 405);
   try {
     if (q.has('checkout')) {
@@ -126,20 +137,34 @@ Deno.serve(async (req) => {
       const s = await stripe('checkout/sessions', {
         mode: 'subscription', 'line_items[0][price]': price, 'line_items[0][quantity]': '1', client_reference_id: id,
         'subscription_data[metadata][player]': id, allow_promotion_codes: 'true',
-        ...(me?.customer ? { customer: me.customer } : {}),
+        ...(stripeOf(me) ? { customer: me.customer } : {}),
         success_url: `${SITE}/profile.html?u=${encodeURIComponent(id)}&supported=1`, cancel_url: `${SITE}/profile.html?u=${encodeURIComponent(id)}`,
       });
       return json({ url: s.url });
     }
     if (q.has('portal')) {
-      if (!KEY || !me?.customer) return json({ error: 'No subscription to change.' }, 400);
+      if (!KEY || !stripeOf(me)) return json({ error: 'No subscription to change.' }, 400);
       const s = await stripe('billing_portal/sessions', { customer: me.customer, return_url: `${SITE}/profile.html?u=${encodeURIComponent(id)}` });
       return json({ url: s.url });
     }
   } catch (e) { return json({ error: (e as Error).message }, 502); }
-  let b: { frame?: unknown; prefs?: Record<string, unknown>; votes?: unknown } = {};
+  let b: { frame?: unknown; prefs?: Record<string, unknown>; votes?: unknown; code?: unknown } = {};
   try { b = JSON.parse(await req.text()); } catch { return json({ error: 'bad' }, 400); }
-  if (!me?.active) return json({ error: 'This is for supporters.' }, 403);
+  if (q.has('code')) {
+    const code = String(b.code || '').trim().toUpperCase(), c = Object.hasOwn(CODES, code) ? CODES[code] : null;
+    if (!c) return json({ error: 'That code does not work. Check the spelling.' }, 404);
+    if (giftOf(me)) return json({ error: 'You have already used a code.' }, 409);
+    if (isLive(me)) return json({ error: 'You are already a supporter. Thank you!' }, 409);
+    // shortcut: counted, then written, so a rush at the very end can let in a few more than max.
+    const { count, error: e1 } = await db.from('supporters').select('player', { count: 'exact', head: true }).like('customer', `gift:${code}:%`);
+    if (e1) return json({ error: 'The code could not be checked. Try again in a minute.' }, 500);
+    if ((count ?? 0) >= c.max) return json({ error: 'This code has been used up.' }, 410);
+    const end = new Date(); end.setUTCMonth(end.getUTCMonth() + c.months);
+    const row = { player: id, active: true, customer: `gift:${code}:${end.toISOString().slice(0, 10)}`, updated: new Date().toISOString() };
+    const { error } = await (me ? db.from('supporters').update(row).eq('player', id) : db.from('supporters').insert(row));
+    return error ? json({ error: 'The code could not be used. Try again in a minute.' }, 500) : json({ ok: true, until: end.toISOString().slice(0, 10) });
+  }
+  if (!isLive(me)) return json({ error: 'This is for supporters.' }, 403);
   if (b.prefs && typeof b.prefs === 'object') {
     const prefs = { ...(me.prefs || {}) };
     for (const k of ['badge', 'wall', 'early']) if (typeof b.prefs[k] === 'boolean') prefs[k] = b.prefs[k];

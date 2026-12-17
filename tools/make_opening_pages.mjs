@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { NAMED_TRAPS } from '../traps.js';
 import { root, v, SITE, esc, slug, head, foot } from './page-shell.mjs';
 import { T, LANGS, nameIn } from './i18n.mjs';
+import { OPENING_LINKS, linkList, checkLinks } from './creators.mjs';
 
 const src = JSON.parse(readFileSync(process.env.EXPLORER || root + 'data/explorer-blitz.json', 'utf8')); // EXPLORER: an older month's file, to write its snapshot
 const B = src.buckets, nb = B.length;
@@ -172,7 +173,7 @@ function page(o, lang = 'en') {
         ${o.replies.filter((r) => r.kids.length).map((r, gi) => `<h3>${L.groups[gi]}</h3><ul class="op-replies">${r.kids.map((k) => `<li><b>${esc(sanAt(k.m, o.moves.length))}</b> <span>${esc(L.replyLine(F.pct(k.share), me, F.pct(k.s)))}</span></li>`).join('')}</ul>`).join('\n        ')}
         ${o.how ? `<p class="trap-guide"><a href="${P}opening/how-to-beat-${o.slug}.html">${esc(L.howLink(n))}</a></p>` : ''}
         ${o.traps.length ? `<h2>${esc(L.traps(n))}</h2><ul class="trap-more">${o.traps.map((t) => `<li><a href="traps/${trapSlug(t)}.html">${esc(t.name)}</a></li>`).join('')}</ul>` : ''}
-        ${vars}
+        ${vars}${lang === 'en' && OPENING_LINKS[o.slug] ? `<h2>Watch and listen</h2>${linkList(OPENING_LINKS[o.slug])}` : ''}
         <p class="trap-cta"><a class="cta" href="${practise}">${esc(L.practise(n))}</a><small>${esc(L.practiseNote)}</small></p>
         <h2>${esc(L.questions(n))}</h2>
         ${faqHtml(qa)}
@@ -271,6 +272,7 @@ function bestPage(l) {
     <h2>Best openings for White at ${esc(label)}</h2>${table(w, idx, 'w')}
     <h2>Best defences for Black at ${esc(label)}</h2>${table(b, idx, 'b')}
     <p class="op-note">A score is wins plus half the draws for the side that chooses the opening. Only openings that reach at least 0.2% of games at this level are ranked.</p>
+    <h2>Watch and listen</h2>${linkList(OPENING_LINKS.best)}
     <p class="trap-cta"><a class="cta" href="./">Practise them against players at your level</a><small>Free. The trainer plays the replies players at your rating choose.</small></p>
     <h2>Questions</h2>
     <dl class="op-faq">${qa.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>
@@ -390,6 +392,7 @@ writeFileSync(root + 'opening/index.html', indexPage());
 for (const l of LEVELS) writeFileSync(`${root}opening/${bestSlug(l)}.html`, bestPage(l));
 writeFileSync(`${root}opening/${POPULAR}.html`, popularPage());
 if (months.length > 1) writeFileSync(`${root}opening/${TRENDS}.html`, trendsPage());
+checkLinks(OPENING_LINKS, [...openings, ...variations].map((o) => o.slug));
 writeFileSync(root + 'opening/pages.json', JSON.stringify(openings.map((o) => ({ slug: o.slug, key: o.key }))));
 
 const sm = root + 'sitemap.xml', urls = readFileSync(sm, 'utf8').match(/<loc>[^<]+<\/loc>/g).map((x) => x.slice(5, -6)).filter((u) => !u.includes('/opening/'));
