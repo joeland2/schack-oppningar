@@ -3638,3 +3638,13 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .pl-means dt { font-weight: 700; font-size: 1.1rem; }
 .pl-means dd { margin: 4px 0 0; max-width: 62ch; }
 .pl-means dd p { margin: 6px 0 0; line-height: 1.5; }
+.pl-hero { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 32px; align-items: center; }
+.pl-hero-card { display: block; color: inherit; text-decoration: none; transition: transform .15s ease; }
+.pl-hero-card:hover { transform: translateY(-3px); }
+.pl-hero-card .pf-pcard { width: 100%; max-width: none; }
+.pl-live { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 0; }
+.pl-live a { display: inline-flex; gap: 8px; align-items: baseline; text-decoration: none; }
+.pl-live small { font-weight: 500; opacity: .75; }
+.pl-live .ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.pl-alike { margin: 36px 0 0; }
+@media (max-width: 640px) { .pl-hero { grid-template-columns: 1fr; } .pl-hero-card { max-width: 260px; } }

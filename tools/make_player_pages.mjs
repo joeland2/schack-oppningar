@@ -39,6 +39,12 @@ function means(a) {
     </dl></section>`;
 }
 
+const live = (a) => `profile.html?u=${encodeURIComponent(a.name)}`;
+// Up to four players who share the card's style, the closest overall first: more to read, and links between the pages.
+function alike(p) {
+  const a = p.accts[0], near = list.filter((q) => q !== p && q.accts[0].style === a.style).sort((x, y) => Math.abs(x.accts[0].overall - a.overall) - Math.abs(y.accts[0].overall - a.overall)).slice(0, 4);
+  return near.length ? `<section class="pl-alike"><h2 class="cr-h">Others who play like ${/^[AEIOU]/.test(a.style || 'A') ? 'an' : 'a'} ${esc(a.style || 'All-rounder')}</h2><ul class="pl-cards">${near.map((q) => `<li><a href="players/${q.slug}.html" aria-label="${esc(q.name)}: ${esc(style(q.accts[0]))}, overall ${q.accts[0].overall}">${card(q)}</a></li>`).join('')}</ul></section>` : '';
+}
 function acctHtml(a) {
   const side = (s) => (a.openings || []).filter((o) => o.side === s).slice(0, 5);
   const ops = (s) => side(s).length ? `<ul class="pl-ops">${side(s).map((o) => `<li><span>${esc(o.fam)}</span><small>${o.n} games · scores ${pct(o.score)}</small></li>`).join('')}</ul>` : '<p class="info">Too few games to say.</p>';
@@ -47,7 +53,7 @@ function acctHtml(a) {
       <p class="pl-style"><b>${esc(style(a))}</b> · overall ${a.overall}</p>
       <ul class="pl-skills">${SKILLS.map((k) => `<li><span>${k}</span><i style="--v:${a.skills?.[k] ?? 0}%"></i><b>${a.skills?.[k] ?? '–'}</b></li>`).join('')}</ul>
       <div class="pl-two"><div><h3>As White</h3>${ops('w')}</div><div><h3>As Black</h3>${ops('b')}</div></div>
-      <p><a class="cta" href="profile.html?u=${encodeURIComponent(a.name)}">See ${esc(nick(a))}'s live profile</a></p>
+      <p><a class="cta" href="${live(a)}">See ${esc(nick(a))}'s live profile</a></p>
     </section>`;
 }
 // The player card as on the site (profile.js playerCard): colour by rating, overall, type, the six skills as bars.
@@ -70,9 +76,13 @@ function playerPage(p) {
   const ld = { '@context': 'https://schema.org', '@type': 'ProfilePage', name: title, description: desc, url: `${SITE}/players/${p.slug}`, mainEntity: { '@type': 'Person', name: p.name } };
   return head(title, desc, `players/${p.slug}.html`, PUBLISH) + `  <main class="wrap trap-page pl-page">
     <p class="trap-crumbs"><a href="players/">Players</a></p>
+    <div class="pl-hero"><div>
     <h1>${esc(p.name)}'s chess style</h1>
-    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>${means(a)}${PLAYER_LINKS[p.slug] ? `\n    <h2 class="cr-h">Watch and listen</h2>${linkList(PLAYER_LINKS[p.slug])}` : ''}
+    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>
+    <p class="pl-live">${p.accts.map((x, i) => `<a class="cta${i ? ' ghost' : ''}" href="${live(x)}">Live profile: ${esc(nick(x))} <small>${site(x)}</small></a>`).join('')}</p>
+    </div><a class="pl-hero-card" href="${live(a)}" aria-label="${esc(p.name)}'s live profile">${card(p)}</a></div>${means(a)}${PLAYER_LINKS[p.slug] ? `\n    <h2 class="cr-h">Watch and listen</h2>${linkList(PLAYER_LINKS[p.slug])}` : ''}
     ${p.accts.map(acctHtml).join('\n    ')}
+    ${alike(p)}
     <section class="pl-you"><h2>What is your chess style?</h2><p>Chess Labs reads your last games on Lichess or Chess.com and draws your card: your style, your skills and the openings you choose. It takes a minute.</p><p><a class="cta" href="profile.html">Get your own card</a></p></section>
     <script type="application/ld+json">${JSON.stringify(ld)}</script>
   </main>
