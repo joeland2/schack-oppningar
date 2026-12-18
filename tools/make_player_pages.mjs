@@ -5,7 +5,7 @@
 // While PUBLISH is false the pages carry noindex, are linked from nowhere and stay out of the sitemap,
 // so they can be looked over at chesslabs.gg/players/ before search engines see them.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { root, SITE, esc, slug, head, foot } from './page-shell.mjs';
+import { root, SITE, esc, slug, head, foot, styleTexts } from './page-shell.mjs';
 import { PEOPLE } from '../pros.js';
 import { PLAYER_LINKS, linkList, checkLinks } from './creators.mjs';
 
@@ -29,6 +29,15 @@ const nick = (a) => a.name.replace(/^cc:/, '');
 const style = (a) => `${a.style || 'All-rounder'}${a.strength ? ` + ${a.strength}` : ''}`;
 checkLinks(PLAYER_LINKS, list.map((p) => p.slug));
 const pct = (x) => `${Math.round(x * 100)}%`;
+// What the card's style and strength mean, from the playstyles page's own texts: how it is read, what it wins with, where it is weak.
+const { STYLES, STRENGTHS, SIDES } = styleTexts(), HOW = Object.fromEntries([...STYLES, ...STRENGTHS].map(([n, how]) => [n, how]));
+function means(a) {
+  const names = [a.style, a.strength].filter((n) => HOW[n]);
+  if (!names.length) return '';
+  return `\n    <section class="pl-means"><h2 class="cr-h">What that means</h2><dl>${names.map((n) => `
+      <div><dt><a href="playstyles.html#${slug(n)}">${esc(n)}</a></dt><dd><p>${esc(HOW[n])}</p>${SIDES[n] ? `<p><b>Strong at:</b> ${esc(SIDES[n][0])}</p><p><b>Weak spot:</b> ${esc(SIDES[n][1])}</p>` : ''}</dd></div>`).join('')}
+    </dl></section>`;
+}
 
 function acctHtml(a) {
   const side = (s) => (a.openings || []).filter((o) => o.side === s).slice(0, 5);
@@ -62,7 +71,7 @@ function playerPage(p) {
   return head(title, desc, `players/${p.slug}.html`, PUBLISH) + `  <main class="wrap trap-page pl-page">
     <p class="trap-crumbs"><a href="players/">Players</a></p>
     <h1>${esc(p.name)}'s chess style</h1>
-    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>${PLAYER_LINKS[p.slug] ? `\n    <h2 class="cr-h">Watch and listen</h2>${linkList(PLAYER_LINKS[p.slug])}` : ''}
+    <p class="trap-lead">${esc(p.title)} plays like ${/^[AEIOU]/.test(style(a)) ? "an" : "a"} <b>${esc(style(a))}</b>, read from their last ${a.games} rated ${a.speed} games on ${site(a)}.${p.accts.length > 1 ? ` They play on ${p.accts.length} accounts; each is read on its own.` : ''}</p>${means(a)}${PLAYER_LINKS[p.slug] ? `\n    <h2 class="cr-h">Watch and listen</h2>${linkList(PLAYER_LINKS[p.slug])}` : ''}
     ${p.accts.map(acctHtml).join('\n    ')}
     <section class="pl-you"><h2>What is your chess style?</h2><p>Chess Labs reads your last games on Lichess or Chess.com and draws your card: your style, your skills and the openings you choose. It takes a minute.</p><p><a class="cta" href="profile.html">Get your own card</a></p></section>
     <script type="application/ld+json">${JSON.stringify(ld)}</script>

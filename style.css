@@ -3634,3 +3634,7 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .game-layout .controls button { min-width: 0; grid-column: span 2; }
 .game-layout .controls #best, .game-layout .controls #try { grid-column: span 5; white-space: nowrap; }
 .game-layout .controls #best[hidden] + #try { grid-column: span 10; }
+.pl-means dl { display: grid; gap: 16px; margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.pl-means dt { font-weight: 700; font-size: 1.1rem; }
+.pl-means dd { margin: 4px 0 0; max-width: 62ch; }
+.pl-means dd p { margin: 6px 0 0; line-height: 1.5; }

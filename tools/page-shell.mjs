@@ -5,6 +5,17 @@ import { readFileSync, existsSync } from 'node:fs';
 export const root = new URL('..', import.meta.url).pathname;
 export const v = readFileSync(root + 'index.html', 'utf8').match(/style\.css\?v=(\d+)/)?.[1] || '1';
 export const SITE = 'https://chesslabs.gg';
+// The style texts of playstyles.js: STYLES and STRENGTHS ([name, how it is read, icon]) and SIDES (name -> [strong at, weak spot, hardest against]).
+// shortcut: read out of the site's own source by slicing, so a reshuffle there breaks this; move them to a shared module if it does
+const block = (file, start, end) => { const s = readFileSync(root + file, 'utf8'), i = s.indexOf(start); return s.slice(i + start.length - 1, s.indexOf(end, i) + end.length); };
+export const styleTexts = () => {
+  const icons = readFileSync(root + 'playstyles.js', 'utf8').match(/^const SWORD = .*$/m)[0];
+  const get = (file, start, end) => new Function(`${icons} return ${block(file, start, end)}`)();
+  const t = { STYLES: get('playstyles.js', 'const STYLES = [', '\n];'), STRENGTHS: get('playstyles.js', 'const STRENGTHS = [', '\n];'),
+    SIDES: get('playstyles.js', 'const SIDES = {', '\n};'), ABOUT: get('profile.js', 'const TYPE_ABOUT = {', '\n};') };
+  console.assert(t.STYLES.length === 9 && t.STRENGTHS.length > 5 && t.SIDES.Striker && t.ABOUT.Striker, 'styleTexts: texts not found');
+  return t;
+};
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Canonical without .html: Cloudflare Pages 308-redirects x.html to x, and Google wants the final URL.
