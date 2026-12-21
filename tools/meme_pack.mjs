@@ -123,6 +123,20 @@ const MEMES = [
   { scene: 'mind', top: 'Said by someone who just lost a bishop', labels: ['Knights beat\nbishops.\nChange my mind.'] },
   { scene: 'distracted', top: 'Up a full rook, by the way', labels: ['A trick that\nloses my rook', 'Me', 'Just trading\npieces'] },
   { scene: 'pain', top: 'When you blunder', bot: 'and they blunder back, and you miss it' },
+  { scene: 'distracted', top: 'Study session, 8 PM', labels: ['A chess meme\nvideo', 'Me', 'Tactics\npuzzles'] },
+  ['Opponent: 1. e4 e5 2. Nf3 Nc6 3. Bc4', 'Me: finally, a game I know. Move 6: lost', 'B'],
+  { scene: 'pain', top: 'When you win the opening', bot: 'and still lose the game' },
+  { scene: 'buttons', top: 'Two minutes left, equal endgame', labels: ['Play fast', 'Think for\na minute'] },
+  ['My rating before bed: 1500.', 'My rating after one more game: 1470', 'K'],
+  { scene: 'mind', top: 'I live there permanently', labels: ['Time trouble\nis a skill.\nChange my mind.'] },
+  { scene: 'distracted', top: 'Same story every evening', labels: ['Blitz\nagain', 'Me', 'A long, slow\ngame'] },
+  ['Watches a 10-minute opening video.', 'Opponent leaves book on move 2', 'N'],
+  { scene: 'pain', top: '"I\'ll just play for fun"', bot: 'Tilted by move 12' },
+  { scene: 'buttons', top: 'Opponent offers a draw, I\'m slightly better', labels: ['Accept', 'Play on\nand lose'] },
+  ['Trades queens to reach a simple endgame.', 'Simple endgame: 40 moves, lost', 'Q'],
+  { scene: 'mind', top: 'Every bullet player knows it', labels: ['Bullet chess is\njust panic.\nChange my mind.'] },
+  { top: 'My chess week:', rows: [['Mon', 'Tactics, very motivated'], ['Wed', 'One blitz game'], ['Fri', 'Twenty blitz games'], ['Sun', 'Deletes the app']], piece: 'K' },
+  ['Plays the opening perfectly.', 'Forgets the plan on move 12', 'R'],
 ];
 const TONES = ['dark', 'cream', 'orange', 'green'];
 const norm = (m) => (Array.isArray(m) ? { top: m[0], bot: m[1], piece: m[2] } : m), say = ({ top, bot, rows }) => (rows ? `${top}\n${rows.map(([t, x]) => `${t}: ${x}`).join('\n')}` : [top, bot].filter(Boolean).join('\n'));
