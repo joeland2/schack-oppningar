@@ -137,6 +137,20 @@ const MEMES = [
   { scene: 'mind', top: 'Every bullet player knows it', labels: ['Bullet chess is\njust panic.\nChange my mind.'] },
   { top: 'My chess week:', rows: [['Mon', 'Tactics, very motivated'], ['Wed', 'One blitz game'], ['Fri', 'Twenty blitz games'], ['Sun', 'Deletes the app']], piece: 'K' },
   ['Plays the opening perfectly.', 'Forgets the plan on move 12', 'R'],
+  { scene: 'distracted', top: 'Rating anxiety, in one picture', labels: ['Checking my\nrating again', 'Me', 'Analysing the\nlast loss'] },
+  { scene: 'pain', top: 'When you play 1. e4 for the 400th time', bot: 'and they reply 1... c5 again' },
+  { scene: 'buttons', top: 'Opponent plays a weird opening', labels: ['Develop\nnormally', 'Take the\nbait'] },
+  { scene: 'mind', top: 'Hot take from the 3 AM lobby', labels: ['Increment is\ncheating.\nChange my mind.'] },
+  { scene: 'distracted', top: 'The queen was already attacked', labels: ['Grabbing a\nfree rook', 'Me', 'Checking what\nhits my queen'] },
+  { scene: 'pain', top: 'When your opponent plays the best move', bot: 'after thinking for 0.2 seconds' },
+  { scene: 'buttons', top: 'Three seconds left, losing endgame', labels: ['Flag them\nfirst', 'Accept\nthe loss'] },
+  { scene: 'mind', top: 'Said before every tournament', labels: ['I only play\nfor fun.\nChange my mind.'] },
+  ['Opponent: 1. e4 e5 2. Nf3 Nc6 3. Bb5', 'Me: a Ruy Lopez. I will now move my knight around for 20 moves.', 'N'],
+  ['Opponent disconnects.', 'Me: I\'ll wait the full minute. I deserve it.', 'K'],
+  ['Wins a pawn on move 10.', 'Spends the next 30 moves afraid to move it', 'P'],
+  { top: 'My relationship with the clock:', rows: [['Move 1-15', 'Plenty of time'], ['Move 16-25', 'Where did it go'], ['Move 26+', 'Pure prayer']], piece: 'R' },
+  ['Reads "think about the opponent\'s threats".', 'Thinks about my own threats for 15 minutes', 'B'],
+  ['Hits 2000 in puzzles.', 'Hangs a piece in a blitz game on move 4', 'Q'],
 ];
 const TONES = ['dark', 'cream', 'orange', 'green'];
 const norm = (m) => (Array.isArray(m) ? { top: m[0], bot: m[1], piece: m[2] } : m), say = ({ top, bot, rows }) => (rows ? `${top}\n${rows.map(([t, x]) => `${t}: ${x}`).join('\n')}` : [top, bot].filter(Boolean).join('\n'));
