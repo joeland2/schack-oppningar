@@ -1,6 +1,6 @@
 // Spot the blunder (blunder.html): rounds from your own games, kept in this browser by your profile.
-import { blunders, puzzles, puzzlesFromGames, spotTheBlunder } from './blunder.js?v=20270101120544';
-import { myName, storedGames, gamesReady } from './profile.js?v=20270101120544';
+import { blunders, puzzles, puzzlesFromGames, spotTheBlunder } from './blunder.js?v=20270101134756';
+import { myName, storedGames, gamesReady } from './profile.js?v=20270101134756';
 
 const msg = document.querySelector('#message'), name = myName();
 if (!name) msg.innerHTML = 'Log in with Lichess on <a href="profile.html?login">your profile</a> first: the rounds come from your own games.';
