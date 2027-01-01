@@ -129,8 +129,16 @@ let busy = true, over = false, misses = 0, assisted = false, gen = 0;
 let elapsed = 0, ticking = 0, tickTimer = 0; // Time: your thinking time only, not the defence's
 
 function say(text, tone = '') { $('#message').innerHTML = text; $('#message').className = 'message ' + tone; }
+// Learn only: the squares their king cannot go to, in red, so the box the queen or rook draws can be seen shrinking.
+// Read with their king off the board, so a square behind it on the checking line counts as covered too.
+function zone() {
+  if (mode !== 'learn' || over) return [];
+  const g = new Chess(game.fen()), k = g.board().flat().find((p) => p?.type === 'k' && p.color === 'b')?.square;
+  if (k) g.remove(k);
+  return SQUARES.filter((sq) => g.isAttacked(sq, 'w'));
+}
 function draw() {
-  drawBoard(boardEl, game, { side: 'w', sel, last, hint, wrong, arrows: arrow ? [arrow] : [], dests: sel ? game.moves({ square: sel, verbose: true }).map((m) => m.to) : null });
+  drawBoard(boardEl, game, { side: 'w', sel, last, hint, wrong, zone: zone(), arrows: arrow ? [arrow] : [], dests: sel ? game.moves({ square: sel, verbose: true }).map((m) => m.to) : null });
 }
 function showMate(r) {
   const n = r ? dist(r) : 0;
@@ -220,7 +228,7 @@ function yourTurn(first = false) {
   showMate(info);
   draw();
   if (mode === 'time' && !first) startTick();
-  if (first) say(mode === 'learn' ? `Mate in ${moves(dist(info))} with best play. Follow the arrow: it shows the quickest way.${best ? ` <span class="eg-why">${whyGood(new Chess(game.fen()).move(best.san))}</span>` : ''}`
+  if (first) say(mode === 'learn' ? `Mate in ${moves(dist(info))} with best play. Follow the arrow: it shows the quickest way. Red squares are where their king cannot go.${best ? ` <span class="eg-why">${whyGood(new Chess(game.fen()).move(best.san))}</span>` : ''}`
     : mode === 'try' ? `Mate in ${moves(dist(info))} with best play. Win it from memory, without letting the win slip.`
     : `Mate as fast as you can. The clock starts on your first move; a slip ends the run.`);
 }

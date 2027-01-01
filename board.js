@@ -9,7 +9,7 @@ const FILES = 'abcdefgh';
 export const GLYPH = { brilliant: '!!', great: '!', best: '★', excellent: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2 3l-1 3h5.5c1.2 0 2.1 1.1 1.8 2.3l-1.5 6c-.3 1-1.1 1.7-2.1 1.7H7"/></svg>', good: '✓', inaccuracy: '?!', mistake: '?', miss: '✕', blunder: '??' };
 export const BOOK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c3-1.5 5.5-1.5 8 0 2.5-1.5 5-1.5 8 0v12c-3-1.5-5.5-1.5-8 0-2.5-1.5-5-1.5-8 0zM12 6v12"/></svg>';
 // arrows: several [from, to, colour] at once (e.g. every move you are offered).
-export function drawBoard(el, game, { side = 'w', sel = null, last = null, hint = [], wrong = null, arrow = null, arrows = [], mark = null, dests = null, pre = [] } = {}) {
+export function drawBoard(el, game, { side = 'w', sel = null, last = null, hint = [], wrong = null, arrow = null, arrows = [], mark = null, dests = null, pre = [], zone = [] } = {}) {
   planAnim(el, game, side);
   const fen = game.fen();
   if (el._fen && el._fen !== fen) el._shapes = []; // as on Lichess, drawn shapes go once a move is played
@@ -28,6 +28,7 @@ export function drawBoard(el, game, { side = 'w', sel = null, last = null, hint 
     if (sq === wrong) cls.push('wrong');
     if (sq === checked) cls.push('check');
     if (pre.includes(sq)) cls.push('pre');
+    if (zone.includes(sq)) cls.push('zone');
     if (targets.includes(sq)) cls.push(p ? 'cap' : 'dot');
     const fileLbl = r === 7 ? `<span class="lbl f">${sq[0]}</span>` : '';
     const rankLbl = f === 0 ? `<span class="lbl r">${sq[1]}</span>` : '';

@@ -3648,3 +3648,5 @@ body:has(> .msg-foot) > main { min-height: calc(100dvh - 210px); }
 .pl-live .ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .pl-alike { margin: 36px 0 0; }
 @media (max-width: 640px) { .pl-hero { grid-template-columns: 1fr; } .pl-hero-card { max-width: 260px; } }
+/* Endgames, Learn: where their king cannot go. */
+.sq.zone { box-shadow: inset 0 0 0 100vmax rgb(225 45 35 / .48); }
