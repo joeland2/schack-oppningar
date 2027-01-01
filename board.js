@@ -28,7 +28,12 @@ export function drawBoard(el, game, { side = 'w', sel = null, last = null, hint 
     if (sq === wrong) cls.push('wrong');
     if (sq === checked) cls.push('check');
     if (pre.includes(sq)) cls.push('pre');
-    if (zone.includes(sq)) cls.push('zone');
+    if (zone.includes(sq)) {
+      // A line where the red meets a free square, so the box their king is kept in stands out. Off the board counts as red.
+      const fi = FILES.indexOf(sq[0]), rk = Number(sq[1]), up = side === 'w' ? 1 : -1;
+      const free = (df, dr) => { const f = fi + df, r = rk + dr; return f >= 0 && f < 8 && r >= 1 && r <= 8 && !zone.includes(FILES[f] + r); };
+      cls.push('zone', ...[[0, up, 'zt'], [0, -up, 'zb'], [-up, 0, 'zl'], [up, 0, 'zr']].filter(([df, dr]) => free(df, dr)).map((x) => x[2]));
+    }
     if (targets.includes(sq)) cls.push(p ? 'cap' : 'dot');
     const fileLbl = r === 7 ? `<span class="lbl f">${sq[0]}</span>` : '';
     const rankLbl = f === 0 ? `<span class="lbl r">${sq[1]}</span>` : '';
